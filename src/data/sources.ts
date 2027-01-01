@@ -283,6 +283,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊腫瘤類別整理之定性機制初稿。只保存標的、腫瘤細胞過程與控制效益方向，未逐條人手核對，介面維持「未核對」。不把腫瘤負荷、存活期或週期時序寫入圖譜。',
   },
   {
+    id: 'src-curated-eyeent-library',
+    database: 'Curated Literature',
+    title: 'Eye and ENT Library Batch: Glaucoma, Mydriatics, Ocular Anti-VEGF, Nasal Decongestants & Nasal Glucocorticoids',
+    version: 'PhysioVec Library batch 3 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊眼耳鼻喉類別整理之定性機制初稿。只保存引擎可表達之標的、局部生理與效益方向，未逐條人手核對，介面維持「未核對」。不把視力、視野、聽力或製劑暴露寫入圖譜。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
