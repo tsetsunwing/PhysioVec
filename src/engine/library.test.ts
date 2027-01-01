@@ -9,6 +9,8 @@ import { PHYSIOLOGY_EDGES } from '../data/edges';
 import { DRUGS } from '../data/drugs';
 import { DATA_SOURCES } from '../data/sources';
 import { DRUG_CLASS_GROUPS } from '../data/drugClassGroups';
+import { METABOLISM_PATHS } from '../data/metabolism';
+import { DDI_RECORDS } from '../data/ddiRecords';
 
 const nodeIds = new Set(CAUSAL_NODES.map((n) => n.id));
 const sourceIds = new Set(DATA_SOURCES.map((s) => s.id));
@@ -80,6 +82,35 @@ test('every endpoint is reachable from at least one drug (no dead-end endpoints)
   while (stack.length) { const n = stack.pop()!; if (seen.has(n)) continue; seen.add(n); stack.push(...(adj.get(n) ?? [])); }
   const dead = CAUSAL_NODES.filter((n) => n.nodeClass === 'endpoint' && !seen.has(n.id)).map((n) => n.id);
   assert.deepEqual(dead, []);
+});
+
+test('metabolism paths and DDI records resolve without naming rules inside drug actions', () => {
+  const drugIds = new Set(DRUGS.map((d) => d.id));
+  assert.deepEqual(dup(METABOLISM_PATHS.map((p) => p.id)), []);
+  assert.deepEqual(dup(DDI_RECORDS.map((r) => r.id)), []);
+  const badPaths = METABOLISM_PATHS.filter((path) =>
+    !drugIds.has(path.drugId) ||
+    !nodeIds.has(path.enzymeOrProcessId) ||
+    !nodeIds.has(path.exposureNodeId) ||
+    (path.stepNodeId ? !nodeIds.has(path.stepNodeId) : false) ||
+    !sourceIds.has(path.sourceId) ||
+    path.reviewStatus === 'verified',
+  ).map((path) => path.id);
+  assert.deepEqual(badPaths, []);
+  const badRecords = DDI_RECORDS.filter((record) =>
+    !drugIds.has(record.perpetratorDrugId) ||
+    !drugIds.has(record.affectedDrugId) ||
+    !nodeIds.has(record.enzymeOrProcessId) ||
+    !sourceIds.has(record.sourceId) ||
+    record.reviewStatus === 'verified',
+  ).map((record) => record.id);
+  assert.deepEqual(badRecords, []);
+  const namedOtherDrug = DRUGS.flatMap((drug) =>
+    drug.actions
+      .filter((action) => DRUGS.some((other) => other.id !== drug.id && action.mechanismNoteZh.includes(other.name)))
+      .map((action) => `${drug.id}:${action.targetNodeId}`),
+  );
+  assert.deepEqual(namedOtherDrug, []);
 });
 
 test('drug class groups: catalogue classes are unique across groups', () => {

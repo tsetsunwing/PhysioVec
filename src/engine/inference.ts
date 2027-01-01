@@ -13,9 +13,14 @@ import {
   EdgeDirection,
   InferenceOutput,
   InputContribution,
+  DdiRecord,
+  MetabolismPath,
   OrganSystem,
   QualitativeState,
 } from '../types/pharma';
+import { METABOLISM_PATHS } from '../data/metabolism';
+import { DDI_RECORDS } from '../data/ddiRecords';
+import { buildMetabolismResult, metabolismActionKeys } from './metabolism';
 
 export interface InferenceOptions {
   drugIds: string[];
@@ -31,6 +36,12 @@ export interface InferenceOptions {
   showFeedbackEdges?: boolean;
   /** Optional safety cap override for Phase 2 feedback iterations (defaults to Math.max(16, nodesCatalog.length)). */
   maxFeedbackIterations?: number;
+  /** When false, perpetrator metabolism inhibition/induction is omitted; own pharmacodynamic actions stay. */
+  includeMetabolismInteractions?: boolean;
+  /** Internal guard so comparison runs do not recurse. */
+  skipDdiComparison?: boolean;
+  metabolismPaths?: MetabolismPath[];
+  ddiRecords?: DdiRecord[];
 }
 
 export function createDrugNode(drug: DrugDefinition): CausalNode {
@@ -272,6 +283,63 @@ function resolveNodeStateCore(
     return {
       state: '0',
       reasonZh: '本次藥物組合無活性輸入路徑抵達此節點。',
+      uncertaintyReasonsZh: [],
+    };
+  }
+
+  if (node.conflictRule === 'activation-step' || node.conflictRule === 'clearance-step') {
+    const enzymeInputs = active.filter((c) => edgesById[c.edgeId]?.reactionRole === 'enzyme');
+    const substrateInputs = active.filter((c) => edgesById[c.edgeId]?.reactionRole === 'substrate');
+    const enzymeEffects = enzymeInputs.map((c) => c.impliedEffect);
+    const enzymeUndetermined = enzymeEffects.includes('undetermined');
+    const enzymePos = enzymeEffects.includes('+');
+    const enzymeNeg = enzymeEffects.includes('−');
+
+    if (node.conflictRule === 'activation-step') {
+      const substrateRaised = substrateInputs.some((c) => c.impliedEffect === '+');
+      const substrateUndetermined = substrateInputs.some((c) => c.impliedEffect === 'undetermined');
+      if (substrateUndetermined || (substrateRaised && enzymeUndetermined) || (enzymePos && enzymeNeg)) {
+        const reason = '活化步驟的底物或酶輸入未能判定，停止並標示 ?。';
+        return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
+      }
+      if (!substrateRaised) {
+        return {
+          state: '0',
+          reasonZh: '前藥或底物量未相對基線上升，活化步驟不改變。',
+          uncertaintyReasonsZh: [],
+        };
+      }
+      return {
+        state: '+',
+        reasonZh:
+          enzymeNeg
+            ? '底物量上升，活化步驟相對未給藥基線仍上升。酶活性下降只作交互比較，不把活化寫成低於基線，也不把後續抑制作用寫成逆轉。'
+            : '底物量上升且酶步驟可進行，活化步驟相對基線上升。',
+        uncertaintyReasonsZh: [],
+      };
+    }
+
+    if (enzymeUndetermined || (enzymePos && enzymeNeg)) {
+      const reason = '清除或轉運步驟的酶或轉運體輸入未能判定，停止並標示 ?。';
+      return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
+    }
+    if (enzymeNeg) {
+      return {
+        state: '−',
+        reasonZh: '酶或轉運體相對基線下降，清除或轉運步驟下降。',
+        uncertaintyReasonsZh: [],
+      };
+    }
+    if (enzymePos) {
+      return {
+        state: '+',
+        reasonZh: '酶或轉運體相對基線上升，清除或轉運步驟上升。',
+        uncertaintyReasonsZh: [],
+      };
+    }
+    return {
+      state: '0',
+      reasonZh: '酶或轉運體相對基線無明顯改變，清除或轉運步驟維持基線。底物出現本身不把此步驟推離基線。',
       uncertaintyReasonsZh: [],
     };
   }
@@ -566,6 +634,10 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     systemFilter = 'all',
     showFeedbackEdges = true,
     maxFeedbackIterations,
+    includeMetabolismInteractions = true,
+    skipDdiComparison = false,
+    metabolismPaths = METABOLISM_PATHS,
+    ddiRecords = DDI_RECORDS,
   } = options;
 
   const uniqueDrugIds = Array.from(new Set(drugIds.filter((id) => Boolean(drugsCatalog[id]))));
@@ -576,8 +648,12 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     nodesCatalog.map((n) => [n.id, n]),
   );
   const drugNodes = selectedDrugs.map(createDrugNode);
+  const interactionKeys = metabolismActionKeys(metabolismPaths);
   const drugEdges = selectedDrugs.flatMap((drug) =>
-    createDrugActionEdges(drug, catalogNodesById),
+    createDrugActionEdges(drug, catalogNodesById).filter((edge) => {
+      if (includeMetabolismInteractions) return true;
+      return !interactionKeys.has(`${drug.id}:${edge.to}`);
+    }),
   );
 
   const missingTargetWarnings: string[] = [];
@@ -634,6 +710,17 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const feedforwardAdj = new Map<string, string[]>();
   const activeGraphAdj = new Map<string, string[]>();
   const incomingEdges = new Map<string, CausalEdge[]>();
+  const selectedMetabolismStepIds = new Set(
+    metabolismPaths
+      .filter((path) => uniqueDrugIds.includes(path.drugId) && path.stepNodeId)
+      .map((path) => path.stepNodeId as string),
+  );
+  const enzymeStepAllowed = (edge: CausalEdge): boolean => {
+    if (edge.reactionRole !== 'enzyme') return true;
+    const step = nodesById[edge.to];
+    if (step?.conflictRule !== 'activation-step' && step?.conflictRule !== 'clearance-step') return true;
+    return selectedMetabolismStepIds.has(edge.to);
+  };
 
   allEdges.forEach((edge) => {
     if (!nodesById[edge.from] || !nodesById[edge.to]) return;
@@ -643,6 +730,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
     const cond = evaluateCondition(edge, context);
     if (!cond.met && !cond.forceUndetermined) return;
+    if (!enzymeStepAllowed(edge)) return;
 
     if (!edge.isFeedback) {
       const fList = feedforwardAdj.get(edge.from) ?? [];
@@ -665,6 +753,44 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     for (const nx of nexts) {
       if (!reachableFromDrugs.has(nx)) queue.push(nx);
     }
+  }
+
+  // Exposure is raised by the drug, then the column-3 step and its enzyme are shown upstream.
+  // Walk those path nodes in, then continue forward so products such as glucuronide appear.
+  let metabolismReachChanged = true;
+  while (metabolismReachChanged) {
+    metabolismReachChanged = false;
+    metabolismPaths.forEach((path) => {
+      if (!uniqueDrugIds.includes(path.drugId)) return;
+      const exposureReachable = Boolean(path.exposureNodeId && reachableFromDrugs.has(path.exposureNodeId));
+      const metaboliteReachable = path.metabolites.some(
+        (item) => Boolean(item.nodeId && reachableFromDrugs.has(item.nodeId)),
+      );
+      if (!exposureReachable && !metaboliteReachable) return;
+      for (const nodeId of [path.stepNodeId, path.enzymeOrProcessId]) {
+        if (!nodeId || !nodesById[nodeId] || reachableFromDrugs.has(nodeId)) continue;
+        reachableFromDrugs.add(nodeId);
+        metabolismReachChanged = true;
+      }
+      // Continue only from this path's own step, so a shared enzyme does not pull in its other steps.
+      const forwardQueue = path.stepNodeId && reachableFromDrugs.has(path.stepNodeId) ? [path.stepNodeId] : [];
+      while (forwardQueue.length > 0) {
+        const curr = forwardQueue.shift()!;
+        for (const nx of activeGraphAdj.get(curr) ?? []) {
+          if (reachableFromDrugs.has(nx)) continue;
+          const foreignExposure = metabolismPaths.some(
+            (other) =>
+              other.exposureNodeId === nx &&
+              other.drugId !== path.drugId &&
+              !uniqueDrugIds.includes(other.drugId),
+          );
+          if (foreignExposure) continue;
+          reachableFromDrugs.add(nx);
+          forwardQueue.push(nx);
+          metabolismReachChanged = true;
+        }
+      }
+    });
   }
 
   // Track nodes reachable from any true data-insufficiency / unknown-direction edge or insufficient node
@@ -812,6 +938,47 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
       });
     }
 
+    // Activation can read the path exposure without a reverse column edge from exposure back to the step.
+    const stepNode = nodesById[nodeId];
+    if (stepNode?.conflictRule === 'activation-step') {
+      const hasSubstrateEdge = results.some((item) => edgesById[item.edgeId]?.reactionRole === 'substrate');
+      if (!hasSubstrateEdge) {
+        metabolismPaths.forEach((path) => {
+          if (path.stepNodeId !== nodeId || path.reactionKind !== 'activation' || !path.exposureNodeId) return;
+          if (!reachableFromDrugs.has(path.exposureNodeId)) return;
+          const fromState = nodeStates[path.exposureNodeId] ?? '0';
+          const edgeId = `path-substrate:${path.id}`;
+          if (!edgesById[edgeId]) {
+            edgesById[edgeId] = {
+              id: edgeId,
+              from: path.exposureNodeId,
+              to: nodeId,
+              direction: 'promote',
+              verb: 'convert',
+              isFeedback: false,
+              tissue: stepNode.site,
+              sourceId: path.sourceId,
+              reviewStatus: path.reviewStatus,
+              reactionRole: 'substrate',
+              mechanismDetailZh: '前藥或底物量上升後，活化步驟才可進行。',
+            };
+          }
+          results.push({
+            edgeId,
+            fromNodeId: path.exposureNodeId,
+            fromNodeLabel: nodesById[path.exposureNodeId]?.name ?? path.exposureNodeId,
+            fromState,
+            edgeDirection: 'promote',
+            verb: 'convert',
+            isFeedback: false,
+            impliedEffect: fromState,
+            reasonZh: `${nodesById[path.exposureNodeId]?.name ?? path.exposureNodeId} 作為活化步驟的底物量。`,
+            reviewStatus: path.reviewStatus,
+            conditionMet: true,
+          });
+        });
+      }
+    }
     return results;
   };
 
@@ -1168,7 +1335,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   // Filter out empty orphan nodes only if drugs are selected and a filter shrunk the set
   const activeNodeIds = Array.from(filteredNodes).filter((id) => Boolean(nodesById[id]));
 
-  return {
+  const output: InferenceOutput = {
     calculationMode,
     nodeResults,
     edgeResults,
@@ -1179,6 +1346,51 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     hasUnverifiedLinks,
     warningsZh,
   };
+
+  if (!skipDdiComparison) {
+    const perpetratorIds = Array.from(
+      new Set(
+        metabolismPaths
+          .filter(
+            (path) =>
+              uniqueDrugIds.includes(path.drugId) &&
+              (path.role === 'inhibitor' || path.role === 'inducer'),
+          )
+          .map((path) => path.drugId),
+      ),
+    );
+    ddiRecords.forEach((record) => {
+      if (uniqueDrugIds.includes(record.perpetratorDrugId) && !perpetratorIds.includes(record.perpetratorDrugId)) {
+        perpetratorIds.push(record.perpetratorDrugId);
+      }
+    });
+    const withoutPerpetrator: Record<string, InferenceOutput> = {};
+    perpetratorIds.forEach((perpetratorId) => {
+      withoutPerpetrator[perpetratorId] = runQualitativeInference({
+        ...options,
+        drugIds: uniqueDrugIds.filter((id) => id !== perpetratorId),
+        skipDdiComparison: true,
+      });
+    });
+    output.metabolism = buildMetabolismResult({
+      drugIds: uniqueDrugIds,
+      drugsCatalog,
+      paths: metabolismPaths,
+      records: ddiRecords,
+      includeMetabolismInteractions,
+      current: output,
+      withoutPerpetrator,
+      graphEdges: edgesCatalog.map((edge) => ({ from: edge.from, to: edge.to })),
+    });
+    if (!includeMetabolismInteractions) {
+      output.warningsZh = [
+        ...output.warningsZh,
+        '交互層已關閉：作用藥自身藥效仍計算，代謝抑制或誘導不進入主圖。',
+      ];
+    }
+  }
+
+  return output;
 }
 
 /**

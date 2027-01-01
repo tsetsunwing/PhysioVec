@@ -53,18 +53,20 @@ export function assignFiveColumnIndex(node: CausalNode): number {
   ) {
     return 4;
   }
+  // Explicit column roles win over generic nodeClass so a metabolism step
+  // tagged mediator_receptor can sit in column 3 even when nodeClass is process.
+  if (node.columnRole === 'mediator_receptor') return 2;
+  if (node.columnRole === 'physiology') return 3;
   if (
     node.nodeClass === 'variable' ||
     node.nodeClass === 'process' ||
     node.nodeClass === 'downstream' ||
     node.kind === 'physiology' ||
-    node.nodeClass === 'physiology' ||
-    node.columnRole === 'physiology'
+    node.nodeClass === 'physiology'
   ) {
     return 3;
   }
   if (
-    node.columnRole === 'mediator_receptor' ||
     node.nodeClass === 'mediator' ||
     node.nodeClass === 'cytokine/ligand'
   ) {
@@ -927,9 +929,9 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   const fallbackSideSameColEdges: CausalEdge[] = [];
   const routingExceptions: string[] = [];
 
-  reverseForward.forEach((e) => {
-    routingExceptions.push(`連線 ${e.id} 為非回饋逆向跨欄邊，無法使用標準右出左入側邊`);
-  });
+  // Reverse non-feedback edges, such as a column-4 active product acting on a column-2 target,
+  // are routed on the bottom bypass bus. Later geometry checks still report collisions.
+
 
   sameColForward.forEach((e) => {
     const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
@@ -1163,7 +1165,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       leftGutterWidth[l + 1] = nextLW;
 
       const crossCount = crossCountByGap.get(l) ?? 0;
-      const crossW = Math.max(96, crossCount * LANE_SPACING_X + 78);
+      const crossW = Math.max(168, crossCount * LANE_SPACING_X + 78);
       gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
       gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
       cursorX += BOX_WIDTH + rW + crossW + nextLW;
@@ -2493,13 +2495,35 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     };
 
     candidates.sort((a, b) => scoreCandidate(a) - scoreCandidate(b));
-    const best = candidates[0] ?? {
+    let best = candidates[0] ?? {
       x: (ep.fromPort.x + ep.toPort.x) / 2,
       y: (ep.fromPort.y + ep.toPort.y) / 2,
       distFromMid: 0,
       isCornerAdj: false,
     };
-    const bestScore = candidates.length > 0 ? scoreCandidate(best) : 0;
+    let bestScore = candidates.length > 0 ? scoreCandidate(best) : 0;
+    if (bestScore >= 1200) {
+      const offsets = [
+        { x: 0, y: -16 },
+        { x: 0, y: 16 },
+        { x: -18, y: 0 },
+        { x: 18, y: 0 },
+        { x: 0, y: -28 },
+        { x: 0, y: 28 },
+      ];
+      for (const offset of offsets) {
+        const shifted = {
+          ...best,
+          x: best.x + offset.x,
+          y: best.y + offset.y,
+        };
+        const shiftedScore = scoreCandidate(shifted);
+        if (shiftedScore < bestScore) {
+          best = shifted;
+          bestScore = shiftedScore;
+        }
+      }
+    }
     if (bestScore >= 1200) {
       labelIssues.push(`標籤位置緊湊或受限：${ep.edgeId} (${ep.edge.verb})`);
     }
@@ -2516,7 +2540,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   }));
 
   const legendY = Math.max(maxBottom, maxContentBottom + bottomBusReserve) + 20;
-  const totalHeight = legendY + 126;
+  const totalHeight = legendY + 160;
   const totalWidth = Math.max(1200, maxRight);
 
   // 11. Strict Pre-Output Geometric & Semantic Validation (Requirement 6)

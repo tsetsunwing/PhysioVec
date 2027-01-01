@@ -342,6 +342,54 @@ export const DATA_SOURCES: SourceReference[] = [
     notesZh:
       '中樞、消化、代謝與凝血等跨系統延伸路徑之初稿，仍待逐條人手核對臨床條件與文獻來源，推導結果標示為「未核對」。',
   },
+  {
+    id: 'src-katzung-14-metabolism',
+    database: 'Curated Literature',
+    title: 'Katzung Basic and Clinical Pharmacology, 14th edition: biotransformation, clopidogrel activation, lamotrigine glucuronidation, transporters',
+    version: '14th edition (stored handbook extract)',
+    species: 'Homo sapiens',
+    license: 'Stored handbook; facts paraphrased, not copied as label text',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依已上傳 Katzung 第 14 版整理之定性代謝、腎排泄與轉運體關係。只保存自身作用與共用途徑，未逐條人手核對，介面維持「未核對」。不換算濃度、半衰期倍數或劑量。',
+  },
+  {
+    id: 'src-oxford-clinical-pharmacy-2',
+    database: 'Curated Literature',
+    title: 'Oxford Handbook of Clinical Pharmacy, 2nd edition: proton pump inhibitors and clopidogrel conversion',
+    version: '2nd edition (stored handbook extract)',
+    species: 'Homo sapiens',
+    license: 'Stored handbook; facts paraphrased, not copied as label text',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依已上傳 Oxford Handbook of Clinical Pharmacy 整理。質子泵抑制劑阻斷胃酸泵；部分質子泵抑制劑可競爭性抑制 CYP2C19 並減少 clopidogrel 活化。pantoprazole 的記述與其他來源不一致，本庫不把 pantoprazole 寫成已確認的 CYP2C19 抑制路徑。未逐條人手核對。',
+  },
+  {
+    id: 'src-oxford-pdt-interactions',
+    database: 'Curated Literature',
+    title: 'Oxford Handbook of Practical Drug Therapy: clopidogrel prodrug activation and lamotrigine concentration interactions',
+    version: 'Stored handbook extract',
+    species: 'Homo sapiens',
+    license: 'Stored handbook; facts paraphrased, not copied as label text',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依已上傳 Oxford Handbook of Practical Drug Therapy 整理。Clopidogrel 為前藥，經 CYP2C19 轉成活性代謝物；抑制 CYP2C19 的藥物可降低其作用。Sodium valproate 可提高 lamotrigine 濃度。來源寫出濃度變化，但未在已摘錄段落寫明 valproate 抑制葡萄糖醛酸化。未逐條人手核對。',
+  },
+  {
+    id: 'src-pharm-bulletin-ddi',
+    database: 'Curated Literature',
+    title: 'Pharmacy bulletin extracts: omeprazole CYP2C19 inhibition; apixaban CYP3A4, P-gp and BCRP',
+    version: 'Stored bulletin extract',
+    species: 'Homo sapiens',
+    license: 'Stored bulletin; facts paraphrased, not copied as label text',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依已上傳藥劑部簡報整理。簡報記載 omeprazole 可經抑制 CYP2C19 影響其他藥物；apixaban 主要由 CYP3A4 代謝，並為 P-gp 與 BCRP 底物，部分以原藥經尿排出。未逐條人手核對。不把西柚或食物效應寫入因果圖。',
+  },
 ];
 
 export const SOURCE_MAP = Object.fromEntries(DATA_SOURCES.map((s) => [s.id, s]));

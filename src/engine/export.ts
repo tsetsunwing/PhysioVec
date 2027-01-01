@@ -119,6 +119,7 @@ export interface ExportBundle {
     validationIssues: string[];
   };
   disclaimerZh: string;
+  metabolismDdi?: InferenceOutput['metabolism'];
 }
 
 export interface BuildExportBundleOptions {
@@ -254,7 +255,7 @@ export function buildExportBundle(
     }));
 
   return {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     exportedAt: new Date().toISOString(),
     modelVersion: 'PhysioVec v0.1 (qualitative)',
     tabLabel: tab.label,
@@ -303,7 +304,8 @@ export function buildExportBundle(
       validationIssues: layout.validationIssues,
     },
     disclaimerZh:
-      '第一版僅提供相對所選情境基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成個人化臨床預測或治療建議；未涵蓋之風險不等於沒有風險。',
+      '第一版僅提供相對所選情境基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成個人化臨床預測或治療建議；未涵蓋之風險不等於沒有風險。代謝與交互同樣只作定性，不含濃度、劑量、效應大小、時間過程、器官功能或基因型。',
+    metabolismDdi: inference.metabolism,
   };
 }
 

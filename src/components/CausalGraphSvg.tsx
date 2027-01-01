@@ -632,6 +632,17 @@ export function CausalGraphSvg({
 
                 {/* Reserved TOP-RIGHT status (+, 0, −, or ?) */}
                 {renderTopRightStatus(state, box.x + box.width, box.y + 8, limitedChange)}
+                {inference.metabolism?.nodeMarkers[node.id] && (
+                  <text
+                    x={box.x + BOX_PADDING}
+                    y={box.y + box.height - 6}
+                    fontSize="10"
+                    fontWeight="700"
+                    fill={APP_PALETTE.textPrimary}
+                  >
+                    {inference.metabolism.nodeMarkers[node.id].labelZh}
+                  </text>
+                )}
 
                 {/* Row 1: Full name (14px / 600 — NEVER truncated!) */}
                 <text
@@ -976,7 +987,7 @@ export function CausalGraphSvg({
           x="0"
           y="0"
           width={Math.max(856, layout.width - 104)}
-          height="108"
+          height="142"
           rx="12"
           fill="#F9F5F0"
           stroke={isPartialView ? '#E59A3C' : '#EBE3D8'}
@@ -1047,6 +1058,12 @@ export function CausalGraphSvg({
         <text x="722" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>升幅受限</text>
         <text x="790" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+↩</text>
         <text x="816" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>逆轉</text>
+        <text x="16" y="108" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
+          DDI:
+        </text>
+        <text x="48" y="108" fontSize="11" fill={APP_PALETTE.textSecondary}>
+          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。
+        </text>
 
         {/* Target class tint + border swatches row */}
         <text x="16" y="66" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
@@ -1071,7 +1088,7 @@ export function CausalGraphSvg({
         ))}
         <text
           x="16"
-          y="91"
+          y="124"
           fontSize="10"
           fill={isPartialView ? '#8A5311' : APP_PALETTE.textSecondary}
           fontWeight={isPartialView ? '600' : '400'}
