@@ -259,6 +259,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊抗組織胺、免疫反應藥物及免疫球蛋白類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
   },
   {
+    id: 'src-curated-antiinfective-library',
+    database: 'Curated Literature',
+    title: 'Anti-infective Library Batch: Antibacterial, Antiviral, Antifungal, Antiprotozoal & Anthelmintic Classes',
+    version: 'PhysioVec Library batch 3 (unverified)',
+    species: 'Pathogen targets with qualitative host endpoints',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊抗感染類別整理之定性機制初稿。只保存病原體標的與感染控制方向，未逐條人手核對，介面維持「未核對」。不把體溫、白細胞或其他宿主徵狀寫入圖譜。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
