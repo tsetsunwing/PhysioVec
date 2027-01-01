@@ -58,7 +58,7 @@ export function DrugPickerModal({
           <div>
             <h2 className="text-base font-semibold text-[#2B2118]">Select Drugs</h2>
             <p className="mt-0.5 text-xs text-[#6B5B4D]">
-              支援多選並於同圖疊加顯示。第一版不輸入劑量，NSAID 以具體代表分子 Ibuprofen 建立。
+              支援多選並於同圖疊加顯示。
             </p>
           </div>
           <button
