@@ -59,6 +59,13 @@ export function formatStateSymbol(state: QualitativeState): string {
   return state === 'undetermined' ? '?' : state;
 }
 
+/** Directional symbol, with '*' when a magnitude-limit input keeps the direction but marks a smaller change. */
+export function formatResultSymbol(state: QualitativeState, limitedChange = false): string {
+  const symbol = formatStateSymbol(state);
+  if (limitedChange && (state === '+' || state === '−')) return `${symbol}*`;
+  return symbol;
+}
+
 export const TARGET_CLASS_COLORS: Record<
   NodeClass,
   { label: string; hex: string; borderHex: string; fillHex: string; hasCategoryTint: boolean; textHex: string }

@@ -6987,7 +6987,7 @@ export const CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '動脈血氧之定性方向。不保存動脈氧分壓或血氧飽和度數值。',
+    descriptionZh: '動脈血氧之定性方向。不保存動脈氧分壓或血氧飽和度數值。若有幅度限制輸入，方向仍可上升，並標示升幅受限。',
   },
   {
     id: 'haemoglobin_carbon_dioxide_carriage',

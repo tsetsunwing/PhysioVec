@@ -1,5 +1,5 @@
 import { Check, Crosshair, Eye, X } from 'lucide-react';
-import { formatStateSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
+import { formatResultSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
 import { InferenceOutput, QualitativeState } from '../types/pharma';
 import { NodeVisibilityReason, PathwayVisibilityResult } from '../engine/focus';
 import { resolveNodeDefinition } from '../engine/inference';
@@ -49,6 +49,7 @@ export function ResultsPanel({
     name: string;
     site: string;
     state: QualitativeState;
+    limitedChange: boolean;
     evidenceLabelZh: string | null;
     isInsufficient: boolean;
     hasContext: boolean;
@@ -60,6 +61,7 @@ export function ResultsPanel({
     name: string;
     site: string;
     state: QualitativeState;
+    limitedChange: boolean;
     evidenceLabelZh: string | null;
     isInsufficient: boolean;
     isPrimary: boolean;
@@ -85,6 +87,7 @@ export function ResultsPanel({
         name: def.name,
         site: def.site,
         state: res.state,
+        limitedChange: Boolean(res.limitedChange),
         evidenceLabelZh,
         isInsufficient,
         hasContext: Boolean(res.contextShiftZh),
@@ -96,6 +99,7 @@ export function ResultsPanel({
         name: def.name,
         site: def.site,
         state: res.state,
+        limitedChange: Boolean(res.limitedChange),
         evidenceLabelZh,
         isInsufficient,
         isPrimary: id === primaryEndpointId,
@@ -120,6 +124,7 @@ export function ResultsPanel({
       name: string;
       site: string;
       state: QualitativeState;
+      limitedChange: boolean;
       evidenceLabelZh: string | null;
       isInsufficient: boolean;
       isPrimary?: boolean;
@@ -127,6 +132,7 @@ export function ResultsPanel({
       status: NodeVisibilityReason;
     },
   ) => {
+    const displaySymbol = formatResultSymbol(row.state, row.limitedChange);
     const isVisible = row.status === 'visible';
     const isRowIsolated = isolatedSet.has(row.id);
     const isInspected = selection?.type === 'node' && selection.id === row.id;
@@ -240,18 +246,24 @@ export function ResultsPanel({
             aria-label={
               row.state === 'undetermined'
                 ? `Inspect ${row.name} (? — 未能判定，點擊查看原因)`
-                : `Inspect ${row.name} (${row.state})`
+                : row.limitedChange
+                  ? `Inspect ${row.name} (${displaySymbol} — 升幅受限，點擊查看原因)`
+                  : `Inspect ${row.name} (${row.state})`
             }
             title={
               row.state === 'undetermined'
                 ? '未能判定（點擊檢視推導依據）'
-                : `推導結果：${row.state}（點擊檢視推導依據）`
+                : row.limitedChange
+                  ? `推導結果：${displaySymbol}（方向仍在，但升幅或降幅受限；點擊檢視推導依據）`
+                  : `推導結果：${row.state}（點擊檢視推導依據）`
             }
-            className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${stateBadgeClass(
+            className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${
+              row.limitedChange ? 'min-w-[32px]' : ''
+            } ${stateBadgeClass(
               row.state,
             )}`}
           >
-            {formatStateSymbol(row.state)}
+            {displaySymbol}
           </button>
         </div>
       </div>
