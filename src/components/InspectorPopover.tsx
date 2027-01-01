@@ -444,18 +444,12 @@ export function InspectorPopover({
             </div>
           )}
 
-          {edge.selectedDrugCondition && (
+          {edge.reversesOpposingDrugEffect && (
             <div className="rounded-[12px] border border-[#EBE3D8] bg-[#F9F5F0] p-2.5 text-[11px] leading-relaxed space-y-1">
-              <div className="font-medium text-[#2B2118]">
-                已選藥物條件：同時選取 [{edge.selectedDrugCondition.anySelectedDrugIds.join(', ')}]
-              </div>
-              <div
-                className="font-medium"
-                style={{ color: CONDITION_STATUS_META[edgeResult.conditionStatus].color }}
-              >
-                評估狀態：{CONDITION_STATUS_META[edgeResult.conditionStatus].labelZh}
-              </div>
-              <p className="text-[#6B5B4D]">{edge.selectedDrugCondition.noteZh}</p>
+              <div className="font-medium text-[#2B2118]">逆轉作用</div>
+              <p className="text-[#6B5B4D]">
+                此作用可逆轉同時出現的對立藥物輸入。單獨選取且沒有對立輸入時，不假設固定逆轉方向。
+              </p>
             </div>
           )}
 

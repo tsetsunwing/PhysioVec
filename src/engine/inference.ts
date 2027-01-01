@@ -71,22 +71,10 @@ export function createDrugActionEdges(
       drugId: drug.id,
       drugAbbreviation: drug.abbreviation,
       condition: action.contextCondition,
-      selectedDrugCondition: action.selectedDrugCondition,
-      reversesSelectedDrugIds: action.reversesSelectedDrugIds,
+      reversesOpposingDrugEffect: action.reversesOpposingDrugEffect,
+      reversalDirection: action.reversalDirection,
       uncertaintyNoteZh: action.uncertaintyNoteZh,
     };
-  });
-}
-
-function applySelectedDrugDirections(
-  edges: CausalEdge[],
-  selectedDrugIds: Set<string>,
-): CausalEdge[] {
-  return edges.map((edge) => {
-    const gate = edge.selectedDrugCondition;
-    if (!gate?.directionWhenMet) return edge;
-    const met = gate.anySelectedDrugIds.some((id) => selectedDrugIds.has(id));
-    return met ? { ...edge, direction: gate.directionWhenMet } : edge;
   });
 }
 
@@ -113,33 +101,9 @@ export function transmitQualitative(
 function evaluateCondition(
   edge: CausalEdge,
   context: ContextState,
-  selectedDrugIds: Set<string> = new Set(),
 ): { met: boolean; forceUndetermined: boolean; status: ConditionEvaluationStatus; noteZh?: string } {
-  if (edge.selectedDrugCondition) {
-    const drugMet = edge.selectedDrugCondition.anySelectedDrugIds.some((id) => selectedDrugIds.has(id));
-    if (!drugMet) {
-      if (edge.selectedDrugCondition.unmetBehavior === 'undetermined') {
-        return {
-          met: false,
-          forceUndetermined: true,
-          status: 'unmet-undetermined',
-          noteZh: edge.selectedDrugCondition.noteZh,
-        };
-      }
-      return {
-        met: false,
-        forceUndetermined: false,
-        status: 'unmet-inactive',
-        noteZh: edge.selectedDrugCondition.noteZh,
-      };
-    }
-  }
   if (!edge.condition) {
-    return {
-      met: true,
-      forceUndetermined: false,
-      status: edge.selectedDrugCondition ? 'met' : 'unconditional',
-    };
+    return { met: true, forceUndetermined: false, status: 'unconditional' };
   }
   const value = context[edge.condition.contextKey];
   if (value === 'unknown') {
@@ -441,12 +405,7 @@ function resolveNodeStateCore(
       if (reversingEffects.size === 1) {
         const revDir = reversing[0].impliedEffect as '+' | '−';
         const opposite = revDir === '+' ? neg : pos;
-        const reversedDrugIds = new Set(reversing.flatMap((c) => c.reversesSelectedDrugIds ?? []));
-        const reversingDrugIds = new Set(reversing.map((c) => c.drugId).filter((id): id is string => Boolean(id)));
-        const unexplainedDirectOpposition = opposite.filter(
-          (c) => Boolean(c.drugId) && !reversedDrugIds.has(c.drugId!) && !reversingDrugIds.has(c.drugId!),
-        );
-        if (opposite.length > 0 && unexplainedDirectOpposition.length === 0) {
+        if (opposite.length > 0) {
           const reverserLabels = reversing.map((c) => c.drugAbbreviation ?? c.fromNodeLabel).join('、');
           const reversedLabels = opposite.map((c) => c.fromNodeLabel).join('、');
           return {
@@ -617,16 +576,14 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
   const uniqueDrugIds = Array.from(new Set(drugIds.filter((id) => Boolean(drugsCatalog[id]))));
   const selectedDrugs = uniqueDrugIds.map((id) => drugsCatalog[id]);
-  const selectedDrugIdSet = new Set(uniqueDrugIds);
 
   // 1. Build dynamic node and edge catalogs (keeping pure physiology untouched!)
   const catalogNodesById: Record<string, CausalNode> = Object.fromEntries(
     nodesCatalog.map((n) => [n.id, n]),
   );
   const drugNodes = selectedDrugs.map(createDrugNode);
-  const drugEdges = applySelectedDrugDirections(
-    selectedDrugs.flatMap((drug) => createDrugActionEdges(drug, catalogNodesById)),
-    selectedDrugIdSet,
+  const drugEdges = selectedDrugs.flatMap((drug) =>
+    createDrugActionEdges(drug, catalogNodesById),
   );
 
   const missingTargetWarnings: string[] = [];
@@ -665,7 +622,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const directTargetDrugs = new Map<string, string[]>();
   const directDrugTargetsByDrug = new Map<string, Set<string>>();
   drugEdges.forEach((edge) => {
-    const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+    const cond = evaluateCondition(edge, context);
     if (!cond.met && !cond.forceUndetermined) return;
     if (edge.drugAbbreviation) {
       const tSet = directDrugTargetsByDrug.get(edge.drugAbbreviation) ?? new Set<string>();
@@ -690,7 +647,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     list.push(edge);
     incomingEdges.set(edge.to, list);
 
-    const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+    const cond = evaluateCondition(edge, context);
     if (!cond.met && !cond.forceUndetermined) return;
 
     if (!edge.isFeedback) {
@@ -727,7 +684,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   });
   allEdges.forEach((edge) => {
     if (!reachableFromDrugs.has(edge.from) || !reachableFromDrugs.has(edge.to)) return;
-    const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+    const cond = evaluateCondition(edge, context);
     if (!cond.met && !cond.forceUndetermined) return;
     if (edge.reviewStatus === 'insufficient' || edge.direction === 'undetermined' || cond.forceUndetermined) {
       if (!insufficientTaintedNodes.has(edge.to)) {
@@ -756,7 +713,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
   allEdges.forEach((edge) => {
     if (!reachableFromDrugs.has(edge.from) || !reachableFromDrugs.has(edge.to)) return;
-    const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+    const cond = evaluateCondition(edge, context);
     if (!cond.met && !cond.forceUndetermined) return;
     const fromNode = nodesById[edge.from];
     if (!fromNode) return;
@@ -811,7 +768,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
       if (edge.isFeedback && !includeFeedback) continue;
       if (!reachableFromDrugs.has(edge.from)) continue;
 
-      const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+      const cond = evaluateCondition(edge, context);
       const fromNode = nodesById[edge.from];
       const fromState = nodeStates[edge.from] ?? '0';
 
@@ -858,12 +815,25 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
         externalEvidenceStatus: edge.externalEvidence?.status ?? 'pending',
         conditionMet: cond.met,
         limitsMagnitude: Boolean(edge.limitsMagnitude),
-        reversesSelectedDrugIds: edge.reversesSelectedDrugIds,
-        isReversingAction: Boolean(
-          edge.reversesSelectedDrugIds?.some((id) => selectedDrugIdSet.has(id)),
-        ),
+        isReversingAction: Boolean(edge.reversesOpposingDrugEffect),
+        reversalDirection: edge.reversalDirection,
       });
     }
+
+    for (const contribution of results) {
+      if (!contribution.isReversingAction || contribution.impliedEffect !== 'undetermined') continue;
+      if (!contribution.reversalDirection || contribution.reversalDirection === 'undetermined') continue;
+      const hasOtherDeterminedInput = results.some(
+        (other) =>
+          other.edgeId !== contribution.edgeId &&
+          (other.impliedEffect === '+' || other.impliedEffect === '−'),
+      );
+      if (!hasOtherDeterminedInput) continue;
+      contribution.impliedEffect = contribution.reversalDirection === 'promote' ? '+' : '−';
+      contribution.edgeDirection = contribution.reversalDirection;
+      contribution.reasonZh = `${contribution.fromNodeLabel} 在出現對立輸入時依逆轉方向作用（方向：${contribution.impliedEffect}）。`;
+    }
+
     return results;
   };
 
@@ -910,7 +880,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const activeFeedbackEdges = allEdges.filter((e) => {
     if (!e.isFeedback) return false;
     if (!reachableFromDrugs.has(e.from) || !reachableFromDrugs.has(e.to)) return false;
-    const cond = evaluateCondition(e, context, selectedDrugIdSet);
+    const cond = evaluateCondition(e, context);
     return cond.met || cond.forceUndetermined;
   });
 
@@ -1038,7 +1008,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     allEdges.forEach((edge) => {
       if (!baseVisibleNodes.has(edge.from) || !baseVisibleNodes.has(edge.to)) return;
       if (!showFeedbackEdges && edge.isFeedback) return;
-      const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+      const cond = evaluateCondition(edge, context);
       if (!cond.met && !cond.forceUndetermined) return;
       const list = reverseAdj.get(edge.to) ?? [];
       list.push(edge.from);
@@ -1151,7 +1121,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const activeEdgeIds: string[] = [];
 
   allEdges.forEach((edge) => {
-    const cond = evaluateCondition(edge, context, selectedDrugIdSet);
+    const cond = evaluateCondition(edge, context);
     const inFilteredNodes = filteredNodes.has(edge.from) && filteredNodes.has(edge.to);
     const sourceNode = nodesById[edge.from];
     const sourceState: QualitativeState =

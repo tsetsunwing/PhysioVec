@@ -5828,14 +5828,9 @@ test('Reversal rule is data-driven and does not reverse unrelated opposing drugs
         sourceDatabase: 'Curated Literature',
         sourceId: 'src-primekg',
         reviewStatus: 'verified',
-        mechanismNoteZh: '僅在同時選取驅動藥物時逆轉。',
-        selectedDrugCondition: {
-          anySelectedDrugIds: ['drug_rev_driver'],
-          unmetBehavior: 'undetermined',
-          noteZh: '未同時選取驅動藥物時不假設方向。',
-          directionWhenMet: 'inhibit',
-        },
-        reversesSelectedDrugIds: ['drug_rev_driver'],
+        mechanismNoteZh: '僅在出現對立輸入時逆轉。',
+        reversesOpposingDrugEffect: true,
+        reversalDirection: 'inhibit',
       },
     ],
   };
@@ -5899,6 +5894,17 @@ test('Reversal rule is data-driven and does not reverse unrelated opposing drugs
   });
   assert.equal(unrelated.nodeResults.rev_target.state, 'undetermined');
   assert.equal(unrelated.nodeResults.rev_target.reversedChange, false);
+
+  assert.equal(DRUG_MAP['protamine_sulphate']?.actions[0]?.reversesOpposingDrugEffect, true);
+  assert.equal(DRUG_MAP['phytomenadione']?.actions[0]?.reversesOpposingDrugEffect, true);
+  assert.equal(
+    'reversesSelectedDrugIds' in (DRUG_MAP['protamine_sulphate']?.actions[0] ?? {}),
+    false,
+  );
+  assert.equal(
+    'reversesSelectedDrugIds' in (DRUG_MAP['phytomenadione']?.actions[0] ?? {}),
+    false,
+  );
 });
 
 

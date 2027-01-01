@@ -194,21 +194,15 @@ export interface CausalEdge {
    */
   limitsMagnitude?: boolean;
   /**
-   * Optional selected-drug gate. The engine reads the current drug set; it does not
-   * hardcode specific drug identifiers.
+   * When true, this action can reverse an opposing input from another selected drug.
+   * The partner drug is not named; the engine detects opposition from the current selection.
    */
-  selectedDrugCondition?: {
-    anySelectedDrugIds: string[];
-    unmetBehavior: 'inactive' | 'undetermined';
-    noteZh: string;
-    /** Direction used only when at least one listed drug is selected. */
-    directionWhenMet?: EdgeDirection;
-  };
+  reversesOpposingDrugEffect?: boolean;
   /**
-   * Drug identifiers whose co-selection lets this action reverse an opposing input
-   * instead of collapsing the node to '?'.
+   * Direction used when this reversing action meets an opposing input.
+   * Required when the default direction is undetermined.
    */
-  reversesSelectedDrugIds?: string[];
+  reversalDirection?: EdgeDirection;
 }
 
 export interface DrugTargetAction {
@@ -234,10 +228,10 @@ export interface DrugTargetAction {
   uncertaintyNoteZh?: string;
   /** If target only applies cleanly under certain context, mark here. */
   contextCondition?: CausalEdge['condition'];
-  /** If the action depends on other selected drugs, mark here. */
-  selectedDrugCondition?: CausalEdge['selectedDrugCondition'];
-  /** Co-selected drugs whose opposing effect this action can reverse. */
-  reversesSelectedDrugIds?: string[];
+  /** When true, this action can reverse an opposing effect from another selected drug. */
+  reversesOpposingDrugEffect?: boolean;
+  /** Direction used when the reversing action meets an opposing input. */
+  reversalDirection?: EdgeDirection;
 }
 
 export interface DrugDefinition {
@@ -279,9 +273,9 @@ export interface InputContribution {
   conditionMet: boolean;
   /** True when this input limits magnitude rather than contributing a direction. */
   limitsMagnitude?: boolean;
-  /** True when this contribution is an active reversing action for a co-selected drug. */
+  /** True when this contribution is a reversing action. */
   isReversingAction?: boolean;
-  reversesSelectedDrugIds?: string[];
+  reversalDirection?: EdgeDirection;
 }
 
 export interface DerivedNodeResult {
