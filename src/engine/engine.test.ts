@@ -4189,6 +4189,50 @@ test('Fluid-electrolyte library: calcium gluconate raises serum calcium; cinacal
 });
 
 
+test('GI library: pantoprazole and famotidine lower gastric acidity; sucralfate raises mucosal defense', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ppi = runQualitativeInference({ drugIds: ['pantoprazole'], context, calculationMode: 'primary' });
+  assert.equal(ppi.nodeResults.hk_atpase.state, '−');
+  assert.equal(ppi.nodeResults.gastric_acid_secretion.state, '−');
+  assert.equal(ppi.nodeResults.luminal_gastric_acidity.state, '−');
+  assert.equal(ppi.nodeResults.dyspepsia_relief_benefit.state, '+');
+  assert.equal(ppi.nodeResults.gi_bleeding_risk.state, '−');
+
+  const h2 = runQualitativeInference({ drugIds: ['famotidine'], context, calculationMode: 'primary' });
+  assert.equal(h2.nodeResults.h2_parietal.state, '−');
+  assert.equal(h2.nodeResults.gastric_acid_secretion.state, '−');
+  assert.equal(h2.nodeResults.reflux_relief_benefit.state, '+');
+
+  const suc = runQualitativeInference({ drugIds: ['sucralfate'], context, calculationMode: 'primary' });
+  assert.equal(suc.nodeResults.sucralfate_barrier.state, '+');
+  assert.equal(suc.nodeResults.gastric_mucosal_defense.state, '+');
+  assert.equal(suc.nodeResults.ulcer_protection_benefit.state, '+');
+  assert.equal(suc.nodeResults.gi_bleeding_risk.state, '−');
+});
+
+test('GI library: loperamide lowers gut motility; lactulose raises stool water; ondansetron lowers vomiting-centre activity', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const lop = runQualitativeInference({ drugIds: ['loperamide'], context, calculationMode: 'primary' });
+  assert.equal(lop.nodeResults.mu_opioid_gut.state, '+');
+  assert.equal(lop.nodeResults.gut_motility.state, '−');
+  assert.equal(lop.nodeResults.diarrhoea_control_benefit.state, '+');
+  assert.equal(lop.nodeResults.constipation_risk.state, '+');
+  assert.equal(lop.nodeResults.cough_reflex?.state ?? '0', '0');
+
+  const lac = runQualitativeInference({ drugIds: ['lactulose'], context, calculationMode: 'primary' });
+  assert.equal(lac.nodeResults.osmotic_colonic_load.state, '+');
+  assert.equal(lac.nodeResults.stool_water.state, '+');
+  assert.equal(lac.nodeResults.bowel_frequency.state, '+');
+  assert.equal(lac.nodeResults.laxation_benefit.state, '+');
+
+  const ond = runQualitativeInference({ drugIds: ['ondansetron'], context, calculationMode: 'primary' });
+  assert.equal(ond.nodeResults.ht3_emetic.state, '−');
+  assert.equal(ond.nodeResults.vomiting_centre.state, '−');
+  assert.equal(ond.nodeResults.antiemetic_benefit.state, '+');
+  assert.equal(ond.nodeResults.qt_interval.state, '+');
+  assert.equal(ond.nodeResults.qt_prolongation_risk.state, '+');
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
