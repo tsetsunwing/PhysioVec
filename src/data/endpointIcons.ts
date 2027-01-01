@@ -210,6 +210,16 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/trending-down',
     rationaleZh: '代表血糖下降／低血糖風險。',
   },
+
+  volume_depletion_risk: {
+    endpointId: 'volume_depletion_risk',
+    iconName: 'Droplets',
+    icon: Droplets,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/droplets',
+    rationaleZh: '代表體液容量不足風險。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {

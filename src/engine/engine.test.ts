@@ -3946,6 +3946,42 @@ test('Cardiovascular library: digoxin raises contractility; amiodarone prolongs 
   assert.equal(alt.nodeResults.bleeding_risk.state, '+');
 });
 
+
+test('Diuretic-renal library: bumetanide raises natriuresis and lowers volume; indapamide lowers serum potassium; amiloride raises serum potassium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const bum = runQualitativeInference({ drugIds: ['bumetanide'], context, calculationMode: 'primary' });
+  assert.equal(bum.nodeResults.nkcc2.state, '−');
+  assert.equal(bum.nodeResults.natriuresis.state, '+');
+  assert.equal(bum.nodeResults.ecfv.state, '−');
+  assert.equal(bum.nodeResults.volume_depletion_risk.state, '+');
+
+  const ind = runQualitativeInference({ drugIds: ['indapamide'], context, calculationMode: 'primary' });
+  assert.equal(ind.nodeResults.ncc.state, '−');
+  assert.equal(ind.nodeResults.natriuresis.state, '+');
+  assert.equal(ind.nodeResults.serum_k.state, '−');
+  assert.equal(ind.nodeResults.hypokalemia_risk.state, '+');
+
+  const ami = runQualitativeInference({ drugIds: ['amiloride'], context, calculationMode: 'primary' });
+  assert.equal(ami.nodeResults.enac.state, '−');
+  assert.equal(ami.nodeResults.natriuresis.state, '+');
+  assert.equal(ami.nodeResults.serum_k.state, '+');
+  assert.equal(ami.nodeResults.hyperkalemia_risk.state, '+');
+});
+
+test('Diuretic-renal library: eplerenone raises serum potassium; mannitol raises urine output with undetermined volume', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const epl = runQualitativeInference({ drugIds: ['eplerenone'], context, calculationMode: 'primary' });
+  assert.equal(epl.nodeResults.mr.state, '−');
+  assert.equal(epl.nodeResults.serum_k.state, '+');
+  assert.equal(epl.nodeResults.natriuresis.state, '+');
+
+  const man = runQualitativeInference({ drugIds: ['mannitol'], context, calculationMode: 'primary' });
+  assert.equal(man.nodeResults.plasma_osmolality.state, '+');
+  assert.equal(man.nodeResults.tubular_osmotic_load.state, '+');
+  assert.equal(man.nodeResults.urine_output.state, '+');
+  assert.equal(man.nodeResults.ecfv.state, 'undetermined');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');
