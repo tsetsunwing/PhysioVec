@@ -126,7 +126,7 @@ export function CausalGraphCanvas({
 
   if (!hasDrugs) {
     return (
-      <div className="flex min-h-[600px] flex-1 flex-col items-center justify-center rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] p-8 text-center">
+      <div className="flex h-full min-h-[500px] xl:min-h-0 flex-1 flex-col items-center justify-center rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] p-8 text-center shadow-2xs">
         <h2 className="text-base font-semibold text-[#2B2118]">No drugs selected</h2>
         <p className="mt-1.5 max-w-md text-sm text-[#6B5B4D]">
           請選擇至少一種藥物或載入上方示例案例（Triple Whammy、Amlodipine、Propranolol），系統將依實際因果關係動態生成路徑圖。
@@ -143,7 +143,7 @@ export function CausalGraphCanvas({
   }
 
   return (
-    <div className="flex min-h-[600px] min-w-0 flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] overflow-hidden">
+    <div className="flex h-full min-h-[500px] xl:min-h-0 min-w-0 flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden">
       {/* Canvas Utility Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBE3D8] px-5 py-3">
         <div className="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs">

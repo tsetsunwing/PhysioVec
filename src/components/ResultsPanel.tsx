@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Crosshair, Eye, X } from 'lucide-react';
+import { Check, Crosshair, Eye, X } from 'lucide-react';
 import { formatStateSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
 import { InferenceOutput, QualitativeState } from '../types/pharma';
 import { NodeVisibilityReason, PathwayVisibilityResult } from '../engine/focus';
@@ -136,7 +136,7 @@ export function ResultsPanel({
       <div
         key={row.id}
         data-row-status={row.status}
-        className={`group flex items-center justify-between gap-1.5 py-1.5 px-2 -mx-2 rounded-[10px] transition-colors ${
+        className={`group flex items-center justify-between gap-1.5 py-1 px-1.5 -mx-1.5 rounded-[8px] transition-colors ${
           isRowIsolated
             ? 'bg-[#F2A679]/25 ring-1 ring-inset ring-[#D88C61]/60'
             : isInspected
@@ -160,13 +160,13 @@ export function ResultsPanel({
         >
           <span
             aria-hidden="true"
-            className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors ${
+            className={`mt-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors ${
               isVisible
                 ? 'border-[#8A4420] bg-[#B65E2E] text-[#FFFDF9]'
                 : 'border-[#CBBFAD] bg-[#FFFDF9] text-transparent'
             }`}
           >
-            <Check className="h-3 w-3" strokeWidth={2.5} />
+            <Check className="h-2.5 w-2.5" strokeWidth={2.5} />
           </span>
           <span className="min-w-0 flex-1">
             <span
@@ -181,35 +181,28 @@ export function ResultsPanel({
                 </span>
               )}
             </span>
-            <span className="mt-0.5 block text-[10.5px] text-[#6B5B4D]">
+            <span className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#6B5B4D]">
               <span>{row.site}</span>
-              {reasonText && (
-                <>
-                  <span className="mx-1" aria-hidden="true">·</span>
-                  <span
-                    className={
-                      row.status === 'outside-branch'
-                        ? 'font-medium text-[#6B5B4D]'
-                        : 'font-medium text-[#8A5311]'
-                    }
-                  >
-                    {reasonText}
-                  </span>
-                </>
-              )}
               {row.evidenceLabelZh && (
-                <>
-                  <span className="mx-1" aria-hidden="true">·</span>
-                  <span className={row.isInsufficient ? 'text-[#52647A]' : 'text-[#8A5311]'}>
-                    {row.evidenceLabelZh}
-                  </span>
-                </>
+                <span
+                  className={`rounded px-1 text-[9.5px] ${
+                    row.isInsufficient
+                      ? 'border border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]'
+                      : 'border border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
+                  }`}
+                >
+                  {row.evidenceLabelZh}
+                </span>
               )}
               {row.hasContext && (
-                <>
-                  <span className="mx-1" aria-hidden="true">·</span>
-                  <span>情境敏感</span>
-                </>
+                <span className="text-[9.5px] text-[#8A5311]">
+                  ·情境敏感
+                </span>
+              )}
+              {reasonText && (
+                <span className="font-medium text-[#8A5311]">
+                  · {reasonText}
+                </span>
               )}
             </span>
           </span>
@@ -218,30 +211,43 @@ export function ResultsPanel({
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            onClick={() => onToggleIsolateBranch(row.id)}
-            aria-pressed={isRowIsolated}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleIsolateBranch(row.id);
+            }}
             aria-label={
               isRowIsolated
-                ? `Remove branch isolation for ${row.name}`
+                ? `Clear branch isolation for ${row.name}`
                 : `Isolate pathway branch for ${row.name}`
             }
-            title={isRowIsolated ? '取消僅顯示此分支' : '僅顯示此分支（收起其他無關分支）'}
-            data-result-isolate={row.id}
-            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border transition-colors ${
+            title={
               isRowIsolated
-                ? 'border-[#8A4420] bg-[#B65E2E] text-[#FFFDF9]'
-                : 'border-transparent text-[#6B5B4D] opacity-40 group-hover:opacity-100 group-focus-within:opacity-100 hover:border-[#EBE3D8] hover:bg-[#FFFDF9] hover:text-[#2B2118]'
+                ? '目前正在單獨顯示此分支，點擊清除隔離'
+                : '僅顯示此分支（隱藏無關路徑，可同時多選分支）'
+            }
+            className={`rounded-full p-1 transition-colors ${
+              isRowIsolated
+                ? 'bg-[#B65E2E] text-[#FFFDF9] hover:bg-[#8A4420]'
+                : 'text-[#8C7B6D] hover:bg-[#F2A679]/20 hover:text-[#B65E2E]'
             }`}
           >
-            <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+            <Crosshair className="h-3 w-3" />
           </button>
 
           <button
             type="button"
             onClick={() => onSelectNode(row.id)}
-            title={`Inspect ${row.name}`}
-            aria-label={`Inspect ${row.name} (${row.state === 'undetermined' ? '? — 混合反應，點擊查看原因' : row.state})`}
-            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border font-mono-tabular text-xs font-bold hover:ring-2 hover:ring-[#D88C61]/40 transition-shadow ${stateBadgeClass(
+            aria-label={
+              row.state === 'undetermined'
+                ? `Inspect ${row.name} (? — 混合反應，點擊查看原因)`
+                : `Inspect ${row.name} (${row.state})`
+            }
+            title={
+              row.state === 'undetermined'
+                ? '混合反應（點擊檢視推導依據）'
+                : `推導結果：${row.state}（點擊檢視推導依據）`
+            }
+            className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${stateBadgeClass(
               row.state,
             )}`}
           >
@@ -255,9 +261,10 @@ export function ResultsPanel({
   return (
     <aside
       aria-label="Derived qualitative results"
-      className="flex min-h-[600px] w-full shrink-0 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] overflow-hidden xl:w-[324px]"
+      className="flex w-full xl:w-[324px] h-full flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden min-h-[420px] xl:min-h-0 shrink-0"
     >
-      <div className="border-b border-[#EBE3D8] px-4 py-3.5">
+      {/* Header */}
+      <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5 bg-[#FAF6F0]/60">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#2B2118]">Results</h2>
           {isFiltered && (
@@ -271,25 +278,29 @@ export function ResultsPanel({
           )}
         </div>
         <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B5B4D]">
-          取消勾選可隱藏節點（僅影響下游）；點準星可「僅顯示此分支」；點狀態標籤（+ / 0 / − / ?）查看依據。
+          點擊狀態標籤（+ / 0 / − / ?）查看依據 · 點準星可僅顯示此分支
         </p>
       </div>
 
-      {/* Explicit Partial View Status Banner */}
+      {/* Partial View Status Banner (Compact) */}
       {isFiltered && (
         <div
           data-testid="results-partial-banner"
-          className="border-b border-[#E59A3C]/50 bg-[#FDF3E3] px-4 py-2.5 text-[11px] text-[#8A5311]"
+          className="shrink-0 border-b border-[#E59A3C]/50 bg-[#FDF3E3] px-4 py-2 text-[11px] text-[#8A5311]"
         >
-          <div className="flex items-center gap-1.5 font-semibold">
-            <Eye className="h-3.5 w-3.5 shrink-0 text-[#B65E2E]" aria-hidden="true" />
-            <span>部分視圖 · 已隱藏 {hiddenNodeCount} 個節點</span>
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center gap-1.5 font-semibold">
+              <Eye className="h-3 w-3 shrink-0 text-[#B65E2E]" aria-hidden="true" />
+              <span>部分視圖（隱藏 {hiddenNodeCount} 個節點）</span>
+            </div>
+            {isIsolated && (
+              <span className="text-[10px] text-[#8A5311]">
+                {validIsolatedIds.length} 個分支隔離中
+              </span>
+            )}
           </div>
-          <p className="mt-1 leading-relaxed">
-            所有完整項目仍保留於下方清單供隨時恢復；已隱藏項目標有「已隱藏」、「隨上游自動隱藏」或「非目前分支」。
-          </p>
           {isIsolated && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-1.5 flex flex-wrap gap-1">
               {validIsolatedIds.map((id) => {
                 const name = resolveNodeDefinition(id)?.name ?? id;
                 return (
@@ -298,10 +309,10 @@ export function ResultsPanel({
                     type="button"
                     onClick={() => onToggleIsolateBranch(id)}
                     aria-label={`Remove ${name} branch isolation`}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#D88C61] bg-[#FFFDF9] px-2 py-0.5 text-[10.5px] font-medium text-[#2B2118] hover:bg-[#FDEEE4] transition-colors"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D88C61] bg-[#FFFDF9] px-2 py-0.5 text-[10px] font-medium text-[#2B2118] hover:bg-[#FDEEE4] transition-colors"
                   >
-                    <span className="truncate max-w-[140px]">僅看：{name}</span>
-                    <X className="h-3 w-3 shrink-0 text-[#8A5311]" aria-hidden="true" />
+                    <span className="truncate max-w-[120px]">僅看：{name}</span>
+                    <X className="h-2.5 w-2.5 shrink-0 text-[#8A5311]" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -310,23 +321,14 @@ export function ResultsPanel({
         </div>
       )}
 
-      {/* Moderate caution / review notice (ALWAYS kept visible!) */}
-      {inference.warningsZh.length > 0 && (
-        <div className="border-b border-[#E59A3C]/40 bg-[#FDF3E3]/65 px-4 py-2.5 text-[11px] text-[#8A5311] space-y-1">
-          <div className="flex items-center gap-1.5 font-medium">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#E59A3C]" aria-hidden="true" />
-            <span>審核與假設提醒</span>
-          </div>
-          {inference.warningsZh.map((w, i) => (
-            <p key={i} className="leading-relaxed">{w}</p>
-          ))}
-        </div>
-      )}
-
-      <div className="flex-1 overflow-y-auto pv-scroll">
-        {/* Clinical Endpoints (Risks) */}
-        <div className="border-b border-[#EBE3D8] px-4 py-3">
-          <div className="mb-2 flex items-baseline justify-between">
+      {/* Two Independent Scrollable Sections */}
+      <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
+        {/* Section 1: Clinical Endpoints */}
+        <section
+          aria-label="Clinical endpoints"
+          className="flex flex-1 min-h-0 flex-col border-b border-[#EBE3D8]"
+        >
+          <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1.5 border-b border-[#EBE3D8]/60">
             <h3 className="text-xs font-semibold text-[#2B2118]">Clinical Endpoints</h3>
             <span className="font-mono-tabular text-[11px] text-[#6B5B4D]">
               {isFiltered
@@ -335,18 +337,21 @@ export function ResultsPanel({
             </span>
           </div>
 
-          {endpointRows.length === 0 ? (
-            <p className="text-xs text-[#6B5B4D]">尚無啟用之臨床終點。</p>
-          ) : (
-            <div className="divide-y divide-[#F1EBE2]">
-              {endpointRows.map(renderRow)}
-            </div>
-          )}
-        </div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-1.5 pv-scroll divide-y divide-[#F1EBE2]">
+            {endpointRows.length === 0 ? (
+              <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之臨床終點。</p>
+            ) : (
+              endpointRows.map(renderRow)
+            )}
+          </div>
+        </section>
 
-        {/* Physiology */}
-        <div className="px-4 py-3">
-          <div className="mb-2 flex items-baseline justify-between">
+        {/* Section 2: Physiology */}
+        <section
+          aria-label="Physiology variables"
+          className="flex flex-1 min-h-0 flex-col"
+        >
+          <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1.5 border-b border-[#EBE3D8]/60">
             <h3 className="text-xs font-semibold text-[#2B2118]">Physiology</h3>
             <span className="font-mono-tabular text-[11px] text-[#6B5B4D]">
               {isFiltered
@@ -355,27 +360,15 @@ export function ResultsPanel({
             </span>
           </div>
 
-          {physiologyRows.length === 0 ? (
-            <p className="text-xs text-[#6B5B4D]">尚無啟用之生理量節點。</p>
-          ) : (
-            <div className="divide-y divide-[#F1EBE2]">
-              {physiologyRows.map(renderRow)}
-            </div>
-          )}
-        </div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-1.5 pv-scroll divide-y divide-[#F1EBE2]">
+            {physiologyRows.length === 0 ? (
+              <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之生理量節點。</p>
+            ) : (
+              physiologyRows.map(renderRow)
+            )}
+          </div>
+        </section>
       </div>
-
-      {/* Explicit unknown defaults footer */}
-      {inference.defaultsUsedZh.length > 0 && (
-        <div className="border-t border-[#EBE3D8] bg-[#FAF6F0]/70 px-4 py-2.5 text-[10.5px] text-[#6B5B4D]">
-          <div className="font-medium text-[#2B2118]">未指定情境假設紀錄</div>
-          <ul className="mt-1 space-y-0.5 leading-relaxed">
-            {inference.defaultsUsedZh.slice(0, 3).map((note, idx) => (
-              <li key={idx}>• {note}</li>
-            ))}
-          </ul>
-        </div>
-      )}
     </aside>
   );
 }

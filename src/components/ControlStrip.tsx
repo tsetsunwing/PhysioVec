@@ -1,5 +1,6 @@
-import { ChevronDown, Plus, RotateCcw, Search, X } from 'lucide-react';
-import { CONTEXT_CATEGORIES, ORGAN_SYSTEMS } from '../data/constants';
+import { useState } from 'react';
+import { Bookmark, ChevronDown, Plus, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ORGAN_SYSTEMS } from '../data/constants';
 import { VALIDATION_CASES } from '../data/cases';
 import { DRUG_MAP } from '../data/drugs';
 import {
@@ -8,6 +9,8 @@ import {
   OrganSystem,
   WorkspaceTab,
 } from '../types/pharma';
+import { ExamplesModal } from './ExamplesModal';
+import { PREDISPOSITION_SETTINGS, PredispositionModal } from './PredispositionModal';
 
 interface ControlStripProps {
   tabs: WorkspaceTab[];
@@ -23,6 +26,7 @@ interface ControlStripProps {
   onOpenDrugPicker: () => void;
   onRemoveDrug: (drugId: string) => void;
   onChangeContext: (key: keyof ContextState, value: string) => void;
+  onResetAllContext?: () => void;
   onChangeSystemFilter: (val: OrganSystem | 'all') => void;
   onChangeEndpointFilter: (val: string | 'all') => void;
   onResetVisibility: () => void;
@@ -45,6 +49,7 @@ export function ControlStrip({
   onOpenDrugPicker,
   onRemoveDrug,
   onChangeContext,
+  onResetAllContext,
   onChangeSystemFilter,
   onChangeEndpointFilter,
   onResetVisibility,
@@ -52,6 +57,9 @@ export function ControlStrip({
   onToggleSetting,
   onResetWorkspace,
 }: ControlStripProps) {
+  const [examplesOpen, setExamplesOpen] = useState(false);
+  const [predispositionOpen, setPredispositionOpen] = useState(false);
+
   const hasActiveFilter =
     activeTab.selectedSystemFilter !== 'all' ||
     activeTab.searchQuery.trim() !== '' ||
@@ -68,58 +76,74 @@ export function ControlStrip({
       ? 'all'
       : singleIsolatedEndpointId ?? '__custom__';
 
+  const configuredContextCount = PREDISPOSITION_SETTINGS.filter(
+    (s) => activeTab.context[s.key] !== 'unknown',
+  ).length;
+
+  const activePresetCase = VALIDATION_CASES.find(
+    (c) => c.id === activeTab.presetCaseId,
+  );
+
+  const handleResetAllPredispositions = () => {
+    if (onResetAllContext) {
+      onResetAllContext();
+    } else {
+      PREDISPOSITION_SETTINGS.forEach((s) => onChangeContext(s.key, 'unknown'));
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      {/* Section 2: Case-comparison tabs (min height 40px) */}
-      <div className="flex min-h-[40px] flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-col gap-2.5">
+      {/* Section 1: Case-comparison tabs */}
+      <div className="flex min-h-[36px] flex-wrap items-center justify-between gap-2">
         <div className="relative min-w-0 flex-1">
           <div
             role="tablist"
             aria-label="Comparison cases"
-            className="flex items-center gap-2 overflow-x-auto py-0.5 pr-4 pv-scroll"
+            className="flex items-center gap-1.5 overflow-x-auto py-0.5 pr-4 pv-scroll"
           >
-          {tabs.map((tab) => {
-            const isActive = tab.id === activeTab.id;
-            return (
-              <div
-                key={tab.id}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'border-[#D88C61] bg-[#F2A679]/30 text-[#2B2118]'
-                    : 'border-[#EBE3D8] bg-[#FFFDF9] text-[#6B5B4D] hover:bg-[#FDEEE4]/60 hover:text-[#2B2118]'
-                }`}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onSelectTab(tab.id)}
-                  className="max-w-[190px] truncate whitespace-nowrap"
+            {tabs.map((tab) => {
+              const isActive = tab.id === activeTab.id;
+              return (
+                <div
+                  key={tab.id}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'border-[#D88C61] bg-[#F2A679]/30 text-[#2B2118]'
+                      : 'border-[#EBE3D8] bg-[#FFFDF9] text-[#6B5B4D] hover:bg-[#FDEEE4]/60 hover:text-[#2B2118]'
+                  }`}
                 >
-                  {tab.label}
-                </button>
-                {tabs.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => onCloseTab(tab.id)}
-                    aria-label={`Close tab ${tab.label}`}
-                    className="rounded-full p-0.5 text-[#6B5B4D] hover:bg-[#FFFDF9] hover:text-[#2B2118]"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => onSelectTab(tab.id)}
+                    className="max-w-[190px] truncate whitespace-nowrap"
                   >
-                    <X className="h-3 w-3" />
+                    {tab.label}
                   </button>
-                )}
-              </div>
-            );
-          })}
-          <button
-            type="button"
-            onClick={onAddTab}
-            aria-label="Add comparison tab"
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-[#D5C8B8] bg-[#FFFDF9] px-3 py-1.5 text-xs font-medium text-[#6B5B4D] hover:border-[#D88C61] hover:text-[#2B2118] transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>New Tab</span>
-          </button>
+                  {tabs.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => onCloseTab(tab.id)}
+                      aria-label={`Close tab ${tab.label}`}
+                      className="rounded-full p-0.5 text-[#6B5B4D] hover:bg-[#FFFDF9] hover:text-[#2B2118]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            <button
+              type="button"
+              onClick={onAddTab}
+              aria-label="Add comparison tab"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-[#D5C8B8] bg-[#FFFDF9] px-2.5 py-1 text-xs font-medium text-[#6B5B4D] hover:border-[#D88C61] hover:text-[#2B2118] transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Tab</span>
+            </button>
           </div>
           <div
             aria-hidden="true"
@@ -130,24 +154,25 @@ export function ControlStrip({
         <button
           type="button"
           onClick={onResetWorkspace}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBE3D8] bg-[#FFFDF9] px-3.5 py-1.5 text-xs font-medium text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBE3D8] bg-[#FFFDF9] px-3 py-1 text-xs font-medium text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           <span>Reset</span>
         </button>
       </div>
 
-      {/* Section 3: Drug search / selection and scenario controls card (min height 144px) */}
+      {/* Section 2: Compact Workbench controls card */}
       <section
         aria-label="Workbench controls"
-        className="min-h-[144px] rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] overflow-hidden"
+        className="rounded-[20px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden"
       >
-        {/* Row A: Selected Drugs + Example presets */}
-        <div className="flex flex-col gap-3 px-4 py-3.5 md:px-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Row 1: Drugs on its own row, with Examples & Predisposition panel triggers */}
+        <div className="flex flex-col gap-2.5 px-4 py-2.5 md:px-5 lg:flex-row lg:items-center lg:justify-between">
+          {/* Drugs selection */}
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="shrink-0 text-xs font-semibold text-[#6B5B4D]">Drugs</span>
             {activeTab.drugIds.length === 0 ? (
-              <span className="text-xs text-[#6B5B4D]">尚未選擇藥物</span>
+              <span className="text-xs text-[#8C7B6D]">No drugs selected</span>
             ) : (
               activeTab.drugIds.map((id) => {
                 const d = DRUG_MAP[id];
@@ -155,7 +180,7 @@ export function ControlStrip({
                 return (
                   <span
                     key={id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B89B] bg-[#FDEEE4] px-3 py-1 text-xs font-medium text-[#2B2118]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B89B] bg-[#FDEEE4] px-2.5 py-0.5 text-xs font-medium text-[#2B2118]"
                   >
                     <span>{d.name}</span>
                     <button
@@ -173,70 +198,58 @@ export function ControlStrip({
             <button
               type="button"
               onClick={onOpenDrugPicker}
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#2B2118] px-3.5 py-1 text-xs font-medium text-[#FFFDF9] hover:bg-[#433529] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#2B2118] px-3 py-1 text-xs font-medium text-[#FFFDF9] hover:bg-[#433529] transition-colors"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add drug</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 shrink-0 text-xs font-medium text-[#6B5B4D]">Examples</span>
-            {VALIDATION_CASES.map((c) => {
-              const isPreset = activeTab.presetCaseId === c.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => onLoadPreset(c.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors ${
-                    isPreset
-                      ? 'border-[#D88C61] bg-[#F2A679]/30 font-medium text-[#2B2118]'
-                      : 'border-[#EBE3D8] bg-[#F9F5F0] text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118]'
-                  }`}
-                >
-                  {c.title}
-                </button>
-              );
-            })}
+          {/* Action triggers: Examples & Predisposition buttons */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {/* Examples button */}
+            <button
+              type="button"
+              onClick={() => setExamplesOpen(true)}
+              aria-label="Open example preset cases"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#EBE3D8] bg-[#F9F5F0] px-3 py-1 text-xs font-medium text-[#2B2118] hover:bg-[#FDEEE4] hover:border-[#D88C61] transition-colors"
+            >
+              <Bookmark className="h-3.5 w-3.5 text-[#B65E2E]" aria-hidden="true" />
+              <span>Examples</span>
+              {activePresetCase && (
+                <span className="text-[10px] text-[#8A5311] font-normal truncate max-w-[120px]">
+                  ({activePresetCase.title.split(' ')[0]})
+                </span>
+              )}
+            </button>
+
+            {/* Predisposition button */}
+            <button
+              type="button"
+              onClick={() => setPredispositionOpen(true)}
+              aria-label="Open predisposition and scenario settings"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                configuredContextCount > 0
+                  ? 'border-[#D88C61] bg-[#FDF3E3] text-[#8A5311] hover:bg-[#FDEEE4]'
+                  : 'border-[#EBE3D8] bg-[#F9F5F0] text-[#2B2118] hover:bg-[#FDEEE4] hover:border-[#D88C61]'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#B65E2E]" aria-hidden="true" />
+              <span>Predisposition</span>
+              {configuredContextCount > 0 ? (
+                <span className="rounded-full bg-[#B65E2E] px-1.5 py-0.2 text-[10px] font-semibold text-[#FFFDF9]">
+                  {configuredContextCount}
+                </span>
+              ) : (
+                <span className="text-[10.5px] text-[#6B5B4D] font-normal">Not set</span>
+              )}
+            </button>
           </div>
         </div>
 
-        {/* Row B: Scenario contexts (always visible on mobile, categorical only) */}
-        <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-[#EBE3D8] bg-[#FAF6F0]/70 px-4 py-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 md:px-6">
-          {CONTEXT_CATEGORIES.map((cat) => (
-            <label key={cat.key} className="flex flex-col gap-1 text-xs">
-              <span className="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#6B5B4D]">
-                <span>{cat.label}</span>
-                <span className="shrink-0 text-[10px] font-normal text-[#6B5B4D]">
-                  {cat.labelZh}
-                </span>
-              </span>
-              <div className="relative">
-                <select
-                  value={activeTab.context[cat.key]}
-                  onChange={(e) => onChangeContext(cat.key, e.target.value)}
-                  aria-label={cat.label}
-                  className="w-full appearance-none rounded-full border border-[#EBE3D8] bg-[#FFFDF9] py-1.5 pl-3.5 pr-8 text-xs font-medium text-[#2B2118] hover:border-[#D88C61] transition-colors"
-                >
-                  {cat.options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label} ({opt.labelZh})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B5B4D]"
-                  aria-hidden="true"
-                />
-              </div>
-            </label>
-          ))}
-        </div>
-
-        {/* Row C: Graph search, filters & display toggles */}
-        <div className="flex flex-wrap items-center gap-3 border-t border-[#EBE3D8] px-4 py-2.5 md:px-6">
-          <div className="relative min-w-[180px] flex-1 max-w-[280px]">
+        {/* Row 2: Search, System & Endpoint filters, and display toggles */}
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-[#EBE3D8] bg-[#FAF6F0]/50 px-4 py-2 md:px-5">
+          <div className="relative min-w-[160px] flex-1 max-w-[260px]">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B5B4D]"
               aria-hidden="true"
@@ -247,18 +260,18 @@ export function ControlStrip({
               onChange={(e) => onChangeSearch(e.target.value)}
               placeholder="Search node in graph..."
               aria-label="Search node in graph"
-              className="w-full rounded-full border border-[#EBE3D8] bg-[#F9F5F0] py-1.5 pl-8 pr-3 text-xs text-[#2B2118] placeholder:text-[#6B5B4D] focus:bg-[#FFFDF9]"
+              className="w-full rounded-full border border-[#EBE3D8] bg-[#FFFDF9] py-1 pl-8 pr-3 text-xs text-[#2B2118] placeholder:text-[#6B5B4D] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#D88C61]"
             />
           </div>
 
-          <label className="flex items-center gap-1.5 text-xs text-[#6B5B4D]">
+          <label className="flex items-center gap-1 text-xs text-[#6B5B4D]">
             <span className="shrink-0">System</span>
             <div className="relative">
               <select
                 value={activeTab.selectedSystemFilter}
                 onChange={(e) => onChangeSystemFilter(e.target.value as OrganSystem | 'all')}
                 aria-label="Filter by organ system"
-                className="appearance-none rounded-full border border-[#EBE3D8] bg-[#FFFDF9] py-1 pl-3 pr-7 text-xs text-[#2B2118]"
+                className="appearance-none rounded-full border border-[#EBE3D8] bg-[#FFFDF9] py-1 pl-2.5 pr-6 text-xs text-[#2B2118]"
               >
                 <option value="all">All systems</option>
                 {ORGAN_SYSTEMS.map((s) => (
@@ -268,13 +281,13 @@ export function ControlStrip({
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-[#6B5B4D]"
+                className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#6B5B4D]"
                 aria-hidden="true"
               />
             </div>
           </label>
 
-          <label className="flex items-center gap-1.5 text-xs text-[#6B5B4D]">
+          <label className="flex items-center gap-1 text-xs text-[#6B5B4D]">
             <span className="shrink-0">Endpoint</span>
             <div className="relative">
               <select
@@ -285,7 +298,7 @@ export function ControlStrip({
                   }
                 }}
                 aria-label="Filter by endpoint path"
-                className="max-w-[200px] appearance-none rounded-full border border-[#EBE3D8] bg-[#FFFDF9] py-1 pl-3 pr-7 text-xs text-[#2B2118]"
+                className="max-w-[180px] appearance-none rounded-full border border-[#EBE3D8] bg-[#FFFDF9] py-1 pl-2.5 pr-6 text-xs text-[#2B2118]"
               >
                 <option value="all">All active endpoints</option>
                 {endpointSelectValue === '__custom__' && (
@@ -300,7 +313,7 @@ export function ControlStrip({
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-[#6B5B4D]"
+                className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[#6B5B4D]"
                 aria-hidden="true"
               />
             </div>
@@ -330,7 +343,7 @@ export function ControlStrip({
 
         {/* Active filter notice */}
         {hasActiveFilter && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E59A3C]/40 bg-[#FDF3E3] px-4 py-2 text-xs text-[#8A5311] md:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E59A3C]/40 bg-[#FDF3E3] px-4 py-1.5 text-xs text-[#8A5311] md:px-5">
             <div>
               篩選啟用中：
               {activeTab.selectedSystemFilter !== 'all' && ` System = ${activeTab.selectedSystemFilter} ·`}
@@ -353,6 +366,23 @@ export function ControlStrip({
           </div>
         )}
       </section>
+
+      {/* Examples Selection Panel */}
+      <ExamplesModal
+        open={examplesOpen}
+        activePresetId={activeTab.presetCaseId}
+        onSelectPreset={onLoadPreset}
+        onClose={() => setExamplesOpen(false)}
+      />
+
+      {/* Predisposition Switches Panel */}
+      <PredispositionModal
+        open={predispositionOpen}
+        context={activeTab.context}
+        onChangeContext={onChangeContext}
+        onResetAll={handleResetAllPredispositions}
+        onClose={() => setPredispositionOpen(false)}
+      />
     </div>
   );
 }

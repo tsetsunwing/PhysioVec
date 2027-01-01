@@ -544,8 +544,8 @@ export default function App() {
     : baseContextSubtitle;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F9F5F0] text-[#2B2118]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-4 md:px-6 md:py-6">
+    <div className="min-h-screen xl:h-screen flex flex-col bg-[#F9F5F0] text-[#2B2118] xl:overflow-hidden">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 flex-col gap-2.5 px-3 py-2.5 md:px-5 md:py-3 xl:overflow-hidden">
         <TopBar
           activePage={activePage}
           onNavigate={(page) => {
@@ -574,6 +574,12 @@ export default function App() {
               onOpenDrugPicker={() => setDrugPickerOpen(true)}
               onRemoveDrug={handleRemoveDrug}
               onChangeContext={handleChangeContext}
+              onResetAllContext={() =>
+                updateActiveTab((tab) => ({
+                  ...tab,
+                  context: { ...EMPTY_CONTEXT },
+                }))
+              }
               onChangeSystemFilter={(val: OrganSystem | 'all') =>
                 updateActiveTab((tab) => ({ ...tab, selectedSystemFilter: val }))
               }
@@ -593,7 +599,7 @@ export default function App() {
               onResetWorkspace={handleResetWorkspace}
             />
 
-            <main className="flex flex-1 flex-col gap-4 xl:flex-row xl:items-stretch">
+            <main className="flex flex-1 min-h-0 flex-col gap-3 xl:flex-row xl:items-stretch overflow-hidden">
               <CausalGraphCanvas
                 title={graphTitle}
                 subtitle={graphSubtitle}
@@ -643,7 +649,7 @@ export default function App() {
         {activePage === 'sources' && <SourcesView />}
       </div>
 
-      <footer className="border-t border-[#EBE3D8] bg-[#FFFDF9] px-4 py-3 text-[11px] text-[#6B5B4D] md:px-6">
+      <footer className="shrink-0 border-t border-[#EBE3D8] bg-[#FFFDF9] px-4 py-2 text-[11px] text-[#6B5B4D] md:px-6">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
           <span>
             PhysioVec · 第一版僅呈相對基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成臨床預測或治療建議。未涵蓋路徑不等於無風險。
