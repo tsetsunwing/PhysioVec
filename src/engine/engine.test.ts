@@ -4233,6 +4233,98 @@ test('GI library: loperamide lowers gut motility; lactulose raises stool water; 
   assert.equal(ond.nodeResults.qt_prolongation_risk.state, '+');
 });
 
+test('Psychiatric library: haloperidol lowers psychosis drive; olanzapine raises glucose and dry-mouth risk; lithium lowers mania drive', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const hal = runQualitativeInference({ drugIds: ['haloperidol'], context, calculationMode: 'primary' });
+  assert.equal(hal.nodeResults.d2_mesolimbic.state, '−');
+  assert.equal(hal.nodeResults.psychosis_symptom_drive.state, '−');
+  assert.equal(hal.nodeResults.antipsychotic_benefit.state, '+');
+  assert.equal(hal.nodeResults.extrapyramidal_risk.state, '+');
+  assert.equal(hal.nodeResults.prolactin.state, '+');
+  assert.equal(hal.nodeResults.hyperprolactinemia_risk.state, '+');
+  assert.equal(hal.nodeResults.qt_interval.state, '+');
+
+  const ola = runQualitativeInference({ drugIds: ['olanzapine'], context, calculationMode: 'primary' });
+  assert.equal(ola.nodeResults.ht2a_cns.state, '−');
+  assert.equal(ola.nodeResults.antipsychotic_benefit.state, '+');
+  assert.equal(ola.nodeResults.blood_glucose.state, '+');
+  assert.equal(ola.nodeResults.hyperglycemia_risk.state, '+');
+  assert.equal(ola.nodeResults.dry_mouth_risk.state, '+');
+  assert.equal(ola.nodeResults.sedation_risk.state, '+');
+  assert.equal(ola.nodeResults.bp.state, '−');
+
+  const li = runQualitativeInference({ drugIds: ['lithium_carbonate'], context, calculationMode: 'primary' });
+  assert.equal(li.nodeResults.lithium_cellular_signalling.state, '+');
+  assert.equal(li.nodeResults.mania_symptom_drive.state, '−');
+  assert.equal(li.nodeResults.mood_stabilisation_benefit.state, '+');
+});
+
+test('Psychiatric library: sertraline and moclobemide raise antidepressant benefit; diazepam lowers anxiety drive; methylphenidate raises attention', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ser = runQualitativeInference({ drugIds: ['sertraline'], context, calculationMode: 'primary' });
+  assert.equal(ser.nodeResults.sert.state, '−');
+  assert.equal(ser.nodeResults.synaptic_serotonin.state, '+');
+  assert.equal(ser.nodeResults.depressive_symptom_drive.state, '−');
+  assert.equal(ser.nodeResults.antidepressant_benefit.state, '+');
+  assert.equal(ser.nodeResults.serum_na.state, 'undetermined');
+
+  const moc = runQualitativeInference({ drugIds: ['moclobemide'], context, calculationMode: 'primary' });
+  assert.equal(moc.nodeResults.maoa.state, '−');
+  assert.equal(moc.nodeResults.synaptic_serotonin.state, '+');
+  assert.equal(moc.nodeResults.antidepressant_benefit.state, '+');
+
+  const ami = runQualitativeInference({ drugIds: ['amitriptyline'], context, calculationMode: 'primary' });
+  assert.equal(ami.nodeResults.net_cns.state, '−');
+  assert.equal(ami.nodeResults.dry_mouth_risk.state, '+');
+  assert.equal(ami.nodeResults.constipation_risk.state, '+');
+
+  const dzp = runQualitativeInference({ drugIds: ['diazepam'], context, calculationMode: 'primary' });
+  assert.equal(dzp.nodeResults.gaba_a.state, '+');
+  assert.equal(dzp.nodeResults.anxiety_drive.state, '−');
+  assert.equal(dzp.nodeResults.anxiolytic_benefit.state, '+');
+  assert.equal(dzp.nodeResults.sleep_propensity.state, '+');
+  assert.equal(dzp.nodeResults.hypnotic_benefit.state, '+');
+  assert.equal(dzp.nodeResults.sedation_risk.state, '+');
+
+  const mph = runQualitativeInference({ drugIds: ['methylphenidate'], context, calculationMode: 'primary' });
+  assert.equal(mph.nodeResults.dat.state, '−');
+  assert.equal(mph.nodeResults.attention_control.state, '+');
+  assert.equal(mph.nodeResults.adhd_control_benefit.state, '+');
+  assert.equal(mph.nodeResults.hr.state, '+');
+  assert.equal(mph.nodeResults.tachycardia_risk.state, '+');
+});
+
+test('Psychiatric library: naltrexone lowers reward drive; nicotine lowers withdrawal drive; donepezil and memantine raise cognitive benefit', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ntx = runQualitativeInference({ drugIds: ['naltrexone'], context, calculationMode: 'primary' });
+  assert.equal(ntx.nodeResults.mu_opioid_cns.state, '−');
+  assert.equal(ntx.nodeResults.reward_drive.state, '−');
+  assert.equal(ntx.nodeResults.substance_use_reduction_benefit.state, '+');
+
+  const nic = runQualitativeInference({ drugIds: ['nicotine'], context, calculationMode: 'primary' });
+  assert.equal(nic.nodeResults.nachr_alpha4beta2.state, '+');
+  assert.equal(nic.nodeResults.nicotine_withdrawal_drive.state, '−');
+  assert.equal(nic.nodeResults.nicotine_withdrawal_relief_benefit.state, '+');
+
+  const vcz = runQualitativeInference({ drugIds: ['varenicline'], context, calculationMode: 'primary' });
+  assert.equal(vcz.nodeResults.nachr_alpha4beta2.state, 'undetermined');
+  assert.equal(vcz.nodeResults.nicotine_withdrawal_drive.state, 'undetermined');
+
+  const don = runQualitativeInference({ drugIds: ['donepezil'], context, calculationMode: 'primary' });
+  assert.equal(don.nodeResults.ache_cns.state, '−');
+  assert.equal(don.nodeResults.central_cholinergic_transmission.state, '+');
+  assert.equal(don.nodeResults.cognitive_function.state, '+');
+  assert.equal(don.nodeResults.cognitive_benefit.state, '+');
+  assert.equal(don.nodeResults.hr.state, '−');
+  assert.equal(don.nodeResults.bradycardia_risk.state, '+');
+  assert.equal(don.nodeResults.diarrhoea_risk.state, '+');
+
+  const mem = runQualitativeInference({ drugIds: ['memantine'], context, calculationMode: 'primary' });
+  assert.equal(mem.nodeResults.nmda_cns.state, '−');
+  assert.equal(mem.nodeResults.cognitive_function.state, '+');
+  assert.equal(mem.nodeResults.cognitive_benefit.state, '+');
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
