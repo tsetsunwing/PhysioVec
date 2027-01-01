@@ -19,6 +19,8 @@ export interface ExportBundle {
   tabLabel: string;
   viewMeta: {
     viewMode: 'complete' | 'partial';
+    calculationMode: 'primary' | 'full';
+    calculationModeNoteZh: string;
     isPartialView: boolean;
     hiddenNodeIds: string[];
     isolatedBranchIds: string[];
@@ -50,6 +52,7 @@ export interface ExportBundle {
       abbreviation: string | null;
       site: string;
       state: string;
+      feedforwardState: string;
       reviewStatus: string;
       internalReviewStatus: string;
       hasUnverifiedEvidence: boolean;
@@ -66,6 +69,7 @@ export interface ExportBundle {
       abbreviation: string | null;
       site: string;
       state: string;
+      feedforwardState: string;
       reviewStatus: string;
       internalReviewStatus: string;
       hasUnverifiedEvidence: boolean;
@@ -186,6 +190,7 @@ export function buildExportBundle(
       abbreviation: def.abbreviation,
       site: def.site,
       state: res.state,
+      feedforwardState: res.feedforwardState,
       reviewStatus: def.reviewStatus,
       internalReviewStatus: def.reviewStatus,
       hasUnverifiedEvidence: res.hasUnverifiedEvidence,
@@ -252,6 +257,10 @@ export function buildExportBundle(
     tabLabel: tab.label,
     viewMeta: {
       viewMode: isPartialView ? 'partial' : 'complete',
+      calculationMode: inference.calculationMode,
+      calculationModeNoteZh: inference.calculationMode === 'primary'
+        ? '主路徑：不計算回饋，並非包含回饋的合計結果。'
+        : '完整結果：計入模型中啟用的回饋路徑。',
       isPartialView,
       hiddenNodeIds: isPartialView ? hiddenNodeIds : [],
       isolatedBranchIds: isPartialView ? isolatedBranchIds : [],
@@ -262,7 +271,9 @@ export function buildExportBundle(
         ? `部分視圖（Partial View）：已隱藏 ${hiddenNodeCount} 個活性節點與 ${hiddenEdgeCount} 條連線${
             isolatedBranchNames.length > 0 ? `；僅顯示分支：${isolatedBranchNames.join('、')}` : ''
           }。此匯出並非完整機轉解釋，未顯示路徑不代表無風險。`
-        : '完整路徑圖（Complete Graph）：包含目前藥物組合與情境下所有已推導之活性節點與連線。',
+        : inference.calculationMode === 'primary'
+          ? '目前模式全部路徑：不包含回饋計算，並非包含回饋的合計結果。'
+          : '完整路徑圖：包含目前藥物組合與情境下所有已推導之活性節點與連線。',
     },
     inputs: {
       drugs,

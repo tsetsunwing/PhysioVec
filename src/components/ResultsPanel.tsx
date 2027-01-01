@@ -239,12 +239,12 @@ export function ResultsPanel({
             onClick={() => onSelectNode(row.id)}
             aria-label={
               row.state === 'undetermined'
-                ? `Inspect ${row.name} (? — 混合反應，點擊查看原因)`
+                ? `Inspect ${row.name} (? — 未能判定，點擊查看原因)`
                 : `Inspect ${row.name} (${row.state})`
             }
             title={
               row.state === 'undetermined'
-                ? '混合反應（點擊檢視推導依據）'
+                ? '未能判定（點擊檢視推導依據）'
                 : `推導結果：${row.state}（點擊檢視推導依據）`
             }
             className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${stateBadgeClass(
@@ -279,6 +279,11 @@ export function ResultsPanel({
         </div>
         <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B5B4D]">
           點擊狀態標籤（+ / 0 / − / ?）查看依據 · 點準星可僅顯示此分支
+        </p>
+        <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
+          {inference.calculationMode === 'primary'
+            ? '主路徑：不含回饋，並非包含回饋的合計結果。'
+            : '完整結果：計入模型中啟用的回饋。'}
         </p>
       </div>
 

@@ -1,4 +1,5 @@
 export type QualitativeState = '+' | '0' | '−' | 'undetermined';
+export type CalculationMode = 'primary' | 'full';
 
 export type NodeClass =
   | 'drug'
@@ -253,6 +254,8 @@ export interface InputContribution {
 export interface DerivedNodeResult {
   nodeId: string;
   state: QualitativeState;
+  /** Model direction calculated without feedback edges; not a net clinical prediction. */
+  feedforwardState: QualitativeState;
   isDirectTarget: boolean;
   targetedByDrugs: string[];
   /** Context starting-point adjustment description (never a numeric value). */
@@ -290,6 +293,7 @@ export interface DerivedEdgeResult {
 }
 
 export interface InferenceOutput {
+  calculationMode: CalculationMode;
   nodeResults: Record<string, DerivedNodeResult>;
   edgeResults: Record<string, DerivedEdgeResult>;
   activeNodeIds: string[];

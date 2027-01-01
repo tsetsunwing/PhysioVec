@@ -4,6 +4,7 @@ import { CAUSAL_NODES, NODE_MAP } from '../data/nodes';
 import {
   CausalEdge,
   CausalNode,
+  CalculationMode,
   ConditionEvaluationStatus,
   ContextState,
   DerivedEdgeResult,
@@ -19,6 +20,8 @@ import {
 export interface InferenceOptions {
   drugIds: string[];
   context: ContextState;
+  /** Primary mode removes feedback edges from calculation, not just the display. */
+  calculationMode?: CalculationMode;
   drugsCatalog?: Record<string, DrugDefinition>;
   nodesCatalog?: CausalNode[];
   edgesCatalog?: CausalEdge[];
@@ -334,7 +337,12 @@ function resolveNodeState(
       const fbSummary = feedbackInputs
         .map((c) => `${c.fromNodeLabel} → ${c.impliedEffect === 'undetermined' ? '?' : c.impliedEffect}`)
         .join('、');
-      const mainReason = `混合反應：直接藥物作用（${directLabels}）方向為 ${directDir}，同時存在回饋輸入（${fbSummary}），兩者方向衝突，故合計狀態標示為 ?。`;
+      const hasKnownOpposingFeedback = feedbackInputs.some(
+        (c) => c.impliedEffect === (hasNegVsFeedback ? '+' : '−'),
+      );
+      const mainReason = hasKnownOpposingFeedback
+        ? `混合反應：直接藥物作用（${directLabels}）方向為 ${directDir}，同時存在回饋輸入（${fbSummary}），兩者方向衝突，故合計狀態標示為 ?。`
+        : `直接藥物作用（${directLabels}）方向為 ${directDir}，但回饋輸入（${fbSummary}）未能確定，故合計狀態標示為 ?；這不代表已證實方向衝突。`;
       const extraReasons = explicitUndet
         .filter((c) => !feedbackInputs.some((fb) => fb.edgeId === c.edgeId) || Boolean(c.reasonZh))
         .map((c) => c.reasonZh || `上游 ${c.fromNodeLabel} 為混合反應（?）。`);
@@ -459,6 +467,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const {
     drugIds,
     context,
+    calculationMode = 'full',
     drugsCatalog = DRUG_MAP,
     nodesCatalog = CAUSAL_NODES,
     edgesCatalog = PHYSIOLOGY_EDGES,
@@ -491,7 +500,10 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   });
 
   const allNodes: CausalNode[] = [...drugNodes, ...nodesCatalog];
-  const allEdges: CausalEdge[] = [...drugEdges, ...edgesCatalog];
+  const allEdges: CausalEdge[] = [
+    ...drugEdges,
+    ...edgesCatalog.filter((edge) => calculationMode === 'full' || !edge.isFeedback),
+  ];
   const nodesById: Record<string, CausalNode> = Object.fromEntries(allNodes.map((n) => [n.id, n]));
   const edgesById: Record<string, CausalEdge> = Object.fromEntries(allEdges.map((e) => [e.id, e]));
 
@@ -964,6 +976,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     nodeResults[node.id] = {
       nodeId: node.id,
       state: isDrug ? '0' : resolved.state,
+      feedforwardState: isDrug ? '0' : (feedforwardStates[node.id] ?? '0'),
       isDirectTarget: targetedByDrugs.length > 0,
       targetedByDrugs,
       contextShiftZh: getContextNote(node, context),
@@ -1029,6 +1042,9 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   });
 
   const warningsZh: string[] = [...missingTargetWarnings];
+  if (calculationMode === 'primary') {
+    warningsZh.push('主路徑模式不計算回饋路徑；所示方向並非包含回饋的合計結果。');
+  }
   if (hasUnverifiedLinks) {
     warningsZh.push('目前圖譜包含標示「未核對」或「資料不足」之來源連線，推導結果不可視為已完全驗證。');
   }
@@ -1048,6 +1064,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const activeNodeIds = Array.from(filteredNodes).filter((id) => Boolean(nodesById[id]));
 
   return {
+    calculationMode,
     nodeResults,
     edgeResults,
     activeNodeIds,

@@ -1019,7 +1019,7 @@ export function CausalGraphSvg({
         <text x="269" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>下降</text>
         <text x="310" y="43" fontSize="11.5" fill="#8A5311" fontWeight="700">?</text>
         <text x="323" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          混合反應（同時存在促進與抑制或相反衝突；絕不誤抵消為 0）
+          未能判定（可能因相反輸入、回饋或計算未收斂；不等於 0）
         </text>
 
         {/* Target class tint + border swatches row */}

@@ -187,6 +187,11 @@ export function ExportModal({
               <p className="mt-0.5 text-xs text-[#6B5B4D]">
                 分頁：{tab.label} · 所有匯出皆包含完整標題、圖例且不裁切
               </p>
+              <p className="mt-1 text-xs font-semibold text-[#8A5311]">
+                {fullInference.calculationMode === 'primary'
+                  ? '主路徑：匯出內容不含回饋，並非包含回饋的合計結果。'
+                  : '完整結果：匯出內容計入已啟用的回饋。'}
+              </p>
             </div>
             <button
               type="button"
@@ -256,10 +261,10 @@ export function ExportModal({
                 <div>
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B2118]">
                     <Layers className="h-3.5 w-3.5 text-[#6B5B4D]" aria-hidden="true" />
-                    <span>Complete Graph (All Active Pathways)</span>
+                    <span>Complete Graph（目前模式的所有路徑）</span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-[#6B5B4D]">
-                    包含目前藥物組合與情境下所有已推導之節點、連線、回饋與完整圖例。
+                    包含目前模式下所有已推導的節點、連線與圖例；主路徑模式不含回饋。
                   </p>
                 </div>
                 <span className="shrink-0 font-mono-tabular text-[11px] text-[#6B5B4D]">

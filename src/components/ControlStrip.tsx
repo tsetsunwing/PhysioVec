@@ -4,17 +4,21 @@ import { ORGAN_SYSTEMS } from '../data/constants';
 import { VALIDATION_CASES } from '../data/cases';
 import { DRUG_MAP } from '../data/drugs';
 import {
+  CalculationMode,
   ContextState,
   DisplaySettings,
   OrganSystem,
   WorkspaceTab,
 } from '../types/pharma';
 import { ExamplesModal } from './ExamplesModal';
-import { PREDISPOSITION_SETTINGS, PredispositionModal } from './PredispositionModal';
+import { PREDISPOSITION_SETTINGS } from '../data/predisposition';
+import { PredispositionModal } from './PredispositionModal';
 
 interface ControlStripProps {
   tabs: WorkspaceTab[];
   activeTab: WorkspaceTab;
+  calculationMode: CalculationMode;
+  onChangeCalculationMode: (mode: CalculationMode) => void;
   displaySettings: DisplaySettings;
   endpointOptions: Array<{ id: string; name: string }>;
   isolatedBranchIds: string[];
@@ -38,6 +42,8 @@ interface ControlStripProps {
 export function ControlStrip({
   tabs,
   activeTab,
+  calculationMode,
+  onChangeCalculationMode,
   displaySettings,
   endpointOptions,
   isolatedBranchIds,
@@ -63,7 +69,7 @@ export function ControlStrip({
   const hasActiveFilter =
     activeTab.selectedSystemFilter !== 'all' ||
     activeTab.searchQuery.trim() !== '' ||
-    !displaySettings.showFeedbackEdges;
+    (calculationMode === 'full' && !displaySettings.showFeedbackEdges);
 
   const singleIsolatedEndpointId =
     hiddenNodeIds.length === 0 &&
@@ -77,7 +83,7 @@ export function ControlStrip({
       : singleIsolatedEndpointId ?? '__custom__';
 
   const configuredContextCount = PREDISPOSITION_SETTINGS.filter(
-    (s) => activeTab.context[s.key] !== 'unknown',
+    (s) => activeTab.context[s.key] === s.onValue,
   ).length;
 
   const activePresetCase = VALIDATION_CASES.find(
@@ -88,7 +94,7 @@ export function ControlStrip({
     if (onResetAllContext) {
       onResetAllContext();
     } else {
-      PREDISPOSITION_SETTINGS.forEach((s) => onChangeContext(s.key, 'unknown'));
+      PREDISPOSITION_SETTINGS.forEach((s) => onChangeContext(s.key, s.offValue));
     }
   };
 
@@ -240,15 +246,27 @@ export function ControlStrip({
                 <span className="rounded-full bg-[#B65E2E] px-1.5 py-0.2 text-[10px] font-semibold text-[#FFFDF9]">
                   {configuredContextCount}
                 </span>
-              ) : (
-                <span className="text-[10.5px] text-[#6B5B4D] font-normal">Not set</span>
-              )}
+              ) : null}
             </button>
           </div>
         </div>
 
         {/* Row 2: Search, System & Endpoint filters, and display toggles */}
         <div className="flex flex-wrap items-center gap-2.5 border-t border-[#EBE3D8] bg-[#FAF6F0]/50 px-4 py-2 md:px-5">
+          <div role="group" aria-label="Calculation mode" className="inline-flex rounded-full border border-[#D88C61] bg-[#FFFDF9] p-0.5 text-xs">
+            <button type="button" aria-pressed={calculationMode === 'primary'}
+              onClick={() => onChangeCalculationMode('primary')}
+              title="只計算不含回饋的路徑；不是包含回饋的合計結果"
+              className={`rounded-full px-2.5 py-1 font-medium ${calculationMode === 'primary' ? 'bg-[#B65E2E] text-white' : 'text-[#6B5B4D] hover:bg-[#FDEEE4]'}`}>
+              主路徑（不含回饋）
+            </button>
+            <button type="button" aria-pressed={calculationMode === 'full'}
+              onClick={() => onChangeCalculationMode('full')}
+              title="計算模型中啟用的回饋路徑"
+              className={`rounded-full px-2.5 py-1 font-medium ${calculationMode === 'full' ? 'bg-[#B65E2E] text-white' : 'text-[#6B5B4D] hover:bg-[#FDEEE4]'}`}>
+              完整結果
+            </button>
+          </div>
           <div className="relative min-w-[160px] flex-1 max-w-[260px]">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B5B4D]"
@@ -320,10 +338,12 @@ export function ControlStrip({
           </label>
 
           <div className="flex items-center gap-3 ml-auto text-xs text-[#6B5B4D]">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
+            <label className={`inline-flex items-center gap-1.5 whitespace-nowrap ${calculationMode === 'primary' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+              title={calculationMode === 'primary' ? '主路徑模式不計算回饋；切換至完整結果以顯示回饋線' : '只顯示或隱藏回饋線，不改變完整結果的計算'}>
               <input
                 type="checkbox"
-                checked={displaySettings.showFeedbackEdges}
+                checked={calculationMode === 'full' && displaySettings.showFeedbackEdges}
+                disabled={calculationMode === 'primary'}
                 onChange={() => onToggleSetting('showFeedbackEdges')}
                 className="rounded border-[#D5C8B8] accent-[#B65E2E]"
               />
@@ -348,7 +368,7 @@ export function ControlStrip({
               篩選啟用中：
               {activeTab.selectedSystemFilter !== 'all' && ` System = ${activeTab.selectedSystemFilter} ·`}
               {activeTab.searchQuery.trim() !== '' && ` Search = "${activeTab.searchQuery}" ·`}
-              {!displaySettings.showFeedbackEdges && ' Feedback edges hidden ·'}
+              {calculationMode === 'full' && !displaySettings.showFeedbackEdges && ' Feedback edges hidden ·'}
               被隱藏的路徑不代表不存在風險或因果關係。
             </div>
             <button

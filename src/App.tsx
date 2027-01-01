@@ -5,12 +5,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CASE_MAP, VALIDATION_CASES } from './data/cases';
-import { EMPTY_CONTEXT } from './data/constants';
+import { normalizePredispositionContext } from './data/predisposition';
 import { DRUG_MAP } from './data/drugs';
 import { runQualitativeInference, resolveNodeDefinition } from './engine/inference';
 import { computeVisibleSubgraph, NodeVisibilityReason } from './engine/focus';
 import { buildOrthogonalLayout } from './engine/layout';
 import {
+  CalculationMode,
   ContextState,
   DisplaySettings,
   OrganSystem,
@@ -45,7 +46,7 @@ function buildDefaultTabs(): WorkspaceTab[] {
       id: 'tab-triple-whammy',
       label: tw.title,
       drugIds: [...tw.drugIds],
-      context: { ...tw.context },
+      context: normalizePredispositionContext(tw.context),
       presetCaseId: tw.id,
       selectedEndpointId: 'all',
       hiddenNodeIds: [],
@@ -58,7 +59,7 @@ function buildDefaultTabs(): WorkspaceTab[] {
       id: 'tab-amlodipine',
       label: aml.title,
       drugIds: [...aml.drugIds],
-      context: { ...aml.context },
+      context: normalizePredispositionContext(aml.context),
       presetCaseId: aml.id,
       selectedEndpointId: 'all',
       hiddenNodeIds: [],
@@ -71,7 +72,7 @@ function buildDefaultTabs(): WorkspaceTab[] {
       id: 'tab-propranolol-asthma',
       label: pro.title,
       drugIds: [...pro.drugIds],
-      context: { ...pro.context },
+      context: normalizePredispositionContext(pro.context),
       presetCaseId: pro.id,
       selectedEndpointId: 'all',
       hiddenNodeIds: [],
@@ -112,10 +113,7 @@ function loadInitialWorkspace(): PersistedWorkspace {
         : parsed.tabs[0].id;
       const migratedTabs: WorkspaceTab[] = parsed.tabs.map((t) => ({
         ...t,
-        context: {
-          ...EMPTY_CONTEXT,
-          ...(t.context ?? {}),
-        },
+        context: normalizePredispositionContext(t.context ?? {}),
         hiddenNodeIds: Array.isArray(t.hiddenNodeIds) ? t.hiddenNodeIds : [],
         isolatedBranchIds: Array.isArray(t.isolatedBranchIds)
           ? t.isolatedBranchIds
@@ -161,6 +159,7 @@ export default function App() {
     initial.displaySettings,
   );
   const [activePage, setActivePage] = useState<ActivePage>('workbench');
+  const [calculationMode, setCalculationMode] = useState<CalculationMode>('primary');
   const [selection, setSelection] = useState<SelectionTarget>(null);
   const [drugPickerOpen, setDrugPickerOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -197,6 +196,7 @@ export default function App() {
       runQualitativeInference({
         drugIds: activeTab.drugIds,
         context: activeTab.context,
+        calculationMode,
         requiredNodeIds: activeCaseMeta?.requiredNodeIds ?? [],
         endpointFilter: 'all',
         systemFilter: activeTab.selectedSystemFilter,
@@ -205,6 +205,7 @@ export default function App() {
     [
       activeTab.drugIds,
       activeTab.context,
+      calculationMode,
       activeTab.selectedSystemFilter,
       activeCaseMeta?.requiredNodeIds,
     ],
@@ -438,7 +439,7 @@ export default function App() {
       ...tab,
       label: `${preset.title}${suffix}`,
       drugIds: [...preset.drugIds],
-      context: { ...chosenContext },
+      context: normalizePredispositionContext(chosenContext),
       presetCaseId: preset.id,
       selectedEndpointId: 'all',
       hiddenNodeIds: [],
@@ -454,7 +455,7 @@ export default function App() {
       id,
       label: `Comparison ${tabs.length + 1}`,
       drugIds: ['lisinopril'],
-      context: { ...EMPTY_CONTEXT, volume: 'normal' },
+      context: normalizePredispositionContext({}),
       selectedEndpointId: 'all',
       hiddenNodeIds: [],
       isolatedBranchIds: [],
@@ -511,10 +512,11 @@ export default function App() {
     setSelection({ type: 'node', id: nodeId });
   };
 
-  const graphTitle =
+  const drugTitle =
     activeTab.drugIds.length > 0
       ? activeTab.drugIds.map((id) => DRUG_MAP[id]?.name ?? id).join(' + ')
       : activeTab.label;
+  const graphTitle = `${drugTitle} · ${calculationMode === 'primary' ? '主路徑（不含回饋）' : '完整結果（含回饋）'}`;
 
   const baseContextSubtitle = [
     `volume: ${activeTab.context.volume}`,
@@ -568,6 +570,11 @@ export default function App() {
             <ControlStrip
               tabs={tabs}
               activeTab={activeTab}
+              calculationMode={calculationMode}
+              onChangeCalculationMode={(mode) => {
+                setCalculationMode(mode);
+                setSelection(null);
+              }}
               displaySettings={displaySettings}
               endpointOptions={endpointOptions}
               isolatedBranchIds={visibilityResult.validIsolatedIds}
@@ -585,7 +592,7 @@ export default function App() {
               onResetAllContext={() =>
                 updateActiveTab((tab) => ({
                   ...tab,
-                  context: { ...EMPTY_CONTEXT },
+                  context: normalizePredispositionContext({}),
                 }))
               }
               onChangeSystemFilter={(val: OrganSystem | 'all') =>
