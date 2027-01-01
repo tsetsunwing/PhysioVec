@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { EMPTY_CONTEXT, formatStateSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
+import { EMPTY_CONTEXT, formatResultSymbol, formatStateSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
 import { normalizePredispositionContext, PREDISPOSITION_SETTINGS } from '../data/predisposition';
 import { PredispositionModal } from '../components/PredispositionModal';
 import { CASE_MAP } from '../data/cases';
@@ -5303,6 +5303,10 @@ test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed respons
   assert.equal(formatStateSymbol('−'), '−');
   assert.equal(formatStateSymbol('0'), '0');
   assert.equal(formatStateSymbol('undetermined'), '?');
+  assert.equal(formatResultSymbol('+', true), '+*');
+  assert.equal(formatResultSymbol('−', true), '−*');
+  assert.equal(formatResultSymbol('+', false), '+');
+  assert.equal(formatResultSymbol('undetermined', true), '?');
 });
 
 test('Node biological classification and clinical endpoint abbreviation validation', () => {
@@ -5479,6 +5483,7 @@ test('Oxygen library: oxygen raises alveolar and arterial oxygen without drive, 
   const oxy = runQualitativeInference({ drugIds: ['oxygen'], context, calculationMode: 'primary' });
   assert.equal(oxy.nodeResults.alveolar_oxygen.state, '+');
   assert.equal(oxy.nodeResults.arterial_oxygen.state, '+');
+  assert.equal(oxy.nodeResults.arterial_oxygen.limitedChange, false);
   assert.equal(oxy.nodeResults.haemoglobin_oxygen_binding.state, '+');
   assert.equal(oxy.nodeResults.hypoxaemia_relief_benefit.state, '+');
   assert.equal(oxy.activeNodeIds.includes('haemoglobin_carbon_dioxide_carriage'), false);
@@ -5499,6 +5504,10 @@ test('Oxygen library: COPD plus oxygen shows carbon-dioxide carriage and shunt p
   const oxy = runQualitativeInference({ drugIds: ['oxygen'], context, calculationMode: 'primary' });
   assert.equal(oxy.nodeResults.alveolar_oxygen.state, '+');
   assert.equal(oxy.nodeResults.arterial_oxygen.state, '+');
+  assert.notEqual(oxy.nodeResults.arterial_oxygen.state, 'undetermined');
+  assert.equal(oxy.nodeResults.arterial_oxygen.limitedChange, true);
+  assert.equal(formatResultSymbol(oxy.nodeResults.arterial_oxygen.state, oxy.nodeResults.arterial_oxygen.limitedChange), '+*');
+  assert.ok(oxy.nodeResults.arterial_oxygen.reasonZh.includes('限制'));
   assert.equal(oxy.nodeResults.hypoxaemia_relief_benefit.state, '+');
   assert.equal(oxy.nodeResults.haemoglobin_oxygen_binding.state, '+');
   assert.equal(oxy.nodeResults.haemoglobin_carbon_dioxide_carriage.state, '−');
@@ -5508,6 +5517,8 @@ test('Oxygen library: COPD plus oxygen shows carbon-dioxide carriage and shunt p
   assert.equal(oxy.nodeResults.carbon_dioxide_retention_risk.state, '+');
   assert.equal(oxy.edgeResults['e-hbbind-co2carry']?.conditionStatus, 'met');
   assert.equal(oxy.edgeResults['e-hpv-shunt']?.conditionStatus, 'met');
+  assert.equal(oxy.edgeResults['e-shunt-artox-limit']?.conditionStatus, 'met');
+  assert.equal(oxy.edgeResults['e-shunt-artox-limit']?.edge.limitsMagnitude, true);
   assert.equal(oxy.activeNodeIds.includes('respiratory_drive'), false);
   assert.equal(oxy.activeNodeIds.includes('hif_alpha'), false);
 });
@@ -5516,6 +5527,7 @@ test('Oxygen library: unknown COPD keeps gated paths inactive and left-out items
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, copd: 'unknown' as const };
   const oxy = runQualitativeInference({ drugIds: ['oxygen'], context, calculationMode: 'primary' });
   assert.equal(oxy.nodeResults.arterial_oxygen.state, '+');
+  assert.equal(oxy.nodeResults.arterial_oxygen.limitedChange, false);
   assert.equal(oxy.edgeResults['e-hbbind-co2carry']?.conditionStatus, 'unknown');
   assert.equal(oxy.activeNodeIds.includes('pulmonary_shunt'), false);
   assert.equal(oxy.activeNodeIds.includes('arterial_carbon_dioxide'), false);
@@ -5554,6 +5566,133 @@ test('Oxygen library: unknown COPD keeps gated paths inactive and left-out items
   assert.equal(DRUG_MAP['acetylcysteine']?.actions.length, 1);
   assert.equal(DRUG_MAP['atropine']?.actions.length, 1);
 });
+
+test('Magnitude-limit input keeps a directional rise and does not become mixed ?', () => {
+  const driver: CausalNode = {
+    id: 'limit_driver',
+    name: 'Limit driver',
+    abbreviation: 'LD',
+    nodeClass: 'variable',
+    site: 'Test',
+    systems: ['respiratory'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'physiology',
+    descriptionZh: '測試用驅動變量。',
+  };
+  const limiter: CausalNode = {
+    id: 'limit_factor',
+    name: 'Limit factor',
+    abbreviation: 'LF',
+    nodeClass: 'variable',
+    site: 'Test',
+    systems: ['respiratory'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'physiology',
+    descriptionZh: '測試用幅度限制變量。',
+  };
+  const target: CausalNode = {
+    id: 'limit_target',
+    name: 'Limit target',
+    abbreviation: 'LT',
+    nodeClass: 'variable',
+    site: 'Test',
+    systems: ['respiratory'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'physiology',
+    descriptionZh: '測試用目標變量。',
+  };
+  const testDrug: DrugDefinition = {
+    id: 'drug_limit_test',
+    name: 'Limit Test Drug',
+    abbreviation: 'LTD',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: '測試幅度限制規則',
+    systems: ['respiratory'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'limit_driver',
+        direction: 'promote',
+        verb: 'modulate',
+        rawActionType: 'TEST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: '提高驅動變量。',
+      },
+    ],
+  };
+  const edgesCatalog: CausalEdge[] = [
+    {
+      id: 'e-limit-driver-target',
+      from: 'limit_driver',
+      to: 'limit_target',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Test',
+      sourceId: 'src-primekg',
+      reviewStatus: 'verified',
+      mechanismDetailZh: '驅動變量上升時，目標方向上升。',
+    },
+    {
+      id: 'e-limit-driver-factor',
+      from: 'limit_driver',
+      to: 'limit_factor',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Test',
+      sourceId: 'src-primekg',
+      reviewStatus: 'verified',
+      mechanismDetailZh: '驅動變量上升時，限制因子上升。',
+    },
+    {
+      id: 'e-limit-factor-target',
+      from: 'limit_factor',
+      to: 'limit_target',
+      direction: 'inhibit',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Test',
+      sourceId: 'src-primekg',
+      reviewStatus: 'verified',
+      limitsMagnitude: true,
+      mechanismDetailZh: '限制因子上升時，目標升幅受限，方向仍保留。',
+    },
+  ];
+
+  const withLimit = runQualitativeInference({
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    drugsCatalog: { [testDrug.id]: testDrug },
+    nodesCatalog: [driver, limiter, target],
+    edgesCatalog,
+    calculationMode: 'primary',
+  });
+  assert.equal(withLimit.nodeResults.limit_target.state, '+');
+  assert.equal(withLimit.nodeResults.limit_target.limitedChange, true);
+  assert.notEqual(withLimit.nodeResults.limit_target.state, 'undetermined');
+
+  const opposingEdges = edgesCatalog.map((edge) =>
+    edge.id === 'e-limit-factor-target' ? { ...edge, limitsMagnitude: false } : edge,
+  );
+  const opposing = runQualitativeInference({
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    drugsCatalog: { [testDrug.id]: testDrug },
+    nodesCatalog: [driver, limiter, target],
+    edgesCatalog: opposingEdges,
+    calculationMode: 'primary',
+  });
+  assert.equal(opposing.nodeResults.limit_target.state, 'undetermined');
+});
+
 
 
 

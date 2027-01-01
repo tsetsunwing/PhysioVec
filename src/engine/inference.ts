@@ -234,7 +234,10 @@ function resolveNodeState(
     return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
   }
 
-  const active = contributions.filter((c) => c.conditionMet || c.impliedEffect === 'undetermined');
+  const active = contributions.filter(
+    (c) =>
+      !c.limitsMagnitude && (c.conditionMet || c.impliedEffect === 'undetermined'),
+  );
   if (active.length === 0) {
     return {
       state: '0',
@@ -463,6 +466,40 @@ function resolveNodeState(
   return { state: 'undetermined', reasonZh: fallbackReason, uncertaintyReasonsZh: [fallbackReason] };
 }
 
+function applyMagnitudeLimit(
+  resolved: { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[] },
+  contributions: InputContribution[],
+): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[]; limitedChange: boolean } {
+  if (resolved.state !== '+' && resolved.state !== '−') {
+    return { ...resolved, limitedChange: false };
+  }
+
+  const limitContribs = contributions.filter((c) => c.limitsMagnitude && c.conditionMet);
+  const activeLimiters = limitContribs.filter((c) => c.fromState === '+');
+  const uncertainLimiters = limitContribs.filter((c) => c.fromState === 'undetermined');
+  if (activeLimiters.length === 0 && uncertainLimiters.length === 0) {
+    return { ...resolved, limitedChange: false };
+  }
+
+  let reasonZh = resolved.reasonZh;
+  const uncertaintyReasonsZh = [...resolved.uncertaintyReasonsZh];
+  if (activeLimiters.length > 0) {
+    const changeWord = resolved.state === '+' ? '升幅' : '降幅';
+    reasonZh = `${reasonZh} ${activeLimiters.map((c) => c.fromNodeLabel).join('、')} 上升，限制此節點之${changeWord}；方向仍為 ${resolved.state}，並非相反輸入衝突。`;
+  }
+  if (uncertainLimiters.length > 0) {
+    const uncertainReason = `${uncertainLimiters.map((c) => c.fromNodeLabel).join('、')} 之限制幅度未能判定；方向仍保留為 ${resolved.state}。`;
+    reasonZh = `${reasonZh} ${uncertainReason}`;
+    uncertaintyReasonsZh.push(uncertainReason);
+  }
+  return {
+    state: resolved.state,
+    reasonZh,
+    uncertaintyReasonsZh,
+    limitedChange: activeLimiters.length > 0,
+  };
+}
+
 export function runQualitativeInference(options: InferenceOptions): InferenceOutput {
   const {
     drugIds,
@@ -686,6 +723,10 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
       if (cond.forceUndetermined) {
         impliedEffect = 'undetermined';
         reasonZh = cond.noteZh ?? `條件未滿足且不可假設為無影響（${edge.verb}）。`;
+      } else if (edge.limitsMagnitude) {
+        impliedEffect = '0';
+        const displayFrom = fromNode.nodeClass === 'drug' ? '+' : fromState === 'undetermined' ? '?' : fromState;
+        reasonZh = `${fromNode.name}（${displayFrom}）限制目標變化幅度，不把此輸入當作相反方向。`;
       } else if (edge.direction === 'undetermined') {
         impliedEffect = 'undetermined';
         reasonZh = edge.uncertaintyNoteZh ?? `邊關係方向為混合（${edge.verb}）。`;
@@ -713,6 +754,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
         reviewStatus: edge.reviewStatus,
         externalEvidenceStatus: edge.externalEvidence?.status ?? 'pending',
         conditionMet: cond.met,
+        limitsMagnitude: Boolean(edge.limitsMagnitude),
       });
     }
     return results;
@@ -947,19 +989,22 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
           reasonZh: `使用者選取之藥物輸入（${node.abbreviation ?? node.name}）；第一版不輸入劑量，不顯示 1.0x。`,
           uncertaintyReasonsZh: [],
         }
-      : resolveNodeState(
-          node,
+      : applyMagnitudeLimit(
+          resolveNodeState(
+            node,
+            contribs,
+            edgesById,
+            activeGraphAdj,
+            directDrugTargetsByDrug,
+            nodeStates,
+            feedforwardStates,
+            oscillatingNodes.has(node.id),
+            true,
+            insufficientTaintedNodes,
+            unconvergedNodes.has(node.id),
+            maxFeedbackIter,
+          ),
           contribs,
-          edgesById,
-          activeGraphAdj,
-          directDrugTargetsByDrug,
-          nodeStates,
-          feedforwardStates,
-          oscillatingNodes.has(node.id),
-          true,
-          insufficientTaintedNodes,
-          unconvergedNodes.has(node.id),
-          maxFeedbackIter,
         );
 
     const hasUnverifiedInputDependency = isDrug ? false : unverifiedInputNodes.has(node.id);
@@ -979,6 +1024,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
       nodeId: node.id,
       state: isDrug ? '0' : resolved.state,
       feedforwardState: isDrug ? '0' : (feedforwardStates[node.id] ?? '0'),
+      limitedChange: isDrug ? false : Boolean('limitedChange' in resolved && resolved.limitedChange),
       isDirectTarget: targetedByDrugs.length > 0,
       targetedByDrugs,
       contextShiftZh: getContextNote(node, context),
@@ -1005,13 +1051,15 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
     const transmittedEffect: QualitativeState = cond.forceUndetermined
       ? 'undetermined'
-      : edge.direction === 'undetermined'
-        ? 'undetermined'
-        : sourceNode?.nodeClass === 'drug'
-          ? edge.direction === 'promote'
-            ? '+'
-            : '−'
-          : transmitQualitative(sourceState, edge.direction, edge.anyDeviationPromotes);
+      : edge.limitsMagnitude
+        ? '0'
+        : edge.direction === 'undetermined'
+          ? 'undetermined'
+          : sourceNode?.nodeClass === 'drug'
+            ? edge.direction === 'promote'
+              ? '+'
+              : '−'
+            : transmitQualitative(sourceState, edge.direction, edge.anyDeviationPromotes);
 
     const visible =
       inFilteredNodes &&

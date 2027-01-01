@@ -187,6 +187,12 @@ export interface CausalEdge {
   feedbackLane?: 'top' | 'bottom';
   /** When true, both '+' and '−' deviations from baseline promote '+' (0 stays 0, mixed '?' stays '?'). */
   anyDeviationPromotes?: boolean;
+  /**
+   * When true, a rising source limits the magnitude of the target change.
+   * This input is not combined as an opposing direction, so a directional '+' or '−' is kept
+   * and marked as a limited change instead of becoming '?'.
+   */
+  limitsMagnitude?: boolean;
 }
 
 export interface DrugTargetAction {
@@ -250,6 +256,8 @@ export interface InputContribution {
   reviewStatus: ReviewStatus;
   externalEvidenceStatus?: ExternalEvidenceStatus;
   conditionMet: boolean;
+  /** True when this input limits magnitude rather than contributing a direction. */
+  limitsMagnitude?: boolean;
 }
 
 export interface DerivedNodeResult {
@@ -257,6 +265,11 @@ export interface DerivedNodeResult {
   state: QualitativeState;
   /** Model direction calculated without feedback edges; not a net clinical prediction. */
   feedforwardState: QualitativeState;
+  /**
+   * True when a directional '+' or '−' is kept, but an active magnitude-limit input
+   * marks the change as smaller. Distinct from mixed '?'.
+   */
+  limitedChange?: boolean;
   isDirectTarget: boolean;
   targetedByDrugs: string[];
   /** Context starting-point adjustment description (never a numeric value). */

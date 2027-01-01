@@ -6337,7 +6337,7 @@ export const DRUGS: DrugDefinition[] = [
     drugClassZh: '醫用氣體',
     isClassRepresentative: true,
     representativeOf: 'Oxygen',
-    descriptionZh: '提高肺泡氧與動脈血氧定性方向。慢性阻塞性肺病情境下，另可經血紅蛋白二氧化碳攜帶及肺內分流路徑提高動脈二氧化碳。不接到中樞呼吸驅動、缺氧誘導因子或心肌耗氧。',
+    descriptionZh: '提高肺泡氧與動脈血氧定性方向。慢性阻塞性肺病情境下，另可經血紅蛋白二氧化碳攜帶及肺內分流路徑提高動脈二氧化碳，並限制動脈血氧升幅。不接到中樞呼吸驅動、缺氧誘導因子或心肌耗氧。',
     systems: ['respiratory'],
     sourceId: 'src-curated-oxygen-library',
     reviewStatus: 'unverified',

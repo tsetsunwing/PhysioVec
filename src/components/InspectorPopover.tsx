@@ -4,6 +4,7 @@ import {
   REVIEW_STATUS_META,
   TARGET_CLASS_COLORS,
   VERB_DEFINITIONS,
+  formatResultSymbol,
   formatStateSymbol,
   getDerivedInputEvidenceMeta,
 } from '../data/constants';
@@ -105,7 +106,7 @@ export function InspectorPopover({
               <div className="mt-0.5 font-mono-tabular text-sm font-semibold text-[#2B2118]">
                 {isDrug
                   ? node.drugClass ?? drugDef?.drugClass ?? 'Medication'
-                  : formatStateSymbol(nodeResult.state)}
+                  : formatResultSymbol(nodeResult.state, nodeResult.limitedChange)}
               </div>
             </div>
             <div>
@@ -221,6 +222,15 @@ export function InspectorPopover({
             <p className="mt-1 leading-relaxed text-[#2B2118]">{node.descriptionZh}</p>
           </div>
 
+          {!isDrug && nodeResult.limitedChange && (
+            <div className="rounded-[12px] border border-[#A9D9BB] bg-[#EAF7EF] p-2.5 leading-relaxed">
+              <div className="font-medium text-[#15803D]">升幅或降幅受限</div>
+              <p className="mt-1 text-[#2B2118]">
+                方向仍保留，但有幅度限制輸入。此結果不是相反輸入衝突，因此不會標示為 ?。
+              </p>
+            </div>
+          )}
+
           <div>
             <div className="text-[11px] font-medium text-[#6B5B4D]">Derived reasoning</div>
             <p className="mt-1 leading-relaxed text-[#2B2118]">{nodeResult.reasonZh}</p>
@@ -267,7 +277,9 @@ export function InspectorPopover({
                               : 'text-[#6B5B4D]'
                         }`}
                       >
-                        {c.verb} → {formatStateSymbol(c.impliedEffect)}
+                        {c.limitsMagnitude
+                          ? `${c.verb} → 限制幅度`
+                          : `${c.verb} → ${formatStateSymbol(c.impliedEffect)}`}
                       </span>
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#6B5B4D]">
@@ -349,11 +361,13 @@ export function InspectorPopover({
               <span>{edge.verb}</span>
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span>
-                {edge.direction === 'promote'
-                  ? 'Promote (+)'
-                  : edge.direction === 'inhibit'
-                    ? 'Inhibit (−)'
-                    : 'Undetermined (?)'}
+                {edge.limitsMagnitude
+                  ? 'Limit magnitude (限制幅度)'
+                  : edge.direction === 'promote'
+                    ? 'Promote (+)'
+                    : edge.direction === 'inhibit'
+                      ? 'Inhibit (−)'
+                      : 'Undetermined (?)'}
               </span>
               {edge.isFeedback && (
                 <>
@@ -386,7 +400,11 @@ export function InspectorPopover({
             <div>
               <div className="text-[11px] text-[#6B5B4D]">Transmitted effect</div>
               <div className="mt-0.5 font-mono-tabular font-semibold">
-                {formatStateSymbol(edgeResult.transmittedEffect)}
+                {edge.limitsMagnitude
+                  ? edgeResult.sourceState === '+'
+                    ? '限制幅度'
+                    : formatStateSymbol(edgeResult.transmittedEffect)
+                  : formatStateSymbol(edgeResult.transmittedEffect)}
               </div>
             </div>
           </div>

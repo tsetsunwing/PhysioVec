@@ -4,7 +4,7 @@ import {
   APP_PALETTE,
   TARGET_CLASS_COLORS,
   TARGET_CLASS_LEGEND,
-  formatStateSymbol,
+  formatResultSymbol,
   getDerivedEvidenceLabelZh,
 } from '../data/constants';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../engine/layout';
 import { getEndpointIconMeta } from '../data/endpointIcons';
 import {
+  CausalEdge,
   CausalNode,
   DisplaySettings,
   InferenceOutput,
@@ -88,22 +89,47 @@ function renderEndpointGlyph(node: CausalNode, x: number, y: number) {
   );
 }
 
+function edgeAppearance(edge: CausalEdge, prefix: string) {
+  if (edge.limitsMagnitude) {
+    return {
+      strokeColor: APP_PALETTE.cautionText,
+      markerEnd: `url(#${prefix}-dot-limit)`,
+    };
+  }
+  const isPromote = edge.direction === 'promote';
+  const isInhibit = edge.direction === 'inhibit';
+  return {
+    strokeColor: isPromote ? APP_PALETTE.promote : isInhibit ? APP_PALETTE.inhibit : '#6B5B4D',
+    markerEnd: isPromote
+      ? `url(#${prefix}-arrow-promote)`
+      : isInhibit
+        ? `url(#${prefix}-tbar-inhibit)`
+        : `url(#${prefix}-dot-undet)`,
+  };
+}
+
 /**
- * Top-right reserved status badge (+, 0, −, or ?).
+ * Top-right reserved status badge (+, 0, −, ?, or +* / −* for a limited change).
  */
-function renderTopRightStatus(state: QualitativeState, boxRightX: number, topY: number) {
-  const symbol = formatStateSymbol(state);
-  const badgeSize = 22;
-  const bx = boxRightX - BOX_PADDING - badgeSize;
+function renderTopRightStatus(
+  state: QualitativeState,
+  boxRightX: number,
+  topY: number,
+  limitedChange = false,
+) {
+  const symbol = formatResultSymbol(state, limitedChange);
+  const badgeWidth = symbol.length > 1 ? 28 : 22;
+  const badgeHeight = 22;
+  const bx = boxRightX - BOX_PADDING - badgeWidth;
   const by = topY;
 
   return (
-    <g aria-label={`Status: ${state}`}>
+    <g aria-label={`Status: ${symbol}`}>
       <rect
         x={bx}
         y={by}
-        width={badgeSize}
-        height={badgeSize}
+        width={badgeWidth}
+        height={badgeHeight}
         rx="6"
         ry="6"
         fill={getStateBadgeFill(state)}
@@ -111,10 +137,10 @@ function renderTopRightStatus(state: QualitativeState, boxRightX: number, topY: 
         strokeWidth="1"
       />
       <text
-        x={bx + badgeSize / 2}
-        y={by + badgeSize / 2 + 4.5}
+        x={bx + badgeWidth / 2}
+        y={by + badgeHeight / 2 + 4.5}
         textAnchor="middle"
-        fontSize="12.5"
+        fontSize={symbol.length > 1 ? 11 : 12.5}
         fontWeight="700"
         fill={getStateDisplayColor(state)}
       >
@@ -196,6 +222,19 @@ export function CausalGraphSvg({
             strokeWidth="2.3"
             strokeLinecap="square"
           />
+        </marker>
+
+        {/* Magnitude-limit marker */}
+        <marker
+          id={interactive ? 'pv-dot-limit' : 'pv-exp-dot-limit'}
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto"
+        >
+          <circle cx="5" cy="5" r="3.2" fill={APP_PALETTE.cautionText} />
         </marker>
 
         {/* Undetermined Hollow Dot */}
@@ -292,19 +331,8 @@ export function CausalGraphSvg({
         {layout.edges.map((ep) => {
           const { edge } = ep;
           const isSelected = interactive && selection?.type === 'edge' && selection.id === edge.id;
-          const isPromote = edge.direction === 'promote';
-          const isInhibit = edge.direction === 'inhibit';
-          const strokeColor = isPromote
-            ? APP_PALETTE.promote
-            : isInhibit
-              ? APP_PALETTE.inhibit
-              : '#6B5B4D';
           const prefix = interactive ? 'pv' : 'pv-exp';
-          const markerEnd = isPromote
-            ? `url(#${prefix}-arrow-promote)`
-            : isInhibit
-              ? `url(#${prefix}-tbar-inhibit)`
-              : `url(#${prefix}-dot-undet)`;
+          const { strokeColor, markerEnd } = edgeAppearance(edge, prefix);
           const dimmed =
             matchingNodeIds !== null &&
             !matchingNodeIds.has(edge.from) &&
@@ -348,13 +376,7 @@ export function CausalGraphSvg({
             if (!ep.bridges || ep.bridges.length === 0) return null;
             const { edge } = ep;
             const isSelected = interactive && selection?.type === 'edge' && selection.id === edge.id;
-            const isPromote = edge.direction === 'promote';
-            const isInhibit = edge.direction === 'inhibit';
-            const strokeColor = isPromote
-              ? APP_PALETTE.promote
-              : isInhibit
-                ? APP_PALETTE.inhibit
-                : '#6B5B4D';
+            const { strokeColor } = edgeAppearance(edge, interactive ? 'pv' : 'pv-exp');
             const dimmed =
               matchingNodeIds !== null &&
               !matchingNodeIds.has(edge.from) &&
@@ -402,13 +424,7 @@ export function CausalGraphSvg({
             {layout.edges.map((ep) => {
               const { edge } = ep;
               const isSelected = interactive && selection?.type === 'edge' && selection.id === edge.id;
-              const isPromote = edge.direction === 'promote';
-              const isInhibit = edge.direction === 'inhibit';
-              const strokeColor = isPromote
-                ? APP_PALETTE.promote
-                : isInhibit
-                  ? APP_PALETTE.inhibit
-                  : '#6B5B4D';
+              const { strokeColor } = edgeAppearance(edge, interactive ? 'pv' : 'pv-exp');
               const dimmed =
                 matchingNodeIds !== null &&
                 !matchingNodeIds.has(edge.from) &&
@@ -470,6 +486,7 @@ export function CausalGraphSvg({
             const { node } = member;
             const result = inference.nodeResults[node.id];
             const state: QualitativeState = result?.state ?? '0';
+            const limitedChange = Boolean(result?.limitedChange);
             const isDrug = node.nodeClass === 'drug';
             const classMeta = TARGET_CLASS_COLORS[node.nodeClass];
             const isSelected = interactive && selection?.type === 'node' && selection.id === node.id;
@@ -614,7 +631,7 @@ export function CausalGraphSvg({
                 />
 
                 {/* Reserved TOP-RIGHT status (+, 0, −, or ?) */}
-                {renderTopRightStatus(state, box.x + box.width, box.y + 8)}
+                {renderTopRightStatus(state, box.x + box.width, box.y + 8, limitedChange)}
 
                 {/* Row 1: Full name (14px / 600 — NEVER truncated!) */}
                 <text
@@ -866,6 +883,7 @@ export function CausalGraphSvg({
               {box.members.map((m, idx) => {
                 const res = inference.nodeResults[m.nodeId];
                 const state: QualitativeState = res?.state ?? '0';
+                const limitedChange = Boolean(res?.limitedChange);
                 const isMemberSelected =
                   interactive && selection?.type === 'node' && selection.id === m.nodeId;
                 const my = box.y + m.yOffset;
@@ -914,7 +932,7 @@ export function CausalGraphSvg({
                       />
                     )}
                     {/* Tissue section top-right status (+, 0, −, or ?) */}
-                    {renderTopRightStatus(state, box.x + box.width, my + 8)}
+                    {renderTopRightStatus(state, box.x + box.width, my + 8, limitedChange)}
 
                     <text
                       x={box.x + BOX_PADDING}
@@ -1006,6 +1024,10 @@ export function CausalGraphSvg({
         <text x="446" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
           Feedback (外側虛線回饋；線色仍表促進／抑制，非風險警報)
         </text>
+        <circle cx="808" cy="17" r="3.2" fill={APP_PALETTE.cautionText} />
+        <text x="818" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
+          Limit (限制幅度)
+        </text>
 
         {/* States row */}
         <text x="16" y="43" fontSize="11.5" fontWeight="600" fill={APP_PALETTE.textPrimary}>
@@ -1021,6 +1043,8 @@ export function CausalGraphSvg({
         <text x="323" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>
           未能判定（可能因相反輸入、回饋或計算未收斂；不等於 0）
         </text>
+        <text x="700" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+*</text>
+        <text x="722" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>升幅受限</text>
 
         {/* Target class tint + border swatches row */}
         <text x="16" y="66" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
