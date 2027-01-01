@@ -3687,6 +3687,36 @@ test('Feedback iteration cap stops cleanly on non-convergence, records reason, m
   });
   assert.equal(oscRes.nodeResults['m_a'].state, 'undetermined');
   assert.equal(oscRes.nodeResults['m_b'].state, 'undetermined');
+
+  // A stable fixed point reached after several feedback passes is not a cycle.
+  // In particular, it must not turn either independent drug target into '?'.
+  const delayedChain = runQualitativeInference({
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT },
+    drugsCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edges
+      .filter((e) => ['e-loop-a', 'e-a-b', 'e-b-c', 'e-c-down', 'e-indep-ep'].includes(e.id))
+      .map((e) => (e.id === 'e-indep-ep' ? e : { ...e, isFeedback: true })),
+  });
+  assert.equal(delayedChain.nodeResults.t_loop.state, '−');
+  assert.equal(delayedChain.nodeResults.t_indep.state, '+');
+  assert.equal(delayedChain.nodeResults.ep_down.state, '−');
+  assert.equal(delayedChain.nodeResults.ep_indep.state, '+');
+  assert.ok(!delayedChain.warningsZh.some((w) => w.includes('震盪')));
+});
+
+test('Propranolol direct beta2 inhibition is not contaminated by other feedback loops', () => {
+  for (const baroreflex of ['normal', 'attenuated', 'unknown'] as const) {
+    const result = runQualitativeInference({
+      drugIds: ['propranolol'],
+      context: { ...EMPTY_CONTEXT, volume: 'normal', asthma: 'present', baroreflex },
+    });
+    for (const id of ['beta2_airway', 'beta2_vascular']) {
+      assert.equal(result.nodeResults[id].state, '−', `${id}: ${baroreflex}`);
+      assert.ok(!result.nodeResults[id].reasonZh.includes('震盪'), `${id}: ${baroreflex}`);
+    }
+  }
 });
 
 test('Preserves internal reviewStatus, keeps direct actions visible under mixed ?, and removes external verification fields from export', () => {

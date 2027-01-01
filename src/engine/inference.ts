@@ -735,9 +735,13 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   const feedforwardStates: Record<string, QualitativeState> = { ...nodeStates };
 
   // 4. Phase 2: Feedback propagation with system-level state fingerprint cycle guard
-  const systemStateHistory: string[] = [];
   const oscillatingNodes = new Set<string>();
   const feedbackCyclesDetected: string[][] = [];
+  const reachableIds = Array.from(reachableFromDrugs).sort();
+  const stateSignature = (states: Record<string, QualitativeState>) =>
+    reachableIds.map((id) => `${id}:${states[id]}`).join(',');
+  let stateHistory: Record<string, QualitativeState>[] = [{ ...nodeStates }];
+  let signatureIndices = new Map<string, number>([[stateSignature(nodeStates), 0]]);
 
   // Detect feedback cycles in active subgraph
   const activeFeedbackEdges = allEdges.filter((e) => {
@@ -784,18 +788,30 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
     Object.assign(nodeStates, nextStates);
 
-    const reachableIds = Array.from(reachableFromDrugs).sort();
-    const systemSig = reachableIds.map((id) => `${id}:${nodeStates[id]}`).join(',');
-    if (iter >= 2 && systemStateHistory.includes(systemSig)) {
-      for (const id of reachableIds) {
-        oscillatingNodes.add(id);
-        nodeStates[id] = 'undetermined';
-      }
-      break;
-    }
-    systemStateHistory.push(systemSig);
-
+    // A repeated fixed point is convergence, not an oscillation.
     if (!changed) break;
+
+    const systemSig = stateSignature(nodeStates);
+    const cycleStart = signatureIndices.get(systemSig);
+    if (cycleStart !== undefined) {
+      // Only states that actually vary within the repeating cycle oscillate.
+      // Stable direct drug targets and independent branches must remain intact.
+      const cycleStates = stateHistory.slice(cycleStart);
+      for (const id of reachableIds) {
+        if (cycleStates.some((snapshot) => snapshot[id] !== cycleStates[0][id])) {
+          oscillatingNodes.add(id);
+          nodeStates[id] = 'undetermined';
+          if (!changedThisIter.includes(id)) changedThisIter.push(id);
+        }
+      }
+      // Recalculate downstream nodes with the newly uncertain inputs; do not
+      // carry fingerprints across a change in oscillation-protection state.
+      stateHistory = [{ ...nodeStates }];
+      signatureIndices = new Map([[stateSignature(nodeStates), 0]]);
+    } else {
+      signatureIndices.set(systemSig, stateHistory.length);
+      stateHistory.push({ ...nodeStates });
+    }
 
     // If we reached the iteration cap and states are still changing, stop safely and mark
     // all changing nodes plus their active downstream targets as undetermined ('?').
