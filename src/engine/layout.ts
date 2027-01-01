@@ -1,0 +1,2586 @@
+import {
+  CausalEdge,
+  CausalNode,
+  LayoutEdgeBridge,
+  LayoutEdgePath,
+  LayoutGraph,
+  LayoutNodeBox,
+  LayoutPoint,
+} from '../types/pharma';
+import { TARGET_CLASS_COLORS } from '../data/constants';
+
+export const BOX_WIDTH = 220;
+export const BOX_PADDING = 11; // Horizontal padding
+export const BOX_PADDING_Y = 9; // Compact vertical padding (no enforced 88px minimum!)
+export const NAME_LINE_HEIGHT = 18; // 14px font, weight 600, crisp compact line-height
+export const SECONDARY_LINE_HEIGHT = 15; // 11.5–12px font, weight 400
+export const STATUS_SLOT_WIDTH = 28; // Reserves >= 24px top-right corner slot
+const GROUP_MEMBER_MIN_HEIGHT = 40;
+const BOX_GAP_Y = 32; // Clean vertical clearance for centered verbs on direct stacked arrows
+const CANVAS_PAD_X = 52;
+const TITLE_HEIGHT = 64;
+const COLUMN_HEADER_HEIGHT = 28;
+const FEEDBACK_LANE_GAP = 22;
+const LANE_SPACING_X = 14;
+const GUTTER_CLEAR_OFFSET_X = 82;
+const MIN_PORT_SPACING = 14;
+const BRIDGE_RADIUS = 5;
+
+type NodeSide = 'left' | 'right' | 'top' | 'bottom';
+
+export const FIVE_COLUMN_HEADERS: Array<{ layer: number; label: string }> = [
+  { layer: 0, label: '1 · Drugs' },
+  { layer: 1, label: '2 · Targets' },
+  { layer: 2, label: '3 · Mediators & Receptors' },
+  { layer: 3, label: '4 · Physiology' },
+  { layer: 4, label: '5 · Clinical Endpoints' },
+];
+
+/**
+ * Strict 5-column role assignment (zero hardcoded node IDs):
+ *   0: Drugs
+ *   1: Targets (enzymes, transporters, channels, primary GPCRs)
+ *   2: Mediators & Receptors (mediators, cytokines/ligands, or nodes explicitly tagged columnRole: 'mediator_receptor' incl. AT1/MR)
+ *   3: Physiology (including all physiological variables & processes, e.g. Sympathetic tone & Airway sensory nerve activity)
+ *   4: Clinical Endpoints
+ */
+export function assignFiveColumnIndex(node: CausalNode): number {
+  if (node.nodeClass === 'drug' || node.columnRole === 'drug') return 0;
+  if (
+    node.kind === 'endpoint' ||
+    node.nodeClass === 'endpoint' ||
+    node.columnRole === 'endpoint'
+  ) {
+    return 4;
+  }
+  if (
+    node.nodeClass === 'variable' ||
+    node.nodeClass === 'process' ||
+    node.nodeClass === 'downstream' ||
+    node.kind === 'physiology' ||
+    node.nodeClass === 'physiology' ||
+    node.columnRole === 'physiology'
+  ) {
+    return 3;
+  }
+  if (
+    node.columnRole === 'mediator_receptor' ||
+    node.nodeClass === 'mediator' ||
+    node.nodeClass === 'cytokine/ligand'
+  ) {
+    return 2;
+  }
+  return 1;
+}
+
+export interface LayoutOptions {
+  nodes: CausalNode[];
+  edges: CausalEdge[];
+  title?: string;
+  /** Optional primary clinical endpoint ID; when present in nodes, its connected pathways center vertically. */
+  primaryEndpointId?: string;
+  /** Optional node IDs that display a derived-evidence badge even when their own definition is verified. */
+  extraBadgeNodeIds?: Set<string>;
+}
+
+/**
+ * Pure word-wrapping utility shared between layout height calculation and SVG rendering.
+ * Never truncates with ellipses — long names wrap cleanly and the box grows vertically.
+ */
+export function wrapNodeText(text: string, maxCharsPerLine: number): string[] {
+  const clean = text.trim();
+  if (!clean) return [''];
+  if (clean.length <= maxCharsPerLine) return [clean];
+
+  const words = clean.split(/\s+/);
+  const lines: string[] = [];
+  let current = '';
+
+  for (const rawWord of words) {
+    if (rawWord.length > maxCharsPerLine && rawWord.includes('-')) {
+      const parts = rawWord.split(/(?<=-)/);
+      for (const part of parts) {
+        if (!current) {
+          current = part;
+        } else if (current.length + part.length <= maxCharsPerLine) {
+          current += part;
+        } else {
+          lines.push(current);
+          current = part;
+        }
+      }
+      continue;
+    }
+
+    if (!current) {
+      current = rawWord;
+    } else if (current.length + 1 + rawWord.length <= maxCharsPerLine) {
+      current = `${current} ${rawWord}`;
+    } else {
+      lines.push(current);
+      current = rawWord;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+/**
+ * Content-fitted height calculator — NO artificial 88px minimum height!
+ * Boxes shrink cleanly to wrap their readable text and grow whenever text wraps.
+ */
+export function computeSingleNodeHeight(node: CausalNode, forceEvidenceBadge = false): number {
+  const isDrug = node.nodeClass === 'drug';
+  const isEndpoint = node.kind === 'endpoint' || node.nodeClass === 'endpoint';
+  const nameMaxChars = isDrug ? 24 : 20;
+  const subMaxChars = 28;
+  const nameLines = wrapNodeText(node.name, nameMaxChars);
+
+  if (isDrug) {
+    const classLine = `${node.drugClass ?? 'Medication'} · ${node.site}`;
+    const classLines = wrapNodeText(classLine, subMaxChars);
+    return (
+      BOX_PADDING_Y * 2 +
+      nameLines.length * NAME_LINE_HEIGHT +
+      2 +
+      classLines.length * SECONDARY_LINE_HEIGHT
+    );
+  }
+
+  const unverifiedExtra = node.reviewStatus !== 'verified' || forceEvidenceBadge ? 14 : 0;
+
+  // Clinical endpoints: site only, NO abbreviation row!
+  if (isEndpoint) {
+    const classLines = wrapNodeText(node.site, 24);
+    return (
+      BOX_PADDING_Y * 2 +
+      nameLines.length * NAME_LINE_HEIGHT +
+      2 +
+      classLines.length * SECONDARY_LINE_HEIGHT +
+      unverifiedExtra
+    );
+  }
+
+  const classLabel = TARGET_CLASS_COLORS[node.nodeClass]?.label ?? node.nodeClass;
+  const classLine = `${classLabel} · ${node.site}`;
+  const classLines = wrapNodeText(classLine, subMaxChars);
+
+  return (
+    BOX_PADDING_Y * 2 +
+    nameLines.length * NAME_LINE_HEIGHT +
+    2 +
+    SECONDARY_LINE_HEIGHT + // abbreviation ('—' if none)
+    1 +
+    classLines.length * SECONDARY_LINE_HEIGHT +
+    unverifiedExtra
+  );
+}
+
+/**
+ * Compact multi-tissue group box header height.
+ */
+export function computeGroupHeaderHeight(title: string): number {
+  const titleLines = wrapNodeText(title, 24);
+  return BOX_PADDING_Y + titleLines.length * NAME_LINE_HEIGHT + 2 + SECONDARY_LINE_HEIGHT + 5;
+}
+
+/**
+ * Compact individual tissue section height inside a multi-tissue group box.
+ */
+export function computeGroupMemberHeight(node: CausalNode, forceEvidenceBadge = false): number {
+  const classLabel = TARGET_CLASS_COLORS[node.nodeClass]?.label ?? node.nodeClass;
+  const classLine = `${classLabel} · ${node.site}`;
+  const classLines = wrapNodeText(classLine, 22);
+  const unverifiedExtra = node.reviewStatus !== 'verified' || forceEvidenceBadge ? 14 : 0;
+  return Math.max(
+    GROUP_MEMBER_MIN_HEIGHT,
+    7 + classLines.length * SECONDARY_LINE_HEIGHT + unverifiedExtra + 7,
+  );
+}
+
+/**
+ * Evenly distributes N connection points along a usable boundary span:
+ *   - 1 edge: exact centre (1/2)
+ *   - 2 edges: ~1/3 and 2/3 of usable boundary
+ *   - 3 edges: ~1/4, 1/2, 3/4 of usable boundary
+ */
+function distributePortsAlongSide(count: number, start: number, span: number): number[] {
+  if (count <= 0) return [];
+  if (count === 1) return [start + span / 2];
+  const cornerPad = Math.min(8, Math.max(4, span * 0.08));
+  const usable = Math.max(8, span - cornerPad * 2);
+  return Array.from(
+    { length: count },
+    (_, i) => start + cornerPad + ((i + 1) / (count + 1)) * usable,
+  );
+}
+
+function requiredSpanForPortCount(count: number, cornerPad = 6): number {
+  if (count <= 1) return 0;
+  return cornerPad * 2 + (count + 1) * MIN_PORT_SPACING;
+}
+
+function roundCoord(v: number): number {
+  return Math.round(v * 10) / 10;
+}
+
+function pointsToSvgPath(points: LayoutPoint[], bridges: LayoutEdgeBridge[] = []): string {
+  if (points.length === 0) return '';
+  if (bridges.length === 0) {
+    return points
+      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${roundCoord(p.x)} ${roundCoord(p.y)}`)
+      .join(' ');
+  }
+
+  const cmds: string[] = [`M ${roundCoord(points[0].x)} ${roundCoord(points[0].y)}`];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (Math.abs(a.y - b.y) < 0.5) {
+      const movingRight = b.x >= a.x;
+      const minX = Math.min(a.x, b.x);
+      const maxX = Math.max(a.x, b.x);
+      const segBridges = bridges
+        .filter((br) => Math.abs(br.y - a.y) < 0.6 && br.x > minX + 2 && br.x < maxX - 2)
+        .sort((u, v) => (movingRight ? u.x - v.x : v.x - u.x));
+
+      let cursorX = a.x;
+      for (const br of segBridges) {
+        const r = BRIDGE_RADIUS;
+        if (movingRight) {
+          const enterX = Math.max(cursorX + 0.5, br.x - r);
+          const exitX = Math.min(b.x - 0.5, br.x + r);
+          const actualR = Math.min(r, (exitX - enterX) / 2);
+          if (actualR >= 2.2) {
+            cmds.push(`L ${roundCoord(br.x - actualR)} ${roundCoord(a.y)}`);
+            cmds.push(
+              `A ${roundCoord(actualR)} ${roundCoord(actualR)} 0 0 1 ${roundCoord(br.x + actualR)} ${roundCoord(a.y)}`,
+            );
+            cursorX = br.x + actualR;
+          }
+        } else {
+          const enterX = Math.min(cursorX - 0.5, br.x + r);
+          const exitX = Math.max(b.x + 0.5, br.x - r);
+          const actualR = Math.min(r, (enterX - exitX) / 2);
+          if (actualR >= 2.2) {
+            cmds.push(`L ${roundCoord(br.x + actualR)} ${roundCoord(a.y)}`);
+            cmds.push(
+              `A ${roundCoord(actualR)} ${roundCoord(actualR)} 0 0 0 ${roundCoord(br.x - actualR)} ${roundCoord(a.y)}`,
+            );
+            cursorX = br.x - actualR;
+          }
+        }
+      }
+    }
+    cmds.push(`L ${roundCoord(b.x)} ${roundCoord(b.y)}`);
+  }
+  return cmds.join(' ');
+}
+
+function segmentIntersectsRect(
+  p1: LayoutPoint,
+  p2: LayoutPoint,
+  rect: { x: number; y: number; width: number; height: number },
+  pad = 1,
+): boolean {
+  const rx1 = rect.x - pad;
+  const rx2 = rect.x + rect.width + pad;
+  const ry1 = rect.y - pad;
+  const ry2 = rect.y + rect.height + pad;
+
+  if (Math.abs(p1.y - p2.y) < 0.5) {
+    const y = p1.y;
+    const minX = Math.min(p1.x, p2.x);
+    const maxX = Math.max(p1.x, p2.x);
+    return y > ry1 && y < ry2 && maxX > rx1 && minX < rx2;
+  }
+  if (Math.abs(p1.x - p2.x) < 0.5) {
+    const x = p1.x;
+    const minY = Math.min(p1.y, p2.y);
+    const maxY = Math.max(p1.y, p2.y);
+    return x > rx1 && x < rx2 && maxY > ry1 && minY < ry2;
+  }
+  return false;
+}
+
+function pathHitsAnyOtherBox(
+  points: LayoutPoint[],
+  allBoxes: LayoutNodeBox[],
+  excludeA: string,
+  excludeB: string,
+): boolean {
+  for (let i = 0; i < points.length - 1; i++) {
+    for (const rect of allBoxes) {
+      if (rect.id === excludeA || rect.id === excludeB) continue;
+      if (segmentIntersectsRect(points[i], points[i + 1], rect, 2)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function simplifyCollinearPoints(pts: LayoutPoint[]): LayoutPoint[] {
+  if (pts.length <= 2) return pts;
+  const out: LayoutPoint[] = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const prev = out[out.length - 1];
+    const curr = pts[i];
+    if (Math.hypot(curr.x - prev.x, curr.y - prev.y) < 0.25) continue;
+    if (out.length >= 2) {
+      const p2 = out[out.length - 2];
+      const sameX = Math.abs(p2.x - prev.x) < 0.3 && Math.abs(prev.x - curr.x) < 0.3;
+      const sameY = Math.abs(p2.y - prev.y) < 0.3 && Math.abs(prev.y - curr.y) < 0.3;
+      if (sameX || sameY) {
+        out[out.length - 1] = curr;
+        continue;
+      }
+    }
+    out.push(curr);
+  }
+  return out;
+}
+
+function segmentsShareStroke(
+  a1: LayoutPoint,
+  a2: LayoutPoint,
+  b1: LayoutPoint,
+  b2: LayoutPoint,
+  tolerance = 2.5,
+): boolean {
+  const aHoriz = Math.abs(a1.y - a2.y) < 0.5;
+  const bHoriz = Math.abs(b1.y - b2.y) < 0.5;
+  if (aHoriz && bHoriz) {
+    if (Math.abs(a1.y - b1.y) >= tolerance) return false;
+    const minA = Math.min(a1.x, a2.x);
+    const maxA = Math.max(a1.x, a2.x);
+    const minB = Math.min(b1.x, b2.x);
+    const maxB = Math.max(b1.x, b2.x);
+    return Math.min(maxA, maxB) - Math.max(minA, minB) > 2;
+  }
+  const aVert = Math.abs(a1.x - a2.x) < 0.5;
+  const bVert = Math.abs(b1.x - b2.x) < 0.5;
+  if (aVert && bVert) {
+    if (Math.abs(a1.x - b1.x) >= tolerance) return false;
+    const minA = Math.min(a1.y, a2.y);
+    const maxA = Math.max(a1.y, a2.y);
+    const minB = Math.min(b1.y, b2.y);
+    const maxB = Math.max(b1.y, b2.y);
+    return Math.min(maxA, maxB) - Math.max(minA, minB) > 2;
+  }
+  return false;
+}
+
+/**
+ * Topologically orders boxes inside a single column so stacked causal chains
+ * (e.g. Ang I -> Ang II -> AT1 -> Aldosterone -> MR, Natriuresis -> UO -> ECFV -> GFR)
+ * flow naturally top-to-bottom while keeping barycenter proximity to left neighbors.
+ */
+function topoSortColumn(
+  colBoxes: LayoutNodeBox[],
+  intraEdges: CausalEdge[],
+  nodeToBoxId: Map<string, string>,
+  preferredY: Map<string, number>,
+  bandMap?: Map<string, number>,
+): LayoutNodeBox[] {
+  const boxIds = new Set(colBoxes.map((b) => b.id));
+  const boxById = new Map(colBoxes.map((b) => [b.id, b]));
+  const inDeg = new Map<string, number>();
+  const outAdj = new Map<string, string[]>();
+  const inAdj = new Map<string, Set<string>>();
+
+  colBoxes.forEach((b) => {
+    inDeg.set(b.id, 0);
+    outAdj.set(b.id, []);
+    inAdj.set(b.id, new Set());
+  });
+
+  const seenPair = new Set<string>();
+  intraEdges.forEach((e) => {
+    const fb = nodeToBoxId.get(e.from);
+    const tb = nodeToBoxId.get(e.to);
+    if (!fb || !tb || fb === tb || !boxIds.has(fb) || !boxIds.has(tb)) return;
+    const key = `${fb}->${tb}`;
+    if (seenPair.has(key)) return;
+    seenPair.add(key);
+    outAdj.get(fb)!.push(tb);
+    inAdj.get(tb)!.add(fb);
+    inDeg.set(tb, (inDeg.get(tb) ?? 0) + 1);
+  });
+
+  // Enforce band compatibility with intra-column causal ordering when primary clustering is active
+  const effectiveBand = new Map<string, number>();
+  if (bandMap) {
+    const primaryHere = new Set(colBoxes.filter((b) => bandMap.get(b.id) === 0).map((b) => b.id));
+    // Ancestors of primary boxes cannot sit below primary; descendants of primary boxes cannot sit above primary
+    const hasPrimaryDescendant = new Set<string>();
+    const hasPrimaryAncestor = new Set<string>();
+
+    const walkDown = (startId: string) => {
+      const q = [...(outAdj.get(startId) ?? [])];
+      while (q.length > 0) {
+        const cur = q.shift()!;
+        if (hasPrimaryAncestor.has(cur)) continue;
+        hasPrimaryAncestor.add(cur);
+        for (const nxt of outAdj.get(cur) ?? []) q.push(nxt);
+      }
+    };
+    const walkUp = (startId: string) => {
+      const q = Array.from(inAdj.get(startId) ?? []);
+      while (q.length > 0) {
+        const cur = q.shift()!;
+        if (hasPrimaryDescendant.has(cur)) continue;
+        hasPrimaryDescendant.add(cur);
+        for (const prv of inAdj.get(cur) ?? []) q.push(prv);
+      }
+    };
+    primaryHere.forEach((pid) => {
+      walkDown(pid);
+      walkUp(pid);
+    });
+
+    // Group remaining non-primary boxes into undirected intra-column components
+    // so secondary chains (e.g. airway_sensory_nerve -> cough_reflex, vascular_tone -> svr -> bp)
+    // are never torn apart across the -1 and +1 bands.
+    const compBand = new Map<string, number>();
+    const rawBand = new Map<string, number>();
+    colBoxes.forEach((b) => {
+      let band = bandMap.get(b.id) ?? 0;
+      if (primaryHere.has(b.id)) {
+        band = 0;
+      } else if (hasPrimaryAncestor.has(b.id) && !hasPrimaryDescendant.has(b.id)) {
+        band = Math.max(0, band === -1 ? 1 : band);
+      } else if (hasPrimaryDescendant.has(b.id) && !hasPrimaryAncestor.has(b.id)) {
+        band = Math.min(0, band === 1 ? -1 : band);
+      }
+      rawBand.set(b.id, band);
+    });
+
+    const visitedComp = new Set<string>();
+    colBoxes.forEach((startBox) => {
+      if (primaryHere.has(startBox.id) || visitedComp.has(startBox.id)) return;
+      const comp: LayoutNodeBox[] = [];
+      const q = [startBox.id];
+      visitedComp.add(startBox.id);
+      while (q.length > 0) {
+        const cur = q.shift()!;
+        const cb = boxById.get(cur);
+        if (cb) comp.push(cb);
+        const neighbors = [
+          ...(outAdj.get(cur) ?? []),
+          ...Array.from(inAdj.get(cur) ?? []),
+        ];
+        for (const nb of neighbors) {
+          if (!primaryHere.has(nb) && !visitedComp.has(nb)) {
+            visitedComp.add(nb);
+            q.push(nb);
+          }
+        }
+      }
+      if (comp.length === 1) {
+        compBand.set(comp[0].id, rawBand.get(comp[0].id) ?? 0);
+        return;
+      }
+      const anyMustBelow = comp.some(
+        (m) => hasPrimaryAncestor.has(m.id) && !hasPrimaryDescendant.has(m.id),
+      );
+      const anyMustAbove = comp.some(
+        (m) => hasPrimaryDescendant.has(m.id) && !hasPrimaryAncestor.has(m.id),
+      );
+      if (anyMustBelow && !anyMustAbove) {
+        comp.forEach((m) => compBand.set(m.id, 1));
+      } else if (anyMustAbove && !anyMustBelow) {
+        comp.forEach((m) => compBand.set(m.id, -1));
+      } else if (!anyMustAbove && !anyMustBelow) {
+        const sumB = comp.reduce((s, m) => s + (rawBand.get(m.id) ?? 0), 0);
+        const chosen = sumB < 0 ? -1 : 1;
+        comp.forEach((m) => compBand.set(m.id, chosen));
+      } else {
+        comp.forEach((m) => compBand.set(m.id, rawBand.get(m.id) ?? 0));
+      }
+    });
+
+    colBoxes.forEach((b) => {
+      effectiveBand.set(b.id, primaryHere.has(b.id) ? 0 : compBand.get(b.id) ?? rawBand.get(b.id) ?? 0);
+    });
+  }
+
+  const ready: LayoutNodeBox[] = colBoxes.filter((b) => (inDeg.get(b.id) ?? 0) === 0);
+  const ordered: LayoutNodeBox[] = [];
+  const used = new Set<string>();
+  let lastPlacedId: string | null = null;
+
+  const effectivePref = (b: LayoutNodeBox): number => {
+    const base = preferredY.get(b.id) ?? 0;
+    const bandOffset = (effectiveBand.get(b.id) ?? 0) * 25000;
+    const chainBonus = lastPlacedId && inAdj.get(b.id)?.has(lastPlacedId) ? -450 : 0;
+    return bandOffset + base + chainBonus;
+  };
+
+  const cmp = (a: LayoutNodeBox, b: LayoutNodeBox) => {
+    const pa = effectivePref(a);
+    const pb = effectivePref(b);
+    if (Math.abs(pa - pb) > 1) return pa - pb;
+    return a.title.localeCompare(b.title);
+  };
+
+  while (ready.length > 0) {
+    ready.sort(cmp);
+    const next = ready.shift()!;
+    used.add(next.id);
+    ordered.push(next);
+    lastPlacedId = next.id;
+    for (const vId of outAdj.get(next.id) ?? []) {
+      const rem = (inDeg.get(vId) ?? 1) - 1;
+      inDeg.set(vId, rem);
+      if (rem === 0) {
+        const vb = boxById.get(vId);
+        if (vb && !used.has(vb.id)) ready.push(vb);
+      }
+    }
+  }
+
+  if (ordered.length < colBoxes.length) {
+    const rest = colBoxes.filter((b) => !used.has(b.id)).sort(cmp);
+    ordered.push(...rest);
+  }
+  return ordered;
+}
+
+export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
+  const { nodes, edges } = options;
+  if (nodes.length === 0) {
+    return {
+      width: 900,
+      height: 360,
+      titleY: 28,
+      contentTopY: TITLE_HEIGHT,
+      legendY: 240,
+      boxes: [],
+      edges: [],
+      nodeToBox: {},
+      layerHeaders: [],
+      error: null,
+      validationIssues: [],
+    };
+  }
+
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+  const nodeRanks = new Map<string, number>();
+  nodes.forEach((n) => nodeRanks.set(n.id, assignFiveColumnIndex(n)));
+
+  // 1. Build compact single boxes & partitioned multi-tissue group boxes
+  const boxMap = new Map<string, LayoutNodeBox>();
+  const nodeToBoxId = new Map<string, string>();
+  const groupedByKey = new Map<string, CausalNode[]>();
+  const singles: CausalNode[] = [];
+
+  nodes.forEach((n) => {
+    if (n.groupKey) {
+      const list = groupedByKey.get(n.groupKey) ?? [];
+      list.push(n);
+      groupedByKey.set(n.groupKey, list);
+    } else {
+      singles.push(n);
+    }
+  });
+
+  singles.forEach((n) => {
+    const h = computeSingleNodeHeight(n, Boolean(options.extraBadgeNodeIds?.has(n.id)));
+    const box: LayoutNodeBox = {
+      id: `box:${n.id}`,
+      isGroup: false,
+      title: n.name,
+      abbreviation: n.abbreviation,
+      x: 0,
+      y: 0,
+      width: BOX_WIDTH,
+      height: h,
+      layer: nodeRanks.get(n.id) ?? 1,
+      members: [{ nodeId: n.id, node: n, yOffset: 0, height: h }],
+    };
+    boxMap.set(box.id, box);
+    nodeToBoxId.set(n.id, box.id);
+  });
+
+  groupedByKey.forEach((members, groupKey) => {
+    if (members.length === 1) {
+      const n = members[0];
+      const h = computeSingleNodeHeight(n, Boolean(options.extraBadgeNodeIds?.has(n.id)));
+      const box: LayoutNodeBox = {
+        id: `box:${n.id}`,
+        isGroup: false,
+        groupKey,
+        title: n.name,
+        abbreviation: n.abbreviation,
+        x: 0,
+        y: 0,
+        width: BOX_WIDTH,
+        height: h,
+        layer: nodeRanks.get(n.id) ?? 1,
+        members: [{ nodeId: n.id, node: n, yOffset: 0, height: h }],
+      };
+      boxMap.set(box.id, box);
+      nodeToBoxId.set(n.id, box.id);
+      return;
+    }
+
+    const sorted = [...members].sort((a, b) => (a.groupOrder ?? 0) - (b.groupOrder ?? 0));
+    const layer = sorted[0] ? assignFiveColumnIndex(sorted[0]) : 1;
+    const title = sorted[0].groupName ?? sorted[0].name;
+    const headerH = computeGroupHeaderHeight(title);
+
+    let yOffset = headerH;
+    const builtMembers = sorted.map((m) => {
+      const mh = computeGroupMemberHeight(m, Boolean(options.extraBadgeNodeIds?.has(m.id)));
+      const entry = { nodeId: m.id, node: m, yOffset, height: mh };
+      yOffset += mh;
+      return entry;
+    });
+
+    const boxId = `group:${groupKey}`;
+    const box: LayoutNodeBox = {
+      id: boxId,
+      isGroup: true,
+      groupKey,
+      title,
+      abbreviation: sorted[0].groupAbbreviation ?? sorted[0].abbreviation,
+      x: 0,
+      y: 0,
+      width: BOX_WIDTH,
+      height: yOffset,
+      layer,
+      members: builtMembers,
+    };
+    boxMap.set(boxId, box);
+    sorted.forEach((m) => nodeToBoxId.set(m.id, boxId));
+  });
+
+  // 2. Partition into exact 5 columns (0..4)
+  const boxesByLayer = new Map<number, LayoutNodeBox[]>();
+  for (let l = 0; l < 5; l++) boxesByLayer.set(l, []);
+  boxMap.forEach((box) => {
+    const col = Math.min(4, Math.max(0, box.layer));
+    box.layer = col;
+    boxesByLayer.get(col)!.push(box);
+  });
+
+  const validEdges = edges.filter((e) => nodeMap.has(e.from) && nodeMap.has(e.to));
+  const forwardEdges = validEdges.filter((e) => !e.isFeedback);
+  const feedbackEdges = validEdges.filter((e) => e.isFeedback);
+
+  // 2b. Trace upstream pathways from Primary Endpoint (cycle-safe; never hardcodes drugs/nodes)
+  const hasValidPrimary = Boolean(
+    options.primaryEndpointId && nodeMap.has(options.primaryEndpointId),
+  );
+  const primaryNodeIds = new Set<string>();
+  const primaryBoxIds = new Set<string>();
+
+  if (hasValidPrimary && options.primaryEndpointId) {
+    const pid = options.primaryEndpointId;
+    const fwdVisited = new Set<string>([pid]);
+    const fwdQueue: string[] = [pid];
+    while (fwdQueue.length > 0) {
+      const cur = fwdQueue.shift()!;
+      for (const e of validEdges) {
+        if (e.isFeedback || e.to !== cur) continue;
+        if (!fwdVisited.has(e.from)) {
+          fwdVisited.add(e.from);
+          fwdQueue.push(e.from);
+        }
+      }
+    }
+    const fwdReachesDrug = Array.from(fwdVisited).some(
+      (id) => nodeMap.get(id)?.nodeClass === 'drug',
+    );
+    if (fwdReachesDrug) {
+      fwdVisited.forEach((id) => primaryNodeIds.add(id));
+    } else {
+      // Include feedback cycles cleanly (e.g. baroreflex-mediated primary endpoints) with visited guard
+      const allVisited = new Set<string>([pid]);
+      const allQueue: string[] = [pid];
+      while (allQueue.length > 0) {
+        const cur = allQueue.shift()!;
+        for (const e of validEdges) {
+          if (e.to !== cur) continue;
+          if (!allVisited.has(e.from)) {
+            allVisited.add(e.from);
+            allQueue.push(e.from);
+          }
+        }
+      }
+      allVisited.forEach((id) => primaryNodeIds.add(id));
+    }
+
+    boxMap.forEach((box) => {
+      if (box.members.some((m) => primaryNodeIds.has(m.nodeId))) {
+        primaryBoxIds.add(box.id);
+      }
+    });
+  }
+
+  const crossColForward: CausalEdge[] = [];
+  const sameColForward: CausalEdge[] = [];
+  const reverseForward: CausalEdge[] = [];
+
+  forwardEdges.forEach((e) => {
+    const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+    if (fBox.layer < tBox.layer) crossColForward.push(e);
+    else if (fBox.layer === tBox.layer) sameColForward.push(e);
+    else reverseForward.push(e);
+  });
+
+  const sameColFeedbackEdges: CausalEdge[] = [];
+  const crossColFeedbackEdges: CausalEdge[] = [];
+  feedbackEdges.forEach((e) => {
+    const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+    if (fBox.layer === tBox.layer) sameColFeedbackEdges.push(e);
+    else crossColFeedbackEdges.push(e);
+  });
+
+  // Order boxes vertically inside each column before side assignment, centering, & port sizing
+  const columnHeaderY = TITLE_HEIGHT + 8;
+  const draftSingleColumnY = (l: number, topY = columnHeaderY + COLUMN_HEADER_HEIGHT + 40) => {
+    const list = boxesByLayer.get(l) ?? [];
+    let y = topY;
+    list.forEach((box) => {
+      box.y = y;
+      y += box.height + BOX_GAP_Y;
+    });
+  };
+
+  const draftLayoutColumnYs = () => {
+    for (let l = 0; l < 5; l++) draftSingleColumnY(l);
+  };
+
+  const approxMemberCenterY = (nodeId: string): number => {
+    const boxId = nodeToBoxId.get(nodeId);
+    const box = boxId ? boxMap.get(boxId) : undefined;
+    if (!box) return 0;
+    const member = box.members.find((m) => m.nodeId === nodeId);
+    if (!member) return box.y + box.height / 2;
+    return box.y + member.yOffset + member.height / 2;
+  };
+
+  const computePreferredY = (
+    b: LayoutNodeBox,
+    dir: 'left' | 'right' | 'both',
+    rightWeight = 0.65,
+  ): number => {
+    const leftNeighbors = crossColForward.filter((e) => nodeToBoxId.get(e.to) === b.id);
+    const rightNeighbors = crossColForward.filter((e) => nodeToBoxId.get(e.from) === b.id);
+
+    // Use member-level Y offsets so multi-tissue targets pull branches to their actual tissue section
+    const meanCross = (list: CausalEdge[], useFrom: boolean): number | null => {
+      if (list.length === 0) return null;
+      const sum = list.reduce((acc, e) => {
+        const otherY = approxMemberCenterY(useFrom ? e.from : e.to);
+        const selfId = useFrom ? e.to : e.from;
+        const selfMember = b.members.find((m) => m.nodeId === selfId);
+        const selfOffset = selfMember ? selfMember.yOffset + selfMember.height / 2 - b.height / 2 : 0;
+        return acc + (otherY - selfOffset);
+      }, 0);
+      return sum / list.length;
+    };
+
+    if (dir === 'both') {
+      const lm = meanCross(leftNeighbors, true);
+      const rm = meanCross(rightNeighbors, false);
+      if (lm !== null && rm !== null) return lm * (1 - rightWeight) + rm * rightWeight;
+      if (rm !== null) return rm;
+      if (lm !== null) return lm;
+    } else {
+      const neighbors = dir === 'left' ? leftNeighbors : rightNeighbors;
+      const m = meanCross(neighbors, dir === 'left');
+      if (m !== null) return m;
+    }
+
+    const sameNeighbors =
+      dir === 'left'
+        ? sameColForward.filter((e) => nodeToBoxId.get(e.to) === b.id)
+        : sameColForward.filter((e) => nodeToBoxId.get(e.from) === b.id);
+    if (sameNeighbors.length > 0) {
+      const sum = sameNeighbors.reduce((acc, e) => {
+        const otherId = dir === 'left' ? e.from : e.to;
+        return acc + approxMemberCenterY(otherId);
+      }, 0);
+      return sum / sameNeighbors.length;
+    }
+    const fbNeighbors = feedbackEdges.filter(
+      (e) => nodeToBoxId.get(e.from) === b.id || nodeToBoxId.get(e.to) === b.id,
+    );
+    if (fbNeighbors.length > 0) {
+      const sum = fbNeighbors.reduce((acc, e) => {
+        const fbId = nodeToBoxId.get(e.from)!;
+        const otherId = fbId === b.id ? e.to : e.from;
+        return acc + approxMemberCenterY(otherId);
+      }, 0);
+      return sum / fbNeighbors.length;
+    }
+    return b.y + b.height / 2;
+  };
+
+  const buildBandMapForColumn = (
+    list: LayoutNodeBox[],
+    pref: Map<string, number>,
+  ): Map<string, number> | undefined => {
+    if (primaryBoxIds.size === 0) return undefined;
+    const primaryInCol = list.filter((b) => primaryBoxIds.has(b.id));
+    if (primaryInCol.length === 0) return undefined;
+    const primaryMeanPref =
+      primaryInCol.reduce((s, b) => s + (pref.get(b.id) ?? b.y + b.height / 2), 0) /
+      primaryInCol.length;
+    const map = new Map<string, number>();
+    list.forEach((b) => {
+      if (primaryBoxIds.has(b.id)) {
+        map.set(b.id, 0);
+      } else {
+        const py = pref.get(b.id) ?? b.y + b.height / 2;
+        map.set(b.id, py < primaryMeanPref - 1 ? -1 : 1);
+      }
+    });
+    return map;
+  };
+
+  for (let l = 0; l < 5; l++) {
+    (boxesByLayer.get(l) ?? []).sort((a, b) => {
+      const ap = primaryBoxIds.has(a.id) ? 0 : 1;
+      const bp = primaryBoxIds.has(b.id) ? 0 : 1;
+      if (ap !== bp) return ap - bp;
+      return a.title.localeCompare(b.title);
+    });
+  }
+  draftLayoutColumnYs();
+
+  for (let sweep = 0; sweep < 6; sweep++) {
+    const isLeftToRight = sweep % 2 === 0;
+    const dir: 'left' | 'right' = isLeftToRight ? 'left' : 'right';
+    const startL = isLeftToRight ? 0 : 4;
+    const endL = isLeftToRight ? 5 : -1;
+    const stepL = isLeftToRight ? 1 : -1;
+
+    for (let l = startL; l !== endL; l += stepL) {
+      const list = boxesByLayer.get(l) ?? [];
+      const pref = new Map<string, number>();
+      const bandPref = new Map<string, number>();
+      list.forEach((b) => {
+        pref.set(b.id, computePreferredY(b, dir));
+        bandPref.set(b.id, computePreferredY(b, 'both', 0.5));
+      });
+      const bandMap = buildBandMapForColumn(list, bandPref);
+      boxesByLayer.set(l, topoSortColumn(list, sameColForward, nodeToBoxId, pref, bandMap));
+      draftSingleColumnY(l);
+    }
+  }
+
+  // Final left-to-right pass so downstream columns (especially Col 5 Endpoints) align cleanly to final parents
+  for (let l = 0; l < 5; l++) {
+    const list = boxesByLayer.get(l) ?? [];
+    const pref = new Map<string, number>();
+    const bandPref = new Map<string, number>();
+    list.forEach((b) => {
+      pref.set(b.id, computePreferredY(b, 'left'));
+      bandPref.set(b.id, computePreferredY(b, 'both', 0.5));
+    });
+    const bandMap = buildBandMapForColumn(list, bandPref);
+    boxesByLayer.set(l, topoSortColumn(list, sameColForward, nodeToBoxId, pref, bandMap));
+    draftSingleColumnY(l);
+  }
+
+  const boxRowIdx = new Map<string, number>();
+  for (let l = 0; l < 5; l++) {
+    (boxesByLayer.get(l) ?? []).forEach((b, idx) => boxRowIdx.set(b.id, idx));
+  }
+
+  // Dynamically assign cross-column feedback edges to shorter outer bus (top vs bottom)
+  // using normalized vertical position inside columns to avoid long U-turns across the graph!
+  const topFeedbackEdges: CausalEdge[] = [];
+  const bottomFeedbackEdges: CausalEdge[] = [];
+  crossColFeedbackEdges.forEach((e) => {
+    const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+    const fLen = Math.max(1, (boxesByLayer.get(fBox.layer)?.length ?? 1) - 1);
+    const tLen = Math.max(1, (boxesByLayer.get(tBox.layer)?.length ?? 1) - 1);
+    const normAvg =
+      ((boxRowIdx.get(fBox.id) ?? 0) / fLen + (boxRowIdx.get(tBox.id) ?? 0) / tLen) / 2;
+    if (normAvg <= 0.55) {
+      topFeedbackEdges.push(e);
+    } else {
+      bottomFeedbackEdges.push(e);
+    }
+  });
+  reverseForward.forEach((e) => bottomFeedbackEdges.push(e));
+
+  const topBusReserve =
+    topFeedbackEdges.length > 0 ? topFeedbackEdges.length * FEEDBACK_LANE_GAP + 28 : 16;
+  const bottomBusReserve =
+    bottomFeedbackEdges.length > 0 ? bottomFeedbackEdges.length * FEEDBACK_LANE_GAP + 30 : 22;
+  const nodeStartY = columnHeaderY + COLUMN_HEADER_HEIGHT + topBusReserve + 8;
+
+  // 3. Classify same-column edges and assign consistent (fromSide, toSide) per Requirement 3:
+  //    Left = incoming from preceding col; Right = outgoing to later col;
+  //    Top = incoming from node above in same col; Bottom = outgoing to node below in same col.
+  const directStackEdges: CausalEdge[] = [];
+  const sameColBottomTopSkipEdges: CausalEdge[] = [];
+  const fallbackSideSameColEdges: CausalEdge[] = [];
+  const routingExceptions: string[] = [];
+
+  reverseForward.forEach((e) => {
+    routingExceptions.push(`連線 ${e.id} 為非回饋逆向跨欄邊，無法使用標準右出左入側邊`);
+  });
+
+  sameColForward.forEach((e) => {
+    const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+    const fRow = boxRowIdx.get(fBox.id) ?? -1;
+    const tRow = boxRowIdx.get(tBox.id) ?? -1;
+    const fBottomValid = !fBox.isGroup || fBox.members[fBox.members.length - 1].nodeId === e.from;
+    const tTopValid = !tBox.isGroup || tBox.members[0].nodeId === e.to;
+
+    if (fBox.id !== tBox.id && fRow >= 0 && tRow > fRow && fBottomValid && tTopValid) {
+      if (tRow === fRow + 1) {
+        directStackEdges.push(e);
+      } else {
+        sameColBottomTopSkipEdges.push(e);
+      }
+    } else {
+      fallbackSideSameColEdges.push(e);
+      routingExceptions.push(`同欄連線 ${e.id} 受限於多組織區塊或順序，無法使用下出上入`);
+    }
+  });
+
+  const edgeSides = new Map<string, { fromSide: NodeSide; toSide: NodeSide }>();
+  const nodeSideCounts = new Map<string, Record<NodeSide, number>>();
+  const incSide = (nodeId: string, side: NodeSide) => {
+    let rec = nodeSideCounts.get(nodeId);
+    if (!rec) {
+      rec = { left: 0, right: 0, top: 0, bottom: 0 };
+      nodeSideCounts.set(nodeId, rec);
+    }
+    rec[side] += 1;
+  };
+  const getSideCount = (nodeId: string, side: NodeSide): number =>
+    nodeSideCounts.get(nodeId)?.[side] ?? 0;
+
+  // 3a. Cross-column forward edges: right -> left
+  crossColForward.forEach((e) => {
+    edgeSides.set(e.id, { fromSide: 'right', toSide: 'left' });
+    incSide(e.from, 'right');
+    incSide(e.to, 'left');
+  });
+
+  // 3b. Adjacent stacked same-column edges: bottom -> top
+  directStackEdges.forEach((e) => {
+    edgeSides.set(e.id, { fromSide: 'bottom', toSide: 'top' });
+    incSide(e.from, 'bottom');
+    incSide(e.to, 'top');
+  });
+
+  // 3c. Non-adjacent same-column forward edges ALSO use bottom -> top ports, while choosing
+  //     a balanced left/right vertical corridor rail between columns!
+  const leftGutterEdgesByLayer = new Map<number, CausalEdge[]>();
+  const rightGutterEdgesByLayer = new Map<number, CausalEdge[]>();
+  const gutterSideByEdgeId = new Map<string, 'left' | 'right'>();
+
+  const allLocalCorridorEdges = [
+    ...sameColBottomTopSkipEdges,
+    ...fallbackSideSameColEdges,
+    ...sameColFeedbackEdges,
+  ];
+  const sortedCorridorForAssignment = [...allLocalCorridorEdges].sort((a, b) => {
+    const fa = boxRowIdx.get(nodeToBoxId.get(a.from)!) ?? 0;
+    const ta = boxRowIdx.get(nodeToBoxId.get(a.to)!) ?? 0;
+    const fb = boxRowIdx.get(nodeToBoxId.get(b.from)!) ?? 0;
+    const tb = boxRowIdx.get(nodeToBoxId.get(b.to)!) ?? 0;
+    const spanA = Math.abs(ta - fa);
+    const spanB = Math.abs(tb - fb);
+    if (spanA !== spanB) return spanB - spanA;
+    return a.id.localeCompare(b.id);
+  });
+
+  const isBottomTopSkipSet = new Set(sameColBottomTopSkipEdges.map((e) => e.id));
+
+  sortedCorridorForAssignment.forEach((e) => {
+    const layer = boxMap.get(nodeToBoxId.get(e.from)!)!.layer;
+    const leftLoad = (leftGutterEdgesByLayer.get(layer) ?? []).length;
+    const rightLoad = (rightGutterEdgesByLayer.get(layer) ?? []).length;
+
+    const usesSidePort = !isBottomTopSkipSet.has(e.id);
+    const leftPortConflict = usesSidePort
+      ? getSideCount(e.from, 'left') * 2.5 + getSideCount(e.to, 'left') * 3.0
+      : 0;
+    const rightPortConflict = usesSidePort
+      ? getSideCount(e.from, 'right') * 2.5 + getSideCount(e.to, 'right') * 3.0
+      : 0;
+
+    const leftScore = leftLoad * 2.2 + leftPortConflict + (layer === 0 ? 4 : 0);
+    const rightScore = rightLoad * 2.2 + rightPortConflict;
+
+    const chosen: 'left' | 'right' = leftScore < rightScore ? 'left' : 'right';
+    gutterSideByEdgeId.set(e.id, chosen);
+    if (chosen === 'left') {
+      const list = leftGutterEdgesByLayer.get(layer) ?? [];
+      list.push(e);
+      leftGutterEdgesByLayer.set(layer, list);
+    } else {
+      const list = rightGutterEdgesByLayer.get(layer) ?? [];
+      list.push(e);
+      rightGutterEdgesByLayer.set(layer, list);
+    }
+
+    if (isBottomTopSkipSet.has(e.id)) {
+      edgeSides.set(e.id, { fromSide: 'bottom', toSide: 'top' });
+      incSide(e.from, 'bottom');
+      incSide(e.to, 'top');
+    } else {
+      edgeSides.set(e.id, { fromSide: chosen, toSide: chosen });
+      incSide(e.from, chosen);
+      incSide(e.to, chosen);
+    }
+  });
+
+  // 3d. Cross-column feedback & reverse edges: register in exact same unified side counters!
+  const bypassEdges = [...topFeedbackEdges, ...bottomFeedbackEdges];
+  bypassEdges.forEach((e) => {
+    const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+    const tColList = boxesByLayer.get(tBox.layer) ?? [];
+    const tRow = boxRowIdx.get(tBox.id) ?? -1;
+    const isBottomMostTarget = !tBox.isGroup && tRow === tColList.length - 1;
+    const isTopMostTarget = !tBox.isGroup && tRow === 0;
+    const isBottomLane = bottomFeedbackEdges.includes(e);
+
+    let fromSide: NodeSide;
+    if (fBox.layer > tBox.layer) {
+      const leftCost = getSideCount(e.from, 'left') * 2;
+      const rightCost = getSideCount(e.from, 'right') * 2 + 0.5;
+      fromSide = leftCost <= rightCost ? 'left' : 'right';
+    } else {
+      fromSide = getSideCount(e.from, 'right') <= getSideCount(e.from, 'left') ? 'right' : 'left';
+    }
+
+    let toSide: NodeSide;
+    if (!tBox.isGroup && isBottomLane && isBottomMostTarget && getSideCount(e.to, 'bottom') === 0) {
+      toSide = 'bottom';
+    } else if (!tBox.isGroup && !isBottomLane && isTopMostTarget && getSideCount(e.to, 'top') === 0) {
+      toSide = 'top';
+    } else if (fBox.layer > tBox.layer) {
+      const leftCost = getSideCount(e.to, 'left') * 2;
+      const rightCost = getSideCount(e.to, 'right') * 2 + 0.5;
+      toSide = leftCost <= rightCost ? 'left' : 'right';
+    } else {
+      toSide = getSideCount(e.to, 'left') <= getSideCount(e.to, 'right') ? 'left' : 'right';
+    }
+
+    edgeSides.set(e.id, { fromSide, toSide });
+    incSide(e.from, fromSide);
+    incSide(e.to, toSide);
+  });
+
+  // 4. Expand single boxes or individual multi-tissue sections if needed for clean port separation
+  boxMap.forEach((box) => {
+    if (!box.isGroup) {
+      const m = box.members[0];
+      const counts = nodeSideCounts.get(m.nodeId);
+      const maxLR = counts ? Math.max(counts.left, counts.right) : 0;
+      const expandedH = Math.max(box.height, requiredSpanForPortCount(maxLR, 8));
+      box.height = expandedH;
+      m.height = expandedH;
+    } else {
+      const headerH = computeGroupHeaderHeight(box.title);
+      let yOff = headerH;
+      box.members.forEach((m) => {
+        const counts = nodeSideCounts.get(m.nodeId);
+        const maxLR = counts ? Math.max(counts.left, counts.right) : 0;
+        m.height = Math.max(m.height, requiredSpanForPortCount(maxLR, 8));
+        m.yOffset = yOff;
+        yOff += m.height;
+      });
+      box.height = yOff;
+    }
+  });
+
+  // 5. Compute column X positions with DISJOINT corridors:
+  //    [Col l] -> [Right Gutter l + Right FB Risers l] -> [Cross Lanes l->l+1] -> [Left Gutter l+1 + Left FB Risers l+1] -> [Col l+1]
+  const crossCountByGap = new Map<number, number>();
+  crossColForward.forEach((e) => {
+    const fLayer = boxMap.get(nodeToBoxId.get(e.from)!)!.layer;
+    const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
+    crossCountByGap.set(fLayer, (crossCountByGap.get(fLayer) ?? 0) + 1);
+    if (tLayer - fLayer > 1) {
+      crossCountByGap.set(tLayer - 1, (crossCountByGap.get(tLayer - 1) ?? 0) + 1);
+    }
+  });
+
+  const leftFbCountByLayer = new Map<number, number>();
+  const rightFbCountByLayer = new Map<number, number>();
+  bypassEdges.forEach((e) => {
+    const sides = edgeSides.get(e.id)!;
+    const fLayer = boxMap.get(nodeToBoxId.get(e.from)!)!.layer;
+    const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
+    if (sides.fromSide === 'left') {
+      leftFbCountByLayer.set(fLayer, (leftFbCountByLayer.get(fLayer) ?? 0) + 1);
+    } else if (sides.fromSide === 'right') {
+      rightFbCountByLayer.set(fLayer, (rightFbCountByLayer.get(fLayer) ?? 0) + 1);
+    }
+    if (sides.toSide === 'left') {
+      leftFbCountByLayer.set(tLayer, (leftFbCountByLayer.get(tLayer) ?? 0) + 1);
+    } else if (sides.toSide === 'right') {
+      rightFbCountByLayer.set(tLayer, (rightFbCountByLayer.get(tLayer) ?? 0) + 1);
+    }
+  });
+
+  const rightGutterWidth: number[] = [];
+  const leftGutterWidth: number[] = [];
+  const gapCrossStartX: number[] = [];
+  const gapCrossEndX: number[] = [];
+  const colXs: number[] = [];
+
+  const leftMarginReserve =
+    (leftGutterEdgesByLayer.get(0)?.length ?? 0) + (leftFbCountByLayer.get(0) ?? 0) > 0
+      ? GUTTER_CLEAR_OFFSET_X +
+        ((leftGutterEdgesByLayer.get(0)?.length ?? 0) + (leftFbCountByLayer.get(0) ?? 0)) *
+          LANE_SPACING_X
+      : 0;
+  let cursorX = CANVAS_PAD_X + leftMarginReserve;
+
+  for (let l = 0; l < 5; l++) {
+    colXs[l] = cursorX;
+    const rGutterCount =
+      (rightGutterEdgesByLayer.get(l)?.length ?? 0) + (rightFbCountByLayer.get(l) ?? 0);
+    const rW = rGutterCount > 0 ? GUTTER_CLEAR_OFFSET_X + rGutterCount * LANE_SPACING_X + 12 : 0;
+    rightGutterWidth[l] = rW;
+
+    if (l < 4) {
+      const nextLGutterCount =
+        (leftGutterEdgesByLayer.get(l + 1)?.length ?? 0) + (leftFbCountByLayer.get(l + 1) ?? 0);
+      const nextLW =
+        nextLGutterCount > 0
+          ? GUTTER_CLEAR_OFFSET_X + nextLGutterCount * LANE_SPACING_X + 12
+          : 0;
+      leftGutterWidth[l + 1] = nextLW;
+
+      const crossCount = crossCountByGap.get(l) ?? 0;
+      const crossW = Math.max(96, crossCount * LANE_SPACING_X + 78);
+      gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
+      gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
+      cursorX += BOX_WIDTH + rW + crossW + nextLW;
+    } else {
+      leftGutterWidth[0] = leftMarginReserve;
+    }
+  }
+
+  // Compute required vertical gap between consecutive boxes inside each column
+  // (expanded slightly when multiple bottom->top skip edges exit or enter a shared gap)
+  const bottomSkipCountByBox = new Map<string, number>();
+  const topSkipCountByBox = new Map<string, number>();
+  sameColBottomTopSkipEdges.forEach((e) => {
+    const fb = nodeToBoxId.get(e.from)!;
+    const tb = nodeToBoxId.get(e.to)!;
+    bottomSkipCountByBox.set(fb, (bottomSkipCountByBox.get(fb) ?? 0) + 1);
+    topSkipCountByBox.set(tb, (topSkipCountByBox.get(tb) ?? 0) + 1);
+  });
+
+  const directStackPairs = new Set<string>();
+  directStackEdges.forEach((e) => {
+    directStackPairs.add(`${nodeToBoxId.get(e.from)}->${nodeToBoxId.get(e.to)}`);
+  });
+
+  const minGapBetweenBoxes = (upper: LayoutNodeBox, lower: LayoutNodeBox): number => {
+    const kOut = bottomSkipCountByBox.get(upper.id) ?? 0;
+    const kIn = topSkipCountByBox.get(lower.id) ?? 0;
+    if (kOut === 0 && kIn === 0) return BOX_GAP_Y;
+    const hasStack = directStackPairs.has(`${upper.id}->${lower.id}`);
+    const outReserve = kOut > 0 ? 12 + kOut * 10 : 0;
+    const inReserve = kIn > 0 ? 12 + kIn * 10 : 0;
+    return Math.max(BOX_GAP_Y, outReserve + inReserve + (hasStack ? 26 : 12));
+  };
+
+  // 5b. Primary-Cluster & Pathway-Centered Y Positioning (Requirements 1 & 4)
+  interface ChainBlock {
+    boxes: LayoutNodeBox[];
+    offsets: number[];
+    height: number;
+    topY: number;
+    isPrimary: boolean;
+  }
+
+  const colBlocks: ChainBlock[][] = [];
+  for (let l = 0; l < 5; l++) {
+    const list = boxesByLayer.get(l) ?? [];
+    const blocks: ChainBlock[] = [];
+    let current: LayoutNodeBox[] = [];
+    list.forEach((b, idx) => {
+      b.x = colXs[l];
+      if (idx === 0) {
+        current = [b];
+      } else {
+        const prev = list[idx - 1];
+        if (directStackPairs.has(`${prev.id}->${b.id}`)) {
+          current.push(b);
+        } else {
+          blocks.push({
+            boxes: current,
+            offsets: [],
+            height: 0,
+            topY: 0,
+            isPrimary: current.some((x) => primaryBoxIds.has(x.id)),
+          });
+          current = [b];
+        }
+      }
+    });
+    if (current.length > 0) {
+      blocks.push({
+        boxes: current,
+        offsets: [],
+        height: 0,
+        topY: 0,
+        isPrimary: current.some((x) => primaryBoxIds.has(x.id)),
+      });
+    }
+    let y = nodeStartY;
+    blocks.forEach((blk, bi) => {
+      let off = 0;
+      blk.boxes.forEach((b, idx) => {
+        blk.offsets[idx] = off;
+        b.y = y + off;
+        if (idx < blk.boxes.length - 1) {
+          off += b.height + minGapBetweenBoxes(b, blk.boxes[idx + 1]);
+        } else {
+          off += b.height;
+        }
+      });
+      blk.height = off;
+      blk.topY = y;
+      if (bi < blocks.length - 1) {
+        const nextBlk = blocks[bi + 1];
+        y += blk.height + minGapBetweenBoxes(blk.boxes[blk.boxes.length - 1], nextBlk.boxes[0]);
+      } else {
+        y += blk.height;
+      }
+    });
+    colBlocks[l] = blocks;
+  }
+
+  const applyBlockYs = (blk: ChainBlock) => {
+    blk.boxes.forEach((b, bi) => {
+      b.y = blk.topY + blk.offsets[bi];
+    });
+  };
+
+  let tallestColSpan = 0;
+  for (let l = 0; l < 5; l++) {
+    const blks = colBlocks[l];
+    if (blks.length > 0) {
+      const last = blks[blks.length - 1];
+      tallestColSpan = Math.max(tallestColSpan, last.topY + last.height - nodeStartY);
+    }
+  }
+  const maxAllowedBottom = nodeStartY + tallestColSpan;
+  const globalPrimaryCenterY = nodeStartY + tallestColSpan * 0.48;
+
+  const packBlocksAroundIdeal = (blocks: ChainBlock[], idealTops: number[]) => {
+    if (blocks.length === 0) return;
+    for (let i = 0; i < blocks.length; i++) {
+      let t = Math.max(nodeStartY, idealTops[i]);
+      if (i > 0) {
+        const gap = minGapBetweenBoxes(
+          blocks[i - 1].boxes[blocks[i - 1].boxes.length - 1],
+          blocks[i].boxes[0],
+        );
+        t = Math.max(t, blocks[i - 1].topY + blocks[i - 1].height + gap);
+      }
+      blocks[i].topY = t;
+    }
+    const last = blocks[blocks.length - 1];
+    if (last.topY + last.height > maxAllowedBottom) {
+      last.topY = Math.max(nodeStartY, maxAllowedBottom - last.height);
+      for (let i = blocks.length - 2; i >= 0; i--) {
+        const gap = minGapBetweenBoxes(
+          blocks[i].boxes[blocks[i].boxes.length - 1],
+          blocks[i + 1].boxes[0],
+        );
+        const nextLimit = blocks[i + 1].topY - gap - blocks[i].height;
+        blocks[i].topY = Math.min(blocks[i].topY, nextLimit);
+      }
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        const minTop =
+          i > 0
+            ? blocks[i - 1].topY +
+              blocks[i - 1].height +
+              minGapBetweenBoxes(
+                blocks[i - 1].boxes[blocks[i - 1].boxes.length - 1],
+                blocks[i].boxes[0],
+              )
+            : nodeStartY;
+        const maxTop =
+          i < blocks.length - 1
+            ? blocks[i + 1].topY -
+              minGapBetweenBoxes(
+                blocks[i].boxes[blocks[i].boxes.length - 1],
+                blocks[i + 1].boxes[0],
+              ) -
+              blocks[i].height
+            : maxAllowedBottom - blocks[i].height;
+        const clamped = Math.max(minTop, Math.min(maxTop, idealTops[i]));
+        blocks[i].topY = clamped;
+      }
+    }
+    blocks.forEach(applyBlockYs);
+  };
+
+  for (let iter = 0; iter < 12; iter++) {
+    const sweepOrder = iter % 2 === 0 ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+    for (const l of sweepOrder) {
+      const blocks = colBlocks[l];
+      if (blocks.length === 0) continue;
+      const idealTops = blocks.map((blk) => {
+        const memberSet = new Set(blk.boxes.map((b) => b.id));
+        let weightSum = 0;
+        let topSum = 0;
+        blk.boxes.forEach((b, bi) => {
+          const selfBaseInBlk = blk.offsets[bi];
+          crossColForward.forEach((e) => {
+            const fb = nodeToBoxId.get(e.from)!;
+            const tb = nodeToBoxId.get(e.to)!;
+            const isPrimaryEdge = primaryNodeIds.has(e.from) && primaryNodeIds.has(e.to);
+            const wBoost = isPrimaryEdge ? 1.5 : 1;
+            if (fb === b.id && !memberSet.has(tb)) {
+              const selfM = b.members.find((m) => m.nodeId === e.from)!;
+              const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
+              const desiredTop = approxMemberCenterY(e.to) - selfOff;
+              topSum += desiredTop * wBoost;
+              weightSum += wBoost;
+            } else if (tb === b.id && !memberSet.has(fb)) {
+              const selfM = b.members.find((m) => m.nodeId === e.to)!;
+              const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
+              const desiredTop = approxMemberCenterY(e.from) - selfOff;
+              topSum += desiredTop * 1.15 * wBoost;
+              weightSum += 1.15 * wBoost;
+            }
+          });
+          allLocalCorridorEdges.forEach((e) => {
+            const fb = nodeToBoxId.get(e.from)!;
+            const tb = nodeToBoxId.get(e.to)!;
+            if (fb === b.id && !memberSet.has(tb)) {
+              const selfOff = selfBaseInBlk + b.height / 2;
+              topSum += (approxMemberCenterY(e.to) - selfOff) * 0.25;
+              weightSum += 0.25;
+            } else if (tb === b.id && !memberSet.has(fb)) {
+              const selfOff = selfBaseInBlk + b.height / 2;
+              topSum += (approxMemberCenterY(e.from) - selfOff) * 0.25;
+              weightSum += 0.25;
+            }
+          });
+        });
+
+        // Gently anchor the primary endpoint & its cluster near the vertical center of the graph
+        if (hasValidPrimary && blk.isPrimary) {
+          const containsPrimaryEp = blk.boxes.some((b) =>
+            b.members.some((m) => m.nodeId === options.primaryEndpointId),
+          );
+          const anchorWeight = containsPrimaryEp ? 0.65 : 0.2;
+          const anchorTop = globalPrimaryCenterY - blk.height / 2;
+          topSum += anchorTop * anchorWeight;
+          weightSum += anchorWeight;
+        }
+
+        if (weightSum === 0) {
+          return nodeStartY + Math.max(0, (tallestColSpan - blk.height) / 2);
+        }
+        return topSum / weightSum;
+      });
+      packBlocksAroundIdeal(blocks, idealTops);
+    }
+  }
+
+  // 6. Unified Side Port Allocation (Requirements 3 & 4)
+  //    Counts incoming + outgoing edges together per (nodeId, side) so NO two edges share a port.
+  interface SideAttachment {
+    edge: CausalEdge;
+    isSource: boolean;
+    sortKey: number;
+    tieKey: number;
+  }
+  const sideAttachments = new Map<string, SideAttachment[]>();
+  const getAttachmentList = (nodeId: string, side: NodeSide) => {
+    const key = `${nodeId}::${side}`;
+    let list = sideAttachments.get(key);
+    if (!list) {
+      list = [];
+      sideAttachments.set(key, list);
+    }
+    return list;
+  };
+
+  const getNodeCenter = (nodeId: string): LayoutPoint => {
+    const box = boxMap.get(nodeToBoxId.get(nodeId)!)!;
+    const member = box.members.find((m) => m.nodeId === nodeId)!;
+    return { x: box.x + box.width / 2, y: box.y + member.yOffset + member.height / 2 };
+  };
+
+  const skipSpanOf = (e: CausalEdge): number =>
+    Math.abs((boxRowIdx.get(nodeToBoxId.get(e.to)!) ?? 0) - (boxRowIdx.get(nodeToBoxId.get(e.from)!) ?? 0));
+
+  validEdges.forEach((edge) => {
+    const sides = edgeSides.get(edge.id)!;
+    const isTopFb = topFeedbackEdges.includes(edge);
+    const isBottomFb = bottomFeedbackEdges.includes(edge);
+    const fromCenter = getNodeCenter(edge.from);
+    const toCenter = getNodeCenter(edge.to);
+
+    let fromSortKey: number;
+    if (sides.fromSide === 'left' || sides.fromSide === 'right') {
+      fromSortKey = isTopFb ? -10000 - toCenter.x : isBottomFb ? 100000 + toCenter.x : toCenter.y;
+    } else if (sides.fromSide === 'bottom' && isBottomTopSkipSet.has(edge.id)) {
+      const gSide = gutterSideByEdgeId.get(edge.id) ?? 'right';
+      const span = skipSpanOf(edge);
+      // Longer spans use outer rails -> placed at outermost bottom ports (so wires never cross!)
+      fromSortKey = gSide === 'left' ? -10000 - span : 10000 + span;
+    } else {
+      fromSortKey = 0; // directStack centered between left-corridor and right-corridor skip ports
+    }
+
+    let toSortKey: number;
+    if (sides.toSide === 'left' || sides.toSide === 'right') {
+      toSortKey = isTopFb ? -10000 - fromCenter.x : isBottomFb ? 100000 + fromCenter.x : fromCenter.y;
+    } else if (sides.toSide === 'top' && isBottomTopSkipSet.has(edge.id)) {
+      const gSide = gutterSideByEdgeId.get(edge.id) ?? 'right';
+      const span = skipSpanOf(edge);
+      toSortKey = gSide === 'left' ? -10000 - span : 10000 + span;
+    } else {
+      toSortKey = 0;
+    }
+
+    getAttachmentList(edge.from, sides.fromSide).push({
+      edge,
+      isSource: true,
+      sortKey: fromSortKey,
+      tieKey: toCenter.x,
+    });
+    getAttachmentList(edge.to, sides.toSide).push({
+      edge,
+      isSource: false,
+      sortKey: toSortKey,
+      tieKey: fromCenter.x,
+    });
+  });
+
+  // Compute exact port offsets relative to each box's top-left (portOffsetY / portX),
+  // then run Step 5c Port-Exact Straightening BEFORE generating routed paths!
+  const fromPortOffsetY = new Map<string, number>();
+  const toPortOffsetY = new Map<string, number>();
+  const fromPortX = new Map<string, number>();
+  const toPortX = new Map<string, number>();
+  const sidePortTotalCount = new Map<string, number>();
+  const sidePortIndex = new Map<string, number>();
+
+  sideAttachments.forEach((list, key) => {
+    const [nodeId, side] = key.split('::') as [string, NodeSide];
+    list.sort((a, b) => {
+      if (Math.abs(a.sortKey - b.sortKey) > 0.5) return a.sortKey - b.sortKey;
+      if (Math.abs(a.tieKey - b.tieKey) > 0.5) return a.tieKey - b.tieKey;
+      return a.edge.id.localeCompare(b.edge.id);
+    });
+    const box = boxMap.get(nodeToBoxId.get(nodeId)!)!;
+    const member = box.members.find((m) => m.nodeId === nodeId)!;
+
+    if (side === 'left' || side === 'right') {
+      const x = side === 'left' ? box.x : box.x + box.width;
+      const relYs = distributePortsAlongSide(list.length, member.yOffset, member.height);
+      list.forEach((item, idx) => {
+        sidePortTotalCount.set(`${item.edge.id}::${item.isSource ? 'from' : 'to'}`, list.length);
+        sidePortIndex.set(`${item.edge.id}::${item.isSource ? 'from' : 'to'}`, idx);
+        if (item.isSource) {
+          fromPortX.set(item.edge.id, x);
+          fromPortOffsetY.set(item.edge.id, relYs[idx]);
+        } else {
+          toPortX.set(item.edge.id, x);
+          toPortOffsetY.set(item.edge.id, relYs[idx]);
+        }
+      });
+    } else {
+      const relY = side === 'top' ? 0 : box.height;
+      const xs = distributePortsAlongSide(list.length, box.x, box.width);
+      list.forEach((item, idx) => {
+        sidePortTotalCount.set(`${item.edge.id}::${item.isSource ? 'from' : 'to'}`, list.length);
+        sidePortIndex.set(`${item.edge.id}::${item.isSource ? 'from' : 'to'}`, idx);
+        if (item.isSource) {
+          fromPortX.set(item.edge.id, xs[idx]);
+          fromPortOffsetY.set(item.edge.id, relY);
+        } else {
+          toPortX.set(item.edge.id, xs[idx]);
+          toPortOffsetY.set(item.edge.id, relY);
+        }
+      });
+    }
+  });
+
+  // 5c. Port-Exact Straightening Pass (Requirement 4):
+  //     Aligns single outgoing/incoming edges (e.g. Lisinopril->ACE, Furosemide->NKCC2, GFR->AKI)
+  //     AND the middle edge of odd-numbered fan-outs (e.g. Ibuprofen -> COX GI) to 0-bend straightness!
+  const flattenChainBoxesForExactSlack = () => {
+    // Allow independent boxes within columns to slide cleanly within non-overlapping bounds
+    for (let pass = 0; pass < 8; pass++) {
+      const colOrder = pass % 2 === 0 ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+      for (const l of colOrder) {
+        const list = boxesByLayer.get(l) ?? [];
+        for (let i = 0; i < list.length; i++) {
+          const b = list[i];
+          const minY =
+            i === 0 ? nodeStartY : list[i - 1].y + list[i - 1].height + minGapBetweenBoxes(list[i - 1], b);
+          const maxY =
+            i === list.length - 1
+              ? Math.max(b.y, maxAllowedBottom - b.height) + 80
+              : list[i + 1].y - minGapBetweenBoxes(b, list[i + 1]) - b.height;
+          if (maxY < minY) continue;
+
+          // Collect cross-column horizontal straightening targets
+          const rightCross = crossColForward.filter((e) => nodeToBoxId.get(e.from) === b.id);
+          const leftCross = crossColForward.filter((e) => nodeToBoxId.get(e.to) === b.id);
+
+          let desiredY: number | null = null;
+
+          // Case 1: Single cross-column outgoing edge (and no left-side cross constraint, e.g. Drugs)
+          if (rightCross.length === 1 && leftCross.length === 0) {
+            const e = rightCross[0];
+            const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+            desiredY = tBox.y + (toPortOffsetY.get(e.id) ?? 0) - (fromPortOffsetY.get(e.id) ?? 0);
+          }
+          // Case 2: Odd number >= 3 outgoing edges from a single box's right side (e.g. Ibuprofen -> COX x3)
+          else if (
+            !b.isGroup &&
+            rightCross.length >= 3 &&
+            rightCross.length % 2 === 1 &&
+            leftCross.length === 0
+          ) {
+            const sortedOut = [...rightCross].sort(
+              (a, c) =>
+                (fromPortOffsetY.get(a.id) ?? 0) - (fromPortOffsetY.get(c.id) ?? 0),
+            );
+            const midEdge = sortedOut[Math.floor(sortedOut.length / 2)];
+            const tBox = boxMap.get(nodeToBoxId.get(midEdge.to)!)!;
+            desiredY =
+              tBox.y +
+              (toPortOffsetY.get(midEdge.id) ?? 0) -
+              (fromPortOffsetY.get(midEdge.id) ?? 0);
+          }
+          // Case 3: Single cross-column incoming edge (and no right-side cross constraint, e.g. Endpoints)
+          else if (leftCross.length === 1 && rightCross.length === 0) {
+            const e = leftCross[0];
+            const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+            desiredY = fBox.y + (fromPortOffsetY.get(e.id) ?? 0) - (toPortOffsetY.get(e.id) ?? 0);
+          }
+          // Case 4: General node with 1 horizontal parent/child or small alignment opportunity
+          else if (rightCross.length + leftCross.length > 0) {
+            // Check for an already-close edge (<= 26px) we can snap straight without hurting causal flow
+            let sumDesired = 0;
+            let wTotal = 0;
+            let bestSnap: { y: number; dist: number; prio: number } | null = null;
+            for (const e of rightCross) {
+              const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+              const cand =
+                tBox.y + (toPortOffsetY.get(e.id) ?? 0) - (fromPortOffsetY.get(e.id) ?? 0);
+              const w = primaryNodeIds.has(e.from) && primaryNodeIds.has(e.to) ? 1.5 : 1;
+              sumDesired += cand * w;
+              wTotal += w;
+              const d = Math.abs(cand - b.y);
+              if (cand >= minY && cand <= maxY && d <= 26 && (!bestSnap || d < bestSnap.dist)) {
+                bestSnap = { y: cand, dist: d, prio: w };
+              }
+            }
+            for (const e of leftCross) {
+              const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+              const cand =
+                fBox.y + (fromPortOffsetY.get(e.id) ?? 0) - (toPortOffsetY.get(e.id) ?? 0);
+              const w = (primaryNodeIds.has(e.from) && primaryNodeIds.has(e.to) ? 1.5 : 1) * 1.1;
+              sumDesired += cand * w;
+              wTotal += w;
+              const d = Math.abs(cand - b.y);
+              if (cand >= minY && cand <= maxY && d <= 26 && (!bestSnap || d < bestSnap.dist)) {
+                bestSnap = { y: cand, dist: d, prio: w };
+              }
+            }
+            // Don't stretch direct-stacked vertical chains far apart just to straighten a single side wire
+            const hasDirectStackConn =
+              (i > 0 && directStackPairs.has(`${list[i - 1].id}->${b.id}`)) ||
+              (i < list.length - 1 && directStackPairs.has(`${b.id}->${list[i + 1].id}`));
+            if (!hasDirectStackConn) {
+              desiredY = bestSnap ? bestSnap.y : wTotal > 0 ? sumDesired / wTotal : null;
+            } else if (bestSnap && bestSnap.dist <= 18) {
+              desiredY = bestSnap.y;
+            }
+          }
+
+          if (desiredY !== null) {
+            b.y = Math.max(minY, Math.min(maxY, desiredY));
+          }
+        }
+      }
+    }
+  };
+
+  flattenChainBoxesForExactSlack();
+
+  // Normalize top-most box cleanly to nodeStartY with zero dead upper gap
+  let minAllBoxY = Infinity;
+  boxMap.forEach((b) => {
+    minAllBoxY = Math.min(minAllBoxY, b.y);
+  });
+  if (Number.isFinite(minAllBoxY) && minAllBoxY > nodeStartY + 1) {
+    const dy = minAllBoxY - nodeStartY;
+    boxMap.forEach((b) => {
+      b.y -= dy;
+    });
+  }
+
+  let maxContentBottom = nodeStartY;
+  boxMap.forEach((b) => {
+    maxContentBottom = Math.max(maxContentBottom, b.y + b.height);
+  });
+
+  const nodeToBox: LayoutGraph['nodeToBox'] = {};
+  boxMap.forEach((box) => {
+    box.members.forEach((m) => {
+      nodeToBox[m.nodeId] = {
+        boxId: box.id,
+        memberY: box.y + m.yOffset,
+        memberHeight: m.height,
+      };
+    });
+  });
+
+  const allBoxRects = Array.from(boxMap.values());
+
+  // Compute final exact (fromPorts, toPorts) using final box.y + portOffsetY
+  const fromPorts = new Map<string, LayoutPoint>();
+  const toPorts = new Map<string, LayoutPoint>();
+  validEdges.forEach((edge) => {
+    const fBox = boxMap.get(nodeToBoxId.get(edge.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(edge.to)!)!;
+    fromPorts.set(edge.id, {
+      x: fromPortX.get(edge.id) ?? fBox.x + fBox.width,
+      y: fBox.y + (fromPortOffsetY.get(edge.id) ?? fBox.height / 2),
+    });
+    toPorts.set(edge.id, {
+      x: toPortX.get(edge.id) ?? tBox.x,
+      y: tBox.y + (toPortOffsetY.get(edge.id) ?? tBox.height / 2),
+    });
+  });
+
+  // 7. Route all edges with crossing-minimized channel assignment & zero shared strokes
+  const edgePaths: LayoutEdgePath[] = [];
+
+  // Track horizontal bus Ys for multi-col skip edges so no two skip edges share a horizontal stroke
+  const usedSkipCorridorYs: number[] = [];
+  const overlapsCrossHorizY = (cy: number, fLayer: number, tLayer: number): boolean =>
+    crossColForward.some((ce) => {
+      const cf = boxMap.get(nodeToBoxId.get(ce.from)!)!.layer;
+      const ct = boxMap.get(nodeToBoxId.get(ce.to)!)!.layer;
+      if (ct <= fLayer || cf >= tLayer) return false;
+      const cfy = fromPorts.get(ce.id)!.y;
+      const cty = toPorts.get(ce.id)!.y;
+      return Math.abs(cy - cfy) < 10 || Math.abs(cy - cty) < 10;
+    });
+  const claimUniqueCorridorY = (desiredY: number, fLayer = 0, tLayer = 4): number => {
+    let y = desiredY;
+    for (let step = 0; step < 16; step++) {
+      const collides =
+        usedSkipCorridorYs.some((uy) => Math.abs(uy - y) < 12) ||
+        overlapsCrossHorizY(y, fLayer, tLayer);
+      if (!collides) break;
+      const offset = Math.ceil((step + 1) / 2) * 12;
+      y = step % 2 === 0 ? desiredY - offset : desiredY + offset;
+    }
+    usedSkipCorridorYs.push(y);
+    return y;
+  };
+
+  let topCorridorCount = 0;
+  let bottomCorridorCount = 0;
+
+  // Pre-assign exitY / enterY clearances and direct-stack midY bands BEFORE multi-column routing
+  // so skip-corridor horizontal lanes never overlap same-column exit/enter turns or stack jogs.
+  const exitDepthRank = new Map<string, number>();
+  const enterDepthRank = new Map<string, number>();
+  const skipSortedForDepth = [...sameColBottomTopSkipEdges].sort((a, b) => skipSpanOf(b) - skipSpanOf(a));
+  const boxExitCounter = new Map<string, number>();
+  const boxEnterCounter = new Map<string, number>();
+  skipSortedForDepth.forEach((e) => {
+    const fb = nodeToBoxId.get(e.from)!;
+    const tb = nodeToBoxId.get(e.to)!;
+    const side = gutterSideByEdgeId.get(e.id) ?? 'right';
+    const exKey = `${fb}::${side}`;
+    const enKey = `${tb}::${side}`;
+    const exIdx = boxExitCounter.get(exKey) ?? 0;
+    const enIdx = boxEnterCounter.get(enKey) ?? 0;
+    boxExitCounter.set(exKey, exIdx + 1);
+    boxEnterCounter.set(enKey, enIdx + 1);
+    exitDepthRank.set(e.id, exIdx);
+    enterDepthRank.set(e.id, enIdx);
+  });
+
+  const skipExitYByEdgeId = new Map<string, number>();
+  const skipEnterYByEdgeId = new Map<string, number>();
+  sameColBottomTopSkipEdges.forEach((edge) => {
+    const fBox = boxMap.get(nodeToBoxId.get(edge.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(edge.to)!)!;
+    const exitY = fBox.y + fBox.height + 10 + (exitDepthRank.get(edge.id) ?? 0) * 10;
+    const enterY = tBox.y - 10 - (enterDepthRank.get(edge.id) ?? 0) * 10;
+    skipExitYByEdgeId.set(edge.id, exitY);
+    skipEnterYByEdgeId.set(edge.id, enterY);
+    usedSkipCorridorYs.push(exitY, enterY);
+  });
+
+  const directStackMidYByEdgeId = new Map<string, number>();
+  const occupiedVerticalGaps = new Set<string>();
+  const occupiedGapYRangesByCol = new Map<number, Array<{ y1: number; y2: number }>>();
+  directStackEdges.forEach((de) => {
+    const fb = nodeToBoxId.get(de.from);
+    const tb = nodeToBoxId.get(de.to);
+    if (fb && tb) {
+      occupiedVerticalGaps.add(`${fb}->${tb}`);
+      const fBox = boxMap.get(fb)!;
+      const tBox = boxMap.get(tb)!;
+      const kOut = bottomSkipCountByBox.get(fb) ?? 0;
+      const kIn = topSkipCountByBox.get(tb) ?? 0;
+      const bandTop = fBox.y + fBox.height + (kOut > 0 ? 12 + kOut * 10 : 8);
+      const bandBot = tBox.y - (kIn > 0 ? 12 + kIn * 10 : 8);
+      const midY = (bandTop + bandBot) / 2;
+      directStackMidYByEdgeId.set(de.id, midY);
+      usedSkipCorridorYs.push(midY);
+      const list = occupiedGapYRangesByCol.get(fBox.layer) ?? [];
+      list.push({ y1: fBox.y + fBox.height - 6, y2: tBox.y + 6 });
+      occupiedGapYRangesByCol.set(fBox.layer, list);
+    }
+  });
+
+  const crossesOccupiedStackGap = (cy: number, fromLayer: number, toLayer: number): boolean => {
+    for (let l = fromLayer + 1; l < toLayer; l++) {
+      const ranges = occupiedGapYRangesByCol.get(l) ?? [];
+      if (ranges.some((r) => cy >= r.y1 && cy <= r.y2)) return true;
+    }
+    return false;
+  };
+
+  interface CrossSkeleton {
+    edge: CausalEdge;
+    fBox: LayoutNodeBox;
+    tBox: LayoutNodeBox;
+    fromPort: LayoutPoint;
+    toPort: LayoutPoint;
+    mode: 'flat' | 'single' | 'skip-direct' | 'skip-corridor';
+    corridorY?: number;
+    exitLaneX: number;
+    enterLaneX: number;
+  }
+
+  interface GapRiser {
+    gapIdx: number;
+    kind: 'exit' | 'single' | 'enter';
+    yStart: number;
+    yEnd: number;
+    assign: (x: number) => void;
+  }
+
+  const skeletons: CrossSkeleton[] = [];
+  const gapRisers: GapRiser[][] = [[], [], [], []];
+
+  // Process shorter/topmost multi-col edges cleanly before bottom edges
+  const crossOrderedForCorridor = [...crossColForward].sort((a, b) => {
+    const fa = fromPorts.get(a.id)!.y;
+    const fb = fromPorts.get(b.id)!.y;
+    const ta = toPorts.get(a.id)!.y;
+    const tb = toPorts.get(b.id)!.y;
+    return (fa + ta) / 2 - (fb + tb) / 2;
+  });
+
+  crossOrderedForCorridor.forEach((edge) => {
+    const fInfo = nodeToBox[edge.from];
+    const tInfo = nodeToBox[edge.to];
+    const fBox = boxMap.get(fInfo.boxId)!;
+    const tBox = boxMap.get(tInfo.boxId)!;
+    const fromPort = fromPorts.get(edge.id)!;
+    const toPort = toPorts.get(edge.id)!;
+    const spansMultipleCols = tBox.layer - fBox.layer > 1;
+    const midGapX = (gapCrossStartX[fBox.layer] + gapCrossEndX[fBox.layer]) / 2;
+    const midEnterX = (gapCrossStartX[tBox.layer - 1] + gapCrossEndX[tBox.layer - 1]) / 2;
+
+    const skel: CrossSkeleton = {
+      edge,
+      fBox,
+      tBox,
+      fromPort,
+      toPort,
+      mode: 'single',
+      exitLaneX: midGapX,
+      enterLaneX: midEnterX,
+    };
+
+    if (!spansMultipleCols) {
+      if (Math.abs(fromPort.y - toPort.y) < 0.9) {
+        skel.mode = 'flat';
+      } else {
+        skel.mode = 'single';
+        gapRisers[fBox.layer].push({
+          gapIdx: fBox.layer,
+          kind: 'single',
+          yStart: fromPort.y,
+          yEnd: toPort.y,
+          assign: (x) => {
+            skel.exitLaneX = x;
+          },
+        });
+      }
+    } else {
+      const flatMultiColCandidate: LayoutPoint[] = [fromPort, toPort];
+      const directCandidate: LayoutPoint[] = [
+        fromPort,
+        { x: midGapX, y: fromPort.y },
+        { x: midGapX, y: toPort.y },
+        toPort,
+      ];
+      if (
+        Math.abs(fromPort.y - toPort.y) < 0.9 &&
+        !pathHitsAnyOtherBox(flatMultiColCandidate, allBoxRects, fBox.id, tBox.id) &&
+        !crossesOccupiedStackGap(fromPort.y, fBox.layer, tBox.layer)
+      ) {
+        skel.mode = 'flat';
+      } else if (
+        !pathHitsAnyOtherBox(directCandidate, allBoxRects, fBox.id, tBox.id) &&
+        !crossesOccupiedStackGap(toPort.y, fBox.layer, tBox.layer)
+      ) {
+        skel.mode = 'skip-direct';
+        gapRisers[fBox.layer].push({
+          gapIdx: fBox.layer,
+          kind: 'single',
+          yStart: fromPort.y,
+          yEnd: toPort.y,
+          assign: (x) => {
+            skel.exitLaneX = x;
+          },
+        });
+      } else {
+        const targetMidY = (fromPort.y + toPort.y) / 2;
+        const candidateYs: number[] = [];
+
+        for (let l = fBox.layer + 1; l < tBox.layer; l++) {
+          const list = boxesByLayer.get(l) ?? [];
+          for (let i = 0; i < list.length - 1; i++) {
+            if (occupiedVerticalGaps.has(`${list[i].id}->${list[i + 1].id}`)) continue;
+            const gapTop = list[i].y + list[i].height;
+            const gapBot = list[i + 1].y;
+            if (gapBot - gapTop < 24) continue;
+            const gapMid = (gapTop + gapBot) / 2;
+            const cands = [gapMid, gapMid - 10, gapMid + 10].filter(
+              (cy) => cy >= gapTop + 12 && cy <= gapBot - 12,
+            );
+            candidateYs.push(...cands);
+          }
+        }
+        candidateYs.sort((a, b) => Math.abs(a - targetMidY) - Math.abs(b - targetMidY));
+
+        const topRailHint = Math.max(
+          columnHeaderY + COLUMN_HEADER_HEIGHT + 10,
+          nodeStartY - 16 - topCorridorCount * 15,
+        );
+        const bottomRailHint = maxContentBottom + 16 + bottomCorridorCount * 16;
+        const outerHint =
+          Math.abs(targetMidY - topRailHint) <= Math.abs(targetMidY - bottomRailHint)
+            ? topRailHint
+            : bottomRailHint;
+
+        let foundClearY: number | null = null;
+        for (const cy of candidateYs) {
+          if (
+            Math.abs(cy - outerHint) > 120 &&
+            Math.abs(cy - targetMidY) > Math.abs(outerHint - targetMidY) + 40
+          ) {
+            break;
+          }
+          if (crossesOccupiedStackGap(cy, fBox.layer, tBox.layer)) continue;
+          if (overlapsCrossHorizY(cy, fBox.layer, tBox.layer)) continue;
+          if (Math.abs(cy - fromPort.y) < 14 || Math.abs(cy - toPort.y) < 14) continue;
+          if (usedSkipCorridorYs.some((uy) => Math.abs(uy - cy) < 12)) continue;
+          const testPts: LayoutPoint[] = [
+            fromPort,
+            { x: midGapX, y: fromPort.y },
+            { x: midGapX, y: cy },
+            { x: midEnterX, y: cy },
+            { x: midEnterX, y: toPort.y },
+            toPort,
+          ];
+          if (!pathHitsAnyOtherBox(testPts, allBoxRects, fBox.id, tBox.id)) {
+            foundClearY = cy;
+            usedSkipCorridorYs.push(cy);
+            break;
+          }
+        }
+
+        let railY: number;
+        if (foundClearY !== null) {
+          railY = foundClearY;
+        } else {
+          const useBottom = targetMidY > (nodeStartY + maxContentBottom) / 2;
+          if (useBottom) {
+            railY = claimUniqueCorridorY(
+              maxContentBottom + 16 + bottomCorridorCount * 16,
+              fBox.layer,
+              tBox.layer,
+            );
+            bottomCorridorCount += 1;
+          } else {
+            railY = claimUniqueCorridorY(
+              Math.max(
+                columnHeaderY + COLUMN_HEADER_HEIGHT + 10,
+                nodeStartY - 16 - topCorridorCount * 15,
+              ),
+              fBox.layer,
+              tBox.layer,
+            );
+            topCorridorCount += 1;
+          }
+        }
+
+        skel.mode = 'skip-corridor';
+        skel.corridorY = railY;
+        gapRisers[fBox.layer].push({
+          gapIdx: fBox.layer,
+          kind: 'exit',
+          yStart: fromPort.y,
+          yEnd: railY,
+          assign: (x) => {
+            skel.exitLaneX = x;
+          },
+        });
+        gapRisers[tBox.layer - 1].push({
+          gapIdx: tBox.layer - 1,
+          kind: 'enter',
+          yStart: railY,
+          yEnd: toPort.y,
+          assign: (x) => {
+            skel.enterLaneX = x;
+          },
+        });
+      }
+    }
+    skeletons.push(skel);
+  });
+
+  // Phase 2: Directional Yoshimura-Kuh lane ordering inside each gap
+  for (let g = 0; g < 4; g++) {
+    const risers = gapRisers[g];
+    if (risers.length === 0) continue;
+    const startX = gapCrossStartX[g];
+    const endX = gapCrossEndX[g];
+    const usable = Math.max(16, endX - startX);
+
+    const riserSortTuple = (r: GapRiser): [number, number] => {
+      if (r.kind === 'enter') {
+        // Rightmost enter lanes go to topmost yEnd when arriving from above (yStart < yEnd)
+        return r.yStart < r.yEnd ? [3, -r.yEnd] : [2, r.yEnd];
+      }
+      // Exit / single risers: UP-going sorted ascending yStart, DOWN-going sorted descending yStart
+      return r.yEnd < r.yStart ? [0, r.yStart] : [1, -r.yStart];
+    };
+
+    risers.sort((a, b) => {
+      const [ba, ka] = riserSortTuple(a);
+      const [bb, kb] = riserSortTuple(b);
+      if (ba !== bb) return ba - bb;
+      return ka - kb;
+    });
+
+    // Local crossing-safety & crossing-count refinement:
+    // For two risers in the same gap, check whether crossing occurs dangerously close (<10px)
+    // to a bend or port, or adds unnecessary crossings when swapping lanes fixes it.
+    const pairPenalty = (left: GapRiser, right: GapRiser): number => {
+      const lMinY = Math.min(left.yStart, left.yEnd);
+      const lMaxY = Math.max(left.yStart, left.yEnd);
+      const rMinY = Math.min(right.yStart, right.yEnd);
+      const rMaxY = Math.max(right.yStart, right.yEnd);
+
+      let pen = 0;
+      // Right riser's left-side horizontal (yStart) crosses left riser's vertical [lMinY, lMaxY]
+      if (right.yStart > lMinY + 0.5 && right.yStart < lMaxY - 0.5) {
+        const clearance = Math.min(right.yStart - lMinY, lMaxY - right.yStart);
+        pen += clearance < 10 ? 1000 + (10 - clearance) : 1;
+      }
+      // Left riser's right-side horizontal (yEnd) crosses right riser's vertical [rMinY, rMaxY]
+      if (left.yEnd > rMinY + 0.5 && left.yEnd < rMaxY - 0.5) {
+        const clearance = Math.min(left.yEnd - rMinY, rMaxY - left.yEnd);
+        pen += clearance < 10 ? 1000 + (10 - clearance) : 1;
+      }
+      return pen;
+    };
+
+    for (let pass = 0; pass < risers.length; pass++) {
+      let swapped = false;
+      for (let i = 0; i < risers.length - 1; i++) {
+        const a = risers[i];
+        const b = risers[i + 1];
+        if (pairPenalty(b, a) + 0.01 < pairPenalty(a, b)) {
+          risers[i] = b;
+          risers[i + 1] = a;
+          swapped = true;
+        }
+      }
+      if (!swapped) break;
+    }
+
+    risers.forEach((r, idx) => {
+      const x =
+        risers.length === 1
+          ? startX + usable / 2
+          : startX + (usable / risers.length) * (idx + 0.5);
+      r.assign(x);
+    });
+  }
+
+  skeletons.forEach((skel) => {
+    const { edge, fBox, tBox, fromPort, toPort, mode, corridorY, exitLaneX, enterLaneX } = skel;
+    let points: LayoutPoint[];
+    if (mode === 'flat') {
+      points = [fromPort, toPort];
+    } else if (mode === 'single' || mode === 'skip-direct') {
+      points = [
+        fromPort,
+        { x: exitLaneX, y: fromPort.y },
+        { x: exitLaneX, y: toPort.y },
+        toPort,
+      ];
+    } else {
+      const cy = corridorY!;
+      points = [
+        fromPort,
+        { x: exitLaneX, y: fromPort.y },
+        { x: exitLaneX, y: cy },
+        { x: enterLaneX, y: cy },
+        { x: enterLaneX, y: toPort.y },
+        toPort,
+      ];
+    }
+
+    points = simplifyCollinearPoints(points);
+    edgePaths.push({
+      edgeId: edge.id,
+      edge,
+      fromNodeId: edge.from,
+      toNodeId: edge.to,
+      fromBoxId: fBox.id,
+      toBoxId: tBox.id,
+      fromPort,
+      toPort,
+      points,
+      pathD: pointsToSvgPath(points),
+      labelPoint: { x: (fromPort.x + toPort.x) / 2, y: (fromPort.y + toPort.y) / 2 },
+      bridges: [],
+      isFeedback: false,
+    });
+  });
+
+  // 7b. Direct adjacent stacked same-column edges (bottom -> top ports)
+  directStackEdges.forEach((edge) => {
+    const fInfo = nodeToBox[edge.from];
+    const tInfo = nodeToBox[edge.to];
+    const fBox = boxMap.get(fInfo.boxId)!;
+    const tBox = boxMap.get(tInfo.boxId)!;
+    const fromPort = fromPorts.get(edge.id)!;
+    const toPort = toPorts.get(edge.id)!;
+    let points: LayoutPoint[];
+    if (Math.abs(fromPort.x - toPort.x) < 0.8) {
+      points = [fromPort, toPort];
+    } else {
+      const midY = directStackMidYByEdgeId.get(edge.id) ?? (fromPort.y + toPort.y) / 2;
+      points = [fromPort, { x: fromPort.x, y: midY }, { x: toPort.x, y: midY }, toPort];
+    }
+    points = simplifyCollinearPoints(points);
+    edgePaths.push({
+      edgeId: edge.id,
+      edge,
+      fromNodeId: edge.from,
+      toNodeId: edge.to,
+      fromBoxId: fBox.id,
+      toBoxId: tBox.id,
+      fromPort,
+      toPort,
+      points,
+      pathD: pointsToSvgPath(points),
+      labelPoint: { x: (fromPort.x + toPort.x) / 2, y: (fromPort.y + toPort.y) / 2 - 2 },
+      bridges: [],
+      isFeedback: false,
+    });
+  });
+
+  // 7c. Non-adjacent same-column edges (bottom -> top for forward skip edges; side gutter for feedback/fallback)
+  const gutterLaneUsed = new Map<string, number>();
+  const allocGutterRailX = (layer: number, side: 'left' | 'right'): number => {
+    const key = `${layer}::${side}`;
+    const idx = gutterLaneUsed.get(key) ?? 0;
+    gutterLaneUsed.set(key, idx + 1);
+    const colLeft = colXs[layer];
+    return side === 'right'
+      ? colLeft + BOX_WIDTH + GUTTER_CLEAR_OFFSET_X + idx * LANE_SPACING_X
+      : colLeft - GUTTER_CLEAR_OFFSET_X - idx * LANE_SPACING_X;
+  };
+
+  const sortedCorridorEdges = [...allLocalCorridorEdges].sort((a, b) => {
+    const spanA = Math.abs((fromPorts.get(a.id)?.y ?? 0) - (toPorts.get(a.id)?.y ?? 0));
+    const spanB = Math.abs((fromPorts.get(b.id)?.y ?? 0) - (toPorts.get(b.id)?.y ?? 0));
+    if (Math.abs(spanA - spanB) > 1) return spanA - spanB;
+    return (fromPorts.get(a.id)?.y ?? 0) - (fromPorts.get(b.id)?.y ?? 0);
+  });
+
+  sortedCorridorEdges.forEach((edge) => {
+    const fInfo = nodeToBox[edge.from];
+    const tInfo = nodeToBox[edge.to];
+    const fBox = boxMap.get(fInfo.boxId)!;
+    const tBox = boxMap.get(tInfo.boxId)!;
+    const side = gutterSideByEdgeId.get(edge.id) ?? 'right';
+    const railX = allocGutterRailX(fBox.layer, side);
+    const fromPort = fromPorts.get(edge.id)!;
+    const toPort = toPorts.get(edge.id)!;
+
+    let rawPoints: LayoutPoint[];
+    if (isBottomTopSkipSet.has(edge.id)) {
+      const exitY = skipExitYByEdgeId.get(edge.id) ?? fBox.y + fBox.height + 10;
+      const enterY = skipEnterYByEdgeId.get(edge.id) ?? tBox.y - 10;
+      rawPoints = [
+        fromPort,
+        { x: fromPort.x, y: exitY },
+        { x: railX, y: exitY },
+        { x: railX, y: enterY },
+        { x: toPort.x, y: enterY },
+        toPort,
+      ];
+    } else {
+      rawPoints = [
+        fromPort,
+        { x: railX, y: fromPort.y },
+        { x: railX, y: toPort.y },
+        toPort,
+      ];
+    }
+
+    const points = simplifyCollinearPoints(rawPoints);
+    edgePaths.push({
+      edgeId: edge.id,
+      edge,
+      fromNodeId: edge.from,
+      toNodeId: edge.to,
+      fromBoxId: fBox.id,
+      toBoxId: tBox.id,
+      fromPort,
+      toPort,
+      points,
+      pathD: pointsToSvgPath(points),
+      labelPoint: { x: railX, y: (fromPort.y + toPort.y) / 2 },
+      bridges: [],
+      isFeedback: edge.isFeedback,
+    });
+  });
+
+  // 7d. Feedback & reverse edges via dedicated non-overlapping risers + outer buses
+  const routeBypassGroup = (group: CausalEdge[], busSide: 'top' | 'bottom') => {
+    const baseBusY =
+      busSide === 'top'
+        ? columnHeaderY + COLUMN_HEADER_HEIGHT + 16
+        : maxContentBottom + 28 + bottomCorridorCount * 16 + 10;
+
+    group.forEach((edge, idx) => {
+      const fInfo = nodeToBox[edge.from];
+      const tInfo = nodeToBox[edge.to];
+      const fBox = boxMap.get(fInfo.boxId)!;
+      const tBox = boxMap.get(tInfo.boxId)!;
+      const sides = edgeSides.get(edge.id)!;
+      const fromPort = fromPorts.get(edge.id)!;
+      const toPort = toPorts.get(edge.id)!;
+      const busY = claimUniqueCorridorY(baseBusY + idx * FEEDBACK_LANE_GAP);
+
+      const pts: LayoutPoint[] = [fromPort];
+      if (sides.fromSide === 'left' || sides.fromSide === 'right') {
+        const fromRiserX = allocGutterRailX(fBox.layer, sides.fromSide);
+        pts.push({ x: fromRiserX, y: fromPort.y }, { x: fromRiserX, y: busY });
+      } else {
+        pts.push({ x: fromPort.x, y: busY });
+      }
+
+      if (sides.toSide === 'left' || sides.toSide === 'right') {
+        const toRiserX = allocGutterRailX(tBox.layer, sides.toSide);
+        pts.push({ x: toRiserX, y: busY }, { x: toRiserX, y: toPort.y });
+      } else {
+        pts.push({ x: toPort.x, y: busY });
+      }
+      pts.push(toPort);
+
+      const points = simplifyCollinearPoints(pts);
+      edgePaths.push({
+        edgeId: edge.id,
+        edge,
+        fromNodeId: edge.from,
+        toNodeId: edge.to,
+        fromBoxId: fBox.id,
+        toBoxId: tBox.id,
+        fromPort,
+        toPort,
+        points,
+        pathD: pointsToSvgPath(points),
+        labelPoint: { x: (fromPort.x + toPort.x) / 2, y: busY },
+        bridges: [],
+        isFeedback: edge.isFeedback,
+      });
+    });
+  };
+
+  routeBypassGroup(topFeedbackEdges, 'top');
+  routeBypassGroup(bottomFeedbackEdges, 'bottom');
+
+  // 8. Compute canvas bounding box + horizontal normalization shift before bridge/label passes
+  let maxRight = colXs[4] + BOX_WIDTH + CANVAS_PAD_X;
+  let maxBottom = maxContentBottom + bottomBusReserve;
+  let minLeft = CANVAS_PAD_X;
+
+  allBoxRects.forEach((b) => {
+    maxRight = Math.max(maxRight, b.x + b.width + 64);
+    maxBottom = Math.max(maxBottom, b.y + b.height + 20);
+    minLeft = Math.min(minLeft, b.x);
+  });
+
+  edgePaths.forEach((ep) => {
+    ep.points.forEach((pt) => {
+      maxRight = Math.max(maxRight, pt.x + 56);
+      maxBottom = Math.max(maxBottom, pt.y + 24);
+      minLeft = Math.min(minLeft, pt.x);
+    });
+  });
+
+  let shiftX = 0;
+  if (minLeft < 36) {
+    shiftX = 44 - minLeft;
+    allBoxRects.forEach((b) => {
+      b.x += shiftX;
+    });
+    edgePaths.forEach((ep) => {
+      ep.fromPort.x += shiftX;
+      ep.toPort.x += shiftX;
+      ep.labelPoint.x += shiftX;
+      ep.points.forEach((pt) => {
+        pt.x += shiftX;
+      });
+    });
+    maxRight += shiftX;
+  }
+
+  // Refresh nodeToBox bounds after any shiftX (memberY/memberHeight stay exact)
+  boxMap.forEach((box) => {
+    box.members.forEach((m) => {
+      nodeToBox[m.nodeId] = {
+        boxId: box.id,
+        memberY: box.y + m.yOffset,
+        memberHeight: m.height,
+      };
+    });
+  });
+
+  // 9. Detect perpendicular crossings and place visible line bridges on horizontal wires
+  //    Never place a bridge on a node, arrowhead, port, corner, or verb label!
+  const cornerClearance = 8;
+  const portClearance = 13;
+  const boxPadForBridge = 5;
+  const nearBox = (x: number, y: number): boolean =>
+    allBoxRects.some(
+      (b) =>
+        x >= b.x - boxPadForBridge &&
+        x <= b.x + b.width + boxPadForBridge &&
+        y >= b.y - boxPadForBridge &&
+        y <= b.y + b.height + boxPadForBridge,
+    );
+
+  const unsafeCrossingMessages: string[] = [];
+  for (let i = 0; i < edgePaths.length; i++) {
+    const epA = edgePaths[i];
+    for (let sA = 0; sA < epA.points.length - 1; sA++) {
+      const a1 = epA.points[sA];
+      const a2 = epA.points[sA + 1];
+      if (Math.abs(a1.y - a2.y) >= 0.5) continue;
+      const hy = a1.y;
+      const minX = Math.min(a1.x, a2.x);
+      const maxX = Math.max(a1.x, a2.x);
+
+      for (let j = 0; j < edgePaths.length; j++) {
+        if (i === j) continue;
+        const epB = edgePaths[j];
+        for (let sB = 0; sB < epB.points.length - 1; sB++) {
+          const b1 = epB.points[sB];
+          const b2 = epB.points[sB + 1];
+          if (Math.abs(b1.x - b2.x) >= 0.5) continue;
+          const vx = b1.x;
+          const minY = Math.min(b1.y, b2.y);
+          const maxY = Math.max(b1.y, b2.y);
+
+          if (vx > minX + 1.5 && vx < maxX - 1.5 && hy > minY + 1.5 && hy < maxY - 1.5) {
+            const tooCloseToCorner =
+              vx - minX < cornerClearance ||
+              maxX - vx < cornerClearance ||
+              hy - minY < cornerClearance ||
+              maxY - hy < cornerClearance;
+            const tooCloseToPorts =
+              Math.hypot(vx - epA.fromPort.x, hy - epA.fromPort.y) < portClearance ||
+              Math.hypot(vx - epA.toPort.x, hy - epA.toPort.y) < portClearance ||
+              Math.hypot(vx - epB.fromPort.x, hy - epB.fromPort.y) < portClearance ||
+              Math.hypot(vx - epB.toPort.x, hy - epB.toPort.y) < portClearance;
+            const hitsBox = nearBox(vx, hy);
+
+            if (!tooCloseToCorner && !tooCloseToPorts && !hitsBox) {
+              epA.bridges!.push({ x: vx, y: hy });
+            } else {
+              unsafeCrossingMessages.push(
+                `交叉點過於接近節點或箭頭 (${epA.edgeId} × ${epB.edgeId})`,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+
+  edgePaths.forEach((ep) => {
+    ep.pathD = pointsToSvgPath(ep.points, ep.bridges);
+  });
+
+  // 10. Place each verb at the middle of its own edge (or nearest clear straight segment)
+  //     Never overlap crossings/bridges, other lines, arrowheads, ports, nodes, or other labels!
+  const allBridges: LayoutEdgeBridge[] = edgePaths.flatMap((ep) => ep.bridges ?? []);
+  const placedLabels: Array<{ x: number; y: number; w: number; h: number }> = [];
+
+  const getPolylineLength = (pts: LayoutPoint[]): number => {
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      total += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+    }
+    return total;
+  };
+
+  // Place shorter / tighter edges first so they claim their clean midpoints before long spans
+  const labelPlacementOrder = [...edgePaths].sort(
+    (a, b) => getPolylineLength(a.points) - getPolylineLength(b.points),
+  );
+
+  const labelIssues: string[] = [];
+
+  labelPlacementOrder.forEach((ep) => {
+    const labelStr = ep.edge.verb;
+    const estW = Math.max(40, labelStr.length * 6.2 + 10);
+    const estH = 14;
+    const totalLen = Math.max(1, getPolylineLength(ep.points));
+    const targetDist = totalLen / 2;
+
+    interface LabelCandidate {
+      x: number;
+      y: number;
+      distFromMid: number;
+      isCornerAdj: boolean;
+    }
+
+    const candidates: LabelCandidate[] = [];
+    let cumDist = 0;
+    for (let i = 0; i < ep.points.length - 1; i++) {
+      const a = ep.points[i];
+      const b = ep.points[i + 1];
+      const segLen = Math.hypot(b.x - a.x, b.y - a.y);
+      if (segLen < 12) {
+        cumDist += segLen;
+        continue;
+      }
+      const isHoriz = Math.abs(a.y - b.y) < 0.5;
+      const stepSize = segLen < 80 ? 4 : 10;
+      const steps = Math.max(2, Math.floor(segLen / stepSize));
+      const ts = new Set<number>([0.5]);
+      for (let s = 0; s <= steps; s++) ts.add(s / steps);
+      if (targetDist >= cumDist && targetDist <= cumDist + segLen) {
+        ts.add((targetDist - cumDist) / segLen);
+      }
+
+      for (const t of ts) {
+        const px = a.x + (b.x - a.x) * t;
+        const py = a.y + (b.y - a.y) * t;
+        const distAlong = cumDist + segLen * t;
+        const edgeDistFromA = segLen * t;
+        const edgeDistFromB = segLen * (1 - t);
+        const minCornerDist = isHoriz ? estW / 2 + 4 : estH / 2 + 4;
+        const isDirectShort = ep.points.length === 2 && segLen <= 48;
+        const isCornerAdj =
+          !isDirectShort &&
+          ((i > 0 && edgeDistFromA < minCornerDist) ||
+            (i < ep.points.length - 2 && edgeDistFromB < minCornerDist));
+        candidates.push({
+          x: px,
+          y: py,
+          distFromMid: Math.abs(distAlong - targetDist),
+          isCornerAdj,
+        });
+      }
+      cumDist += segLen;
+    }
+
+    // Score every candidate strictly against boxes, arrowheads/ports, bridges, other lines, and placed labels
+    const scoreCandidate = (cand: LabelCandidate): number => {
+      const rect = {
+        x: cand.x - estW / 2,
+        y: cand.y - estH / 2,
+        width: estW,
+        height: estH,
+      };
+      let penalty = cand.distFromMid * 0.2;
+      if (cand.isCornerAdj) penalty += 150;
+
+      // 1. Box overlap
+      const hitsBox = allBoxRects.some(
+        (b) =>
+          rect.x < b.x + b.width + 2 &&
+          rect.x + rect.width > b.x - 2 &&
+          rect.y < b.y + b.height + 2 &&
+          rect.y + rect.height > b.y - 2,
+      );
+      if (hitsBox) penalty += 10000;
+
+      // 2. Own source port & destination arrowhead clearance
+      const nearToArrow =
+        Math.abs(cand.x - ep.toPort.x) < estW / 2 + 8 &&
+        Math.abs(cand.y - ep.toPort.y) < estH / 2 + 8;
+      const nearFromPort =
+        Math.abs(cand.x - ep.fromPort.x) < estW / 2 + 4 &&
+        Math.abs(cand.y - ep.fromPort.y) < estH / 2 + 4;
+      if (nearToArrow) penalty += 5000;
+      if (nearFromPort) penalty += 4000;
+
+      // 3. Bridge / crossing clearance
+      const nearBridge = allBridges.some(
+        (br) =>
+          Math.abs(cand.x - br.x) < estW / 2 + 8 &&
+          Math.abs(cand.y - br.y) < estH / 2 + 7,
+      );
+      if (nearBridge) penalty += 3000;
+
+      // 4. Other edges' line segments
+      let hitsOtherLine = false;
+      for (const other of edgePaths) {
+        if (other.edgeId === ep.edgeId) continue;
+        for (let k = 0; k < other.points.length - 1; k++) {
+          if (segmentIntersectsRect(other.points[k], other.points[k + 1], rect, 2.5)) {
+            hitsOtherLine = true;
+            break;
+          }
+        }
+        if (hitsOtherLine) break;
+      }
+      if (hitsOtherLine) penalty += 1200;
+
+      // 5. Previously placed verb labels
+      const hitsLabel = placedLabels.some(
+        (p) =>
+          Math.abs(cand.x - p.x) < (estW + p.w) / 2 + 4 &&
+          Math.abs(cand.y - p.y) < (estH + p.h) / 2 + 3,
+      );
+      if (hitsLabel) penalty += 900;
+
+      return penalty;
+    };
+
+    candidates.sort((a, b) => scoreCandidate(a) - scoreCandidate(b));
+    const best = candidates[0] ?? {
+      x: (ep.fromPort.x + ep.toPort.x) / 2,
+      y: (ep.fromPort.y + ep.toPort.y) / 2,
+      distFromMid: 0,
+      isCornerAdj: false,
+    };
+    const bestScore = candidates.length > 0 ? scoreCandidate(best) : 0;
+    if (bestScore >= 1200) {
+      labelIssues.push(`標籤位置緊湊或受限：${ep.edgeId} (${ep.edge.verb})`);
+    }
+
+    ep.labelPoint = { x: best.x, y: best.y };
+    placedLabels.push({ x: best.x, y: best.y, w: estW, h: estH });
+  });
+
+  const layerHeaders = FIVE_COLUMN_HEADERS.map((h) => ({
+    layer: h.layer,
+    label: h.label,
+    x: colXs[h.layer] + shiftX,
+    width: BOX_WIDTH,
+  }));
+
+  const legendY = Math.max(maxBottom, maxContentBottom + bottomBusReserve) + 20;
+  const totalHeight = legendY + 126;
+  const totalWidth = Math.max(1200, maxRight);
+
+  // 11. Strict Pre-Output Geometric & Semantic Validation (Requirement 6)
+  const validationIssues: string[] = [];
+  const seenKeys = new Set<string>();
+  nodes.forEach((n) => {
+    if (n.nodeClass !== 'drug') {
+      const k = `${n.name}::${n.site}`;
+      if (seenKeys.has(k)) {
+        validationIssues.push(`發現重複之標的與組織節點：${n.name} (${n.site})`);
+      }
+      seenKeys.add(k);
+    }
+  });
+
+  edgePaths.forEach((ep) => {
+    if (!nodeToBox[ep.fromNodeId] || !nodeToBox[ep.toNodeId]) {
+      validationIssues.push(`連線 ${ep.edgeId} 缺少有效起終點節點`);
+    }
+    ep.points.forEach((p) => {
+      if (p.x < 0 || p.y < 0 || p.x > totalWidth || p.y > totalHeight) {
+        validationIssues.push(`連線 ${ep.edgeId} 座標超出畫布範圍`);
+      }
+    });
+    if (pathHitsAnyOtherBox(ep.points, allBoxRects, ep.fromBoxId, ep.toBoxId)) {
+      validationIssues.push(`連線 ${ep.edgeId} 路徑仍可能經過其他節點框（請檢視）`);
+    }
+  });
+
+  // Verify no two distinct edges share a stroke (collinear overlap)
+  for (let i = 0; i < edgePaths.length; i++) {
+    for (let j = i + 1; j < edgePaths.length; j++) {
+      const ea = edgePaths[i];
+      const eb = edgePaths[j];
+      let shared = false;
+      for (let sa = 0; sa < ea.points.length - 1 && !shared; sa++) {
+        for (let sb = 0; sb < eb.points.length - 1; sb++) {
+          if (segmentsShareStroke(ea.points[sa], ea.points[sa + 1], eb.points[sb], eb.points[sb + 1])) {
+            shared = true;
+            break;
+          }
+        }
+      }
+      if (shared) {
+        validationIssues.push(`連線共用線段重疊：${ea.edgeId} 與 ${eb.edgeId}`);
+      }
+    }
+  }
+
+  for (const msg of routingExceptions) validationIssues.push(msg);
+  for (const msg of unsafeCrossingMessages) validationIssues.push(msg);
+  for (const msg of labelIssues) validationIssues.push(msg);
+
+  return {
+    width: totalWidth,
+    height: totalHeight,
+    titleY: columnHeaderY,
+    contentTopY: nodeStartY,
+    legendY,
+    boxes: allBoxRects,
+    edges: edgePaths,
+    nodeToBox,
+    layerHeaders,
+    error: null,
+    validationIssues,
+  };
+}

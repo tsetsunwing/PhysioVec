@@ -1,0 +1,6 @@
+{
+  "name": "PhysioVec",
+  "description": "Qualitative pharmacological causal graph workbench for multi-drug mechanisms, physiological feedback, and clinical endpoints across six organ systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

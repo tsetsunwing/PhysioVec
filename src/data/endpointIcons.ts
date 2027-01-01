@@ -1,0 +1,169 @@
+import {
+  Activity,
+  CircleAlert,
+  Droplet,
+  Droplets,
+  FlaskConical,
+  Gauge,
+  HeartPulse,
+  TrendingDown,
+  Waves,
+  Wind,
+  type LucideIcon,
+} from 'lucide-react';
+
+export interface EndpointIconMeta {
+  endpointId: string;
+  iconName: string;
+  icon: LucideIcon;
+  library: string;
+  license: string;
+  sourceUrl: string;
+  rationaleZh: string;
+}
+
+const LIBRARY = 'lucide-react v0.546.0 (Lucide Icons)';
+const LICENSE = 'ISC (portions MIT / Feather Icons)';
+
+/**
+ * Bundled offline SVG icon registry for clinical endpoints.
+ * Every icon is imported directly from `lucide-react` (no custom hand-drawn SVGs).
+ */
+export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
+  aki_risk: {
+    endpointId: 'aki_risk',
+    iconName: 'Droplets',
+    icon: Droplets,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/droplets',
+    rationaleZh: 'Lucide 無解剖腎臟圖示，採用水滴（Droplets）代表腎臟濾過與體液端點；未自行繪製腎臟 SVG。',
+  },
+  hyperkalemia_risk: {
+    endpointId: 'hyperkalemia_risk',
+    iconName: 'FlaskConical',
+    icon: FlaskConical,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/flask-conical',
+    rationaleZh: '代表血清電解質（血鉀升高風險）實驗指標。',
+  },
+  hypokalemia_risk: {
+    endpointId: 'hypokalemia_risk',
+    iconName: 'FlaskConical',
+    icon: FlaskConical,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/flask-conical',
+    rationaleZh: '代表血清電解質（血鉀降低風險）實驗指標。',
+  },
+  dry_cough_risk: {
+    endpointId: 'dry_cough_risk',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: 'Lucide 無解剖肺部圖示，採用氣流（Wind）代表氣道／乾咳風險。',
+  },
+  bronchospasm_risk: {
+    endpointId: 'bronchospasm_risk',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: 'Lucide 無解剖支氣管圖示，採用氣流（Wind）代表支氣管痙攣／氣道阻力風險。',
+  },
+  tachycardia_risk: {
+    endpointId: 'tachycardia_risk',
+    iconName: 'HeartPulse',
+    icon: HeartPulse,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/heart-pulse',
+    rationaleZh: '代表心率加快／心動過速心血管風險。',
+  },
+  bradycardia_risk: {
+    endpointId: 'bradycardia_risk',
+    iconName: 'HeartPulse',
+    icon: HeartPulse,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/heart-pulse',
+    rationaleZh: '代表心率減慢／心動過緩心血管風險。',
+  },
+  arrhythmia_risk: {
+    endpointId: 'arrhythmia_risk',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表心律波形／心律不整風險。',
+  },
+  orthostatic_hypotension_risk: {
+    endpointId: 'orthostatic_hypotension_risk',
+    iconName: 'Gauge',
+    icon: Gauge,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/gauge',
+    rationaleZh: '代表動脈血壓下降／姿勢性低血壓風險。',
+  },
+  peripheral_edema_risk: {
+    endpointId: 'peripheral_edema_risk',
+    iconName: 'Waves',
+    icon: Waves,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/waves',
+    rationaleZh: '代表微血管靜水壓與組織液滯留／周邊水腫風險。',
+  },
+  gi_bleeding_risk: {
+    endpointId: 'gi_bleeding_risk',
+    iconName: 'Droplet',
+    icon: Droplet,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/droplet',
+    rationaleZh: '代表胃腸道出血風險。',
+  },
+  bleeding_risk: {
+    endpointId: 'bleeding_risk',
+    iconName: 'Droplet',
+    icon: Droplet,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/droplet',
+    rationaleZh: '代表全身出血／凝血風險。',
+  },
+  hypoglycemia_risk: {
+    endpointId: 'hypoglycemia_risk',
+    iconName: 'TrendingDown',
+    icon: TrendingDown,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/trending-down',
+    rationaleZh: '代表血糖下降／低血糖風險。',
+  },
+};
+
+export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {
+  endpointId: 'default',
+  iconName: 'CircleAlert',
+  icon: CircleAlert,
+  library: LIBRARY,
+  license: LICENSE,
+  sourceUrl: 'https://lucide.dev/icons/circle-alert',
+  rationaleZh: '通用臨床風險端點圖示（當端點未指定專屬 Lucide 圖示時使用）。',
+};
+
+export function getEndpointIconMeta(endpointId: string): EndpointIconMeta {
+  return ENDPOINT_ICON_REGISTRY[endpointId] ?? FALLBACK_ENDPOINT_ICON;
+}
+
+export const ENDPOINT_ICON_LIST: EndpointIconMeta[] = [
+  ...Object.values(ENDPOINT_ICON_REGISTRY),
+  FALLBACK_ENDPOINT_ICON,
+];

@@ -1,0 +1,327 @@
+import { ValidationCase } from '../types/pharma';
+import { EMPTY_CONTEXT } from './constants';
+
+export const VALIDATION_CASES: ValidationCase[] = [
+  {
+    id: 'case-triple-whammy',
+    title: 'Triple Whammy (AKI)',
+    titleZh: '三重打擊（急性腎損傷風險）',
+    summaryZh:
+      'Lisinopril + Furosemide + Ibuprofen（NSAID 代表分子）。比較一般容量基線與容量不足情境，檢驗三條腎小球血流動力學路徑如何由模型動態推導 GFR 與 AKI risk。',
+    drugIds: ['lisinopril', 'furosemide', 'ibuprofen'],
+    context: {
+      ...EMPTY_CONTEXT,
+      volume: 'depleted',
+      renalBaseline: 'normal',
+      baroreflex: 'normal',
+    },
+    compareContext: {
+      ...EMPTY_CONTEXT,
+      volume: 'normal',
+      renalBaseline: 'normal',
+      baroreflex: 'normal',
+    },
+    compareLabelZh: '一般容量基線（normal）',
+    primaryEndpointId: 'aki_risk',
+    requiredNodeIds: [
+      'ace',
+      'nkcc2',
+      'cox_kidney',
+      'pge2',
+      'afferent_tone',
+      'efferent_tone',
+      'renal_perfusion',
+      'gfr',
+      'aki_risk',
+    ],
+    expectedDirections: [
+      {
+        nodeId: 'pge2',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: 'Ibuprofen 抑制腎臟 COX 導致 PGE2 下降。',
+      },
+      {
+        nodeId: 'afferent_tone',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: 'PGE2 下降解除對入球小動脈之舒張作用。',
+      },
+      {
+        nodeId: 'efferent_tone',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: 'ACE 受抑導致 Ang II / AT1 作用下降，出球張力下降。',
+      },
+      {
+        nodeId: 'renal_perfusion',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: 'NKCC2 利尿作用降低有效循環血容量，於容量不足情境下腎灌注下降。',
+      },
+      {
+        nodeId: 'gfr',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: '入球收縮、出球舒張及腎灌注下降同向降低 GFR。',
+      },
+      {
+        nodeId: 'aki_risk',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: 'GFR 下降推導 AKI 風險上升（非診斷已發生 AKI）。',
+      },
+      {
+        nodeId: 'serum_k',
+        expected: 'undetermined',
+        contextMatch: 'primary',
+        rationaleZh: 'Lisinopril（減少醛固酮保鉀）與 Furosemide（增加遠端排鉀）作用相反且缺乏強度權重，須標 undetermined 而非抵消為 0。',
+      },
+    ],
+    acceptableUncertaintyZh:
+      '血鉀因 ACEi 與亨利氏環利尿劑方向相反，第一版維持 undetermined 並說明原因；不能假設兩者剛好互相抵消。',
+    doNotAssumeZh: '不可假設所有併用這三種藥的人必然發生 AKI，也不可直接對藥物組合寫死結果。',
+    sourceIds: ['src-curated-raas', 'src-chembl-34'],
+    isPriorityCase: true,
+  },
+  {
+    id: 'case-amlodipine',
+    title: 'Amlodipine & Baroreflex',
+    titleZh: 'Amlodipine 血管舒張與壓力反射',
+    summaryZh:
+      '阻斷血管平滑肌 Cav1.2，比較一般壓力反射（normal）與壓力反射減弱（attenuated）情境下，外側虛線回饋對交感張力、心臟 β1 與心率之定性影響；無數值增益／門檻。',
+    drugIds: ['amlodipine'],
+    context: {
+      ...EMPTY_CONTEXT,
+      volume: 'normal',
+      baroreflex: 'normal',
+    },
+    compareContext: {
+      ...EMPTY_CONTEXT,
+      volume: 'normal',
+      baroreflex: 'attenuated',
+    },
+    compareLabelZh: '壓力反射減弱對照（baroreflex: attenuated）',
+    contextPendingNoteZh: undefined,
+    primaryEndpointId: 'tachycardia_risk',
+    requiredNodeIds: [
+      'cav12_vascular',
+      'vascular_tone',
+      'svr',
+      'bp',
+      'sympathetic_tone',
+      'beta1_cardiac',
+      'hr',
+      'tachycardia_risk',
+    ],
+    expectedDirections: [
+      {
+        nodeId: 'cav12_vascular',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: 'Amlodipine 直接阻斷血管 Cav1.2。',
+      },
+      {
+        nodeId: 'svr',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: '血管平滑肌張力下降使系統血管阻力下降（壓力反射屬緩衝而非反轉）。',
+      },
+      {
+        nodeId: 'bp',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: '系統血管阻力下降使血壓下降，交感補償為緩衝而非逆轉。',
+      },
+      {
+        nodeId: 'sympathetic_tone',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '於一般壓力反射（normal）下，血壓下降觸發交感神經張力上升。',
+      },
+      {
+        nodeId: 'beta1_cardiac',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '交感張力上升刺激心臟 β1 受體。',
+      },
+      {
+        nodeId: 'hr',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '心臟 β1 活化使心率上升（反射性心動過速）。',
+      },
+      {
+        nodeId: 'tachycardia_risk',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '心率上升推導心動過速風險為 +。',
+      },
+      {
+        nodeId: 'cav12_vascular',
+        expected: '−',
+        contextMatch: 'compare',
+        rationaleZh: '直接血管 Cav1.2 阻斷不依賴壓力反射，減弱情境下仍為 −。',
+      },
+      {
+        nodeId: 'bp',
+        expected: '−',
+        contextMatch: 'compare',
+        rationaleZh: '反射減弱時血管舒張仍令血壓下降（−）。',
+      },
+      {
+        nodeId: 'sympathetic_tone',
+        expected: '0',
+        contextMatch: 'compare',
+        rationaleZh: '壓力反射減弱時此補償回饋不啟用，交感張力為 0。',
+      },
+      {
+        nodeId: 'beta1_cardiac',
+        expected: '0',
+        contextMatch: 'compare',
+        rationaleZh: '未觸發壓力反射交感輸入，心臟 β1 為 0。',
+      },
+      {
+        nodeId: 'hr',
+        expected: '0',
+        contextMatch: 'compare',
+        rationaleZh: '未觸發反射性交感刺激，心率為 0。',
+      },
+      {
+        nodeId: 'tachycardia_risk',
+        expected: '0',
+        contextMatch: 'compare',
+        rationaleZh: '無反射性心率上升，心動過速風險為 0。',
+      },
+    ],
+    acceptableUncertaintyZh:
+      '本模型僅提供定性方向；壓力反射為負回饋緩衝，不反轉血管舒張引起的血壓下降。',
+    doNotAssumeZh:
+      '不可假設所有患者必然出現臨床心動過速，亦不可在未比較情境前直接假設反射相同。',
+    sourceIds: ['src-curated-cv', 'src-chembl-34'],
+    isPriorityCase: true,
+  },
+  {
+    id: 'case-propranolol-asthma',
+    title: 'Propranolol + Asthma',
+    titleZh: 'Propranolol 非選擇性 β2 阻斷與氣道影響',
+    summaryZh:
+      '比較無哮喘（absent）與哮喘（present）情境下，氣道 β2 受體阻斷對氣道張力與支氣管痙攣風險的定性影響。',
+    drugIds: ['propranolol'],
+    context: {
+      ...EMPTY_CONTEXT,
+      asthma: 'present',
+      volume: 'normal',
+      baroreflex: 'normal',
+    },
+    compareContext: {
+      ...EMPTY_CONTEXT,
+      asthma: 'absent',
+      volume: 'normal',
+      baroreflex: 'normal',
+    },
+    compareLabelZh: '無哮喘對照（absent）',
+    primaryEndpointId: 'bronchospasm_risk',
+    requiredNodeIds: [
+      'beta1_cardiac',
+      'beta1_kidney',
+      'beta2_airway',
+      'airway_tone',
+      'bronchospasm_risk',
+      'hr',
+    ],
+    expectedDirections: [
+      {
+        nodeId: 'beta2_airway',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: 'Propranolol 直接拮抗氣道 β2 受體。',
+      },
+      {
+        nodeId: 'airway_tone',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '氣道 β2 舒張訊號下降令氣道張力／阻力傾向上升。',
+      },
+      {
+        nodeId: 'bronchospasm_risk',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '在哮喘情境下起點較敏感，風險方向推導為 +（非預測每位患者必然發作）。',
+      },
+      {
+        nodeId: 'beta2_airway',
+        expected: '−',
+        contextMatch: 'compare',
+        rationaleZh: '即使無哮喘，受體層級仍被拮抗。',
+      },
+    ],
+    acceptableUncertaintyZh:
+      '心臟 β1 同時受到 Propranolol 直接拮抗與血壓下降之反射性交感刺激，當衝突時應標示 undetermined 或清楚記錄雙向來源。哮喘與否調整支氣管痙攣之起點與門檻。',
+    doNotAssumeZh: '不可假設每位哮喘患者必然出現支氣管痙攣，亦不可預測個人事件機率。',
+    sourceIds: ['src-curated-resp', 'src-curated-cv'],
+    isPriorityCase: true,
+  },
+  {
+    id: 'case-lisinopril-solo',
+    title: 'Lisinopril Monotherapy',
+    titleZh: 'Lisinopril 單藥（乾咳與 RAAS 回饋）',
+    summaryZh:
+      '觀察單藥 ACE 抑制時之 Ang II / AT1 / 出球張力、Renin 負回饋，以及 ACE 紅線 degrade Bradykinin → 乾咳風險路徑。不預設單一主終點。',
+    drugIds: ['lisinopril'],
+    context: {
+      ...EMPTY_CONTEXT,
+      volume: 'normal',
+      baroreflex: 'normal',
+    },
+    requiredNodeIds: ['ace', 'ang_i', 'ang_ii', 'at1', 'renin', 'bradykinin', 'cough_reflex', 'dry_cough_risk'],
+    expectedDirections: [
+      {
+        nodeId: 'bradykinin',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: 'ACE 狀態下降，經由紅線 degrade 關係解除分解作用，Bradykinin 上升。',
+      },
+      {
+        nodeId: 'dry_cough_risk',
+        expected: '+',
+        contextMatch: 'primary',
+        rationaleZh: '氣道感覺神經 → 咳嗽反射上升，推導乾咳風險上升（不使用固定 +++）。',
+      },
+    ],
+    acceptableUncertaintyZh: '腎灌注為 0 時不代表 GFR 必然為 0；出球小動脈張力下降亦會影響 GFR。',
+    doNotAssumeZh: '不預設主終點一定是 AKI 或乾咳；乾咳風險幅度不固定。',
+    sourceIds: ['src-curated-raas', 'src-curated-resp'],
+    isPriorityCase: false,
+  },
+  {
+    id: 'case-acei-arb-shared-at1',
+    title: 'Lisinopril + Losartan',
+    titleZh: '雙重 RAAS 抑制（共用 AT1 節點驗證）',
+    summaryZh: '確認 Ang II 位於 AT1 左側，且 Losartan 直接連向同一個 AT1 受體節點（不複製第二個 AT1）。',
+    drugIds: ['lisinopril', 'losartan'],
+    context: {
+      ...EMPTY_CONTEXT,
+      volume: 'normal',
+      baroreflex: 'normal',
+    },
+    primaryEndpointId: 'aki_risk',
+    requiredNodeIds: ['ace', 'ang_ii', 'at1', 'efferent_tone', 'gfr', 'aki_risk'],
+    expectedDirections: [
+      {
+        nodeId: 'at1',
+        expected: '−',
+        contextMatch: 'primary',
+        rationaleZh: 'Ang II 下降與 Losartan 拮抗同向降低 AT1 活性。',
+      },
+    ],
+    acceptableUncertaintyZh: '缺乏劑量依賴加成強度模型，因此僅以單一 − 表示定性方向，絕不寫成 −−。',
+    doNotAssumeZh: '不可出現兩個 AT1 節點。',
+    sourceIds: ['src-curated-raas'],
+    isPriorityCase: false,
+  },
+];
+
+export const CASE_MAP: Record<string, ValidationCase> = Object.fromEntries(
+  VALIDATION_CASES.map((c) => [c.id, c]),
+);

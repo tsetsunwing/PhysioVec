@@ -1,0 +1,696 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CASE_MAP, VALIDATION_CASES } from './data/cases';
+import { EMPTY_CONTEXT } from './data/constants';
+import { DRUG_MAP } from './data/drugs';
+import { runQualitativeInference, resolveNodeDefinition } from './engine/inference';
+import { computeVisibleSubgraph, NodeVisibilityReason } from './engine/focus';
+import { buildOrthogonalLayout } from './engine/layout';
+import {
+  ContextState,
+  DisplaySettings,
+  OrganSystem,
+  WorkspaceTab,
+} from './types/pharma';
+import { ActivePage, TopBar } from './components/TopBar';
+import { ControlStrip } from './components/ControlStrip';
+import { CausalGraphCanvas } from './components/CausalGraphCanvas';
+import { ResultsPanel } from './components/ResultsPanel';
+import { InspectorPopover, SelectionTarget } from './components/InspectorPopover';
+import { DrugPickerModal } from './components/DrugPickerModal';
+import { ExportModal } from './components/ExportModal';
+import { CatalogView } from './components/CatalogView';
+import { VerificationView } from './components/VerificationView';
+import { SourcesView } from './components/SourcesView';
+
+const STORAGE_KEY = 'physiovec-workspace-v1';
+
+interface PersistedWorkspace {
+  tabs: WorkspaceTab[];
+  activeTabId: string;
+  displaySettings: DisplaySettings;
+}
+
+function buildDefaultTabs(): WorkspaceTab[] {
+  const tw = CASE_MAP['case-triple-whammy'];
+  const aml = CASE_MAP['case-amlodipine'];
+  const pro = CASE_MAP['case-propranolol-asthma'];
+
+  return [
+    {
+      id: 'tab-triple-whammy',
+      label: tw.title,
+      drugIds: [...tw.drugIds],
+      context: { ...tw.context },
+      presetCaseId: tw.id,
+      selectedEndpointId: 'all',
+      hiddenNodeIds: [],
+      isolatedBranchIds: [],
+      selectedSystemFilter: 'all',
+      searchQuery: '',
+      showSecondaryEndpoints: true,
+    },
+    {
+      id: 'tab-amlodipine',
+      label: aml.title,
+      drugIds: [...aml.drugIds],
+      context: { ...aml.context },
+      presetCaseId: aml.id,
+      selectedEndpointId: 'all',
+      hiddenNodeIds: [],
+      isolatedBranchIds: [],
+      selectedSystemFilter: 'all',
+      searchQuery: '',
+      showSecondaryEndpoints: true,
+    },
+    {
+      id: 'tab-propranolol-asthma',
+      label: pro.title,
+      drugIds: [...pro.drugIds],
+      context: { ...pro.context },
+      presetCaseId: pro.id,
+      selectedEndpointId: 'all',
+      hiddenNodeIds: [],
+      isolatedBranchIds: [],
+      selectedSystemFilter: 'all',
+      searchQuery: '',
+      showSecondaryEndpoints: true,
+    },
+  ];
+}
+
+const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
+  showEdgeLabels: true,
+  showFeedbackEdges: true,
+  highlightUnverified: true,
+  compactResults: false,
+};
+
+function loadInitialWorkspace(): PersistedWorkspace {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const tabs = buildDefaultTabs();
+      return {
+        tabs,
+        activeTabId: tabs[0].id,
+        displaySettings: DEFAULT_DISPLAY_SETTINGS,
+      };
+    }
+    const parsed = JSON.parse(raw) as Partial<PersistedWorkspace>;
+    if (
+      Array.isArray(parsed.tabs) &&
+      parsed.tabs.length > 0 &&
+      typeof parsed.activeTabId === 'string'
+    ) {
+      const validActive = parsed.tabs.some((t) => t.id === parsed.activeTabId)
+        ? parsed.activeTabId
+        : parsed.tabs[0].id;
+      const migratedTabs: WorkspaceTab[] = parsed.tabs.map((t) => ({
+        ...t,
+        context: {
+          ...EMPTY_CONTEXT,
+          ...(t.context ?? {}),
+        },
+        hiddenNodeIds: Array.isArray(t.hiddenNodeIds) ? t.hiddenNodeIds : [],
+        isolatedBranchIds: Array.isArray(t.isolatedBranchIds)
+          ? t.isolatedBranchIds
+          : Array.isArray(t.focusedNodeIds)
+            ? t.focusedNodeIds
+            : t.selectedEndpointId && t.selectedEndpointId !== 'all'
+              ? [t.selectedEndpointId]
+              : [],
+      }));
+      return {
+        tabs: migratedTabs,
+        activeTabId: validActive,
+        displaySettings: {
+          ...DEFAULT_DISPLAY_SETTINGS,
+          ...(parsed.displaySettings ?? {}),
+        },
+      };
+    }
+  } catch {
+    // Graceful fallback when localStorage is unavailable or malformed
+  }
+  const tabs = buildDefaultTabs();
+  return {
+    tabs,
+    activeTabId: tabs[0].id,
+    displaySettings: DEFAULT_DISPLAY_SETTINGS,
+  };
+}
+
+function summarizeTabLabel(drugIds: string[], fallback?: string): string {
+  if (fallback) return fallback;
+  if (drugIds.length === 0) return 'Empty Tab';
+  return drugIds
+    .map((id) => DRUG_MAP[id]?.abbreviation ?? id.toUpperCase())
+    .join(' + ');
+}
+
+export default function App() {
+  const [initial] = useState<PersistedWorkspace>(() => loadInitialWorkspace());
+  const [tabs, setTabs] = useState<WorkspaceTab[]>(initial.tabs);
+  const [activeTabId, setActiveTabId] = useState<string>(initial.activeTabId);
+  const [displaySettings, setDisplaySettings] = useState<DisplaySettings>(
+    initial.displaySettings,
+  );
+  const [activePage, setActivePage] = useState<ActivePage>('workbench');
+  const [selection, setSelection] = useState<SelectionTarget>(null);
+  const [drugPickerOpen, setDrugPickerOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  const activeTab = useMemo(
+    () => tabs.find((t) => t.id === activeTabId) ?? tabs[0],
+    [tabs, activeTabId],
+  );
+
+  // Persist workspace to localStorage (no login, no cloud sync)
+  useEffect(() => {
+    try {
+      const payload: PersistedWorkspace = {
+        tabs,
+        activeTabId: activeTab.id,
+        displaySettings,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or private browsing errors gracefully
+    }
+  }, [tabs, activeTab.id, displaySettings]);
+
+  const activeCaseMeta = activeTab.presetCaseId
+    ? CASE_MAP[activeTab.presetCaseId]
+    : undefined;
+
+  // 1. Always run pure, UNFILTERED qualitative inference for the current drugs & scenario.
+  //    Hiding or isolating ONLY changes display — never calculation, sources, or warnings!
+  const fullInference = useMemo(
+    () =>
+      runQualitativeInference({
+        drugIds: activeTab.drugIds,
+        context: activeTab.context,
+        requiredNodeIds: activeCaseMeta?.requiredNodeIds ?? [],
+        endpointFilter: 'all',
+        systemFilter: activeTab.selectedSystemFilter,
+        showFeedbackEdges: true,
+      }),
+    [
+      activeTab.drugIds,
+      activeTab.context,
+      activeTab.selectedSystemFilter,
+      activeCaseMeta?.requiredNodeIds,
+    ],
+  );
+
+  // 2. Endpoint dropdown options derived from the unfiltered active run
+  const endpointOptions = useMemo(() => {
+    return fullInference.activeNodeIds
+      .map((id) => resolveNodeDefinition(id))
+      .filter((n): n is NonNullable<typeof n> => Boolean(n && n.kind === 'endpoint'))
+      .map((n) => ({ id: n.id, name: n.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [fullInference]);
+
+  // 3. Pure pathway visibility projection (rightward-only manual hide + clean branch isolation)
+  const visibilityResult = useMemo(
+    () =>
+      computeVisibleSubgraph({
+        fullInference,
+        hiddenNodeIds: activeTab.hiddenNodeIds ?? [],
+        isolatedBranchIds: activeTab.isolatedBranchIds ?? [],
+        showFeedbackEdges: displaySettings.showFeedbackEdges,
+      }),
+    [
+      fullInference,
+      activeTab.hiddenNodeIds,
+      activeTab.isolatedBranchIds,
+      displaySettings.showFeedbackEdges,
+    ],
+  );
+
+  const drugText = activeTab.drugIds.map((id) => DRUG_MAP[id]?.name ?? id).join(' + ');
+
+  const extraBadgeNodeIds = useMemo(() => {
+    const ids = new Set<string>();
+    Object.entries(fullInference.nodeResults).forEach(([id, res]) => {
+      const def = resolveNodeDefinition(id);
+      if (def && def.reviewStatus === 'verified' && res.hasUnverifiedInputDependency) {
+        ids.add(id);
+      }
+    });
+    return ids;
+  }, [fullInference.nodeResults]);
+
+  // 4. Complete layout (for unfiltered view & separate Complete Graph export)
+  const completeLayout = useMemo(() => {
+    const nodes = fullInference.activeNodeIds
+      .map((id) => resolveNodeDefinition(id))
+      .filter((n): n is NonNullable<typeof n> => Boolean(n));
+    const edges = fullInference.activeEdgeIds
+      .map((id) => fullInference.edgeResults[id]?.edge)
+      .filter((e): e is NonNullable<typeof e> => Boolean(e));
+
+    return buildOrthogonalLayout({
+      nodes,
+      edges,
+      title: drugText || activeTab.label,
+      primaryEndpointId: activeCaseMeta?.primaryEndpointId,
+      extraBadgeNodeIds,
+    });
+  }, [fullInference, drugText, activeTab.label, activeCaseMeta?.primaryEndpointId, extraBadgeNodeIds]);
+
+  // 5. Displayed 5-column layout (matches completeLayout when unfiltered and feedback edges shown)
+  const displayLayout = useMemo(() => {
+    if (!visibilityResult.isFiltered && displaySettings.showFeedbackEdges) {
+      return completeLayout;
+    }
+    const nodes = visibilityResult.visibleNodeIds
+      .map((id) => resolveNodeDefinition(id))
+      .filter((n): n is NonNullable<typeof n> => Boolean(n));
+    const edges = visibilityResult.visibleEdgeIds
+      .map((id) => fullInference.edgeResults[id]?.edge)
+      .filter((e): e is NonNullable<typeof e> => Boolean(e));
+
+    return buildOrthogonalLayout({
+      nodes,
+      edges,
+      title: drugText || activeTab.label,
+      primaryEndpointId: activeCaseMeta?.primaryEndpointId,
+      extraBadgeNodeIds,
+    });
+  }, [
+    visibilityResult,
+    displaySettings.showFeedbackEdges,
+    completeLayout,
+    fullInference,
+    drugText,
+    activeTab.label,
+    activeCaseMeta?.primaryEndpointId,
+    extraBadgeNodeIds,
+  ]);
+
+  const updateActiveTab = (updater: (tab: WorkspaceTab) => WorkspaceTab) => {
+    setTabs((prev) => prev.map((t) => (t.id === activeTab.id ? updater(t) : t)));
+  };
+
+  const handleToggleDrug = (drugId: string) => {
+    setSelection(null);
+    updateActiveTab((tab) => {
+      const exists = tab.drugIds.includes(drugId);
+      const nextDrugs = exists
+        ? tab.drugIds.filter((id) => id !== drugId)
+        : [...tab.drugIds, drugId];
+      return {
+        ...tab,
+        drugIds: nextDrugs,
+        presetCaseId: undefined,
+        selectedEndpointId: 'all',
+        hiddenNodeIds: [],
+        isolatedBranchIds: [],
+        label: summarizeTabLabel(nextDrugs),
+      };
+    });
+  };
+
+  const handleRemoveDrug = (drugId: string) => {
+    setSelection(null);
+    updateActiveTab((tab) => {
+      const nextDrugs = tab.drugIds.filter((id) => id !== drugId);
+      return {
+        ...tab,
+        drugIds: nextDrugs,
+        presetCaseId: undefined,
+        selectedEndpointId: 'all',
+        hiddenNodeIds: [],
+        isolatedBranchIds: [],
+        label: summarizeTabLabel(nextDrugs),
+      };
+    });
+  };
+
+  const handleHideNode = (nodeId: string) => {
+    updateActiveTab((tab) => {
+      const currentHidden = tab.hiddenNodeIds ?? [];
+      if (currentHidden.includes(nodeId)) return tab;
+      return {
+        ...tab,
+        hiddenNodeIds: [...currentHidden, nodeId],
+      };
+    });
+  };
+
+  const handleToggleNodeVisibility = (nodeId: string, currentStatus: NodeVisibilityReason) => {
+    updateActiveTab((tab) => {
+      const currentHidden = tab.hiddenNodeIds ?? [];
+      const currentIsolated = tab.isolatedBranchIds ?? [];
+
+      if (currentStatus === 'visible') {
+        return {
+          ...tab,
+          hiddenNodeIds: currentHidden.includes(nodeId)
+            ? currentHidden
+            : [...currentHidden, nodeId],
+        };
+      }
+
+      if (currentStatus === 'manual-hidden') {
+        return {
+          ...tab,
+          hiddenNodeIds: currentHidden.filter((id) => id !== nodeId),
+        };
+      }
+
+      if (currentStatus === 'upstream-hidden') {
+        const blockers = new Set(visibilityResult.hiddenBlockersMap[nodeId] ?? []);
+        blockers.add(nodeId);
+        return {
+          ...tab,
+          hiddenNodeIds: currentHidden.filter((id) => !blockers.has(id)),
+        };
+      }
+
+      // currentStatus === 'outside-branch': include this branch in isolated view & ensure not hidden
+      return {
+        ...tab,
+        hiddenNodeIds: currentHidden.filter((id) => id !== nodeId),
+        isolatedBranchIds: currentIsolated.includes(nodeId)
+          ? currentIsolated
+          : [...currentIsolated, nodeId],
+      };
+    });
+  };
+
+  const handleToggleIsolateBranch = (nodeId: string) => {
+    updateActiveTab((tab) => {
+      const currentIsolated = tab.isolatedBranchIds ?? [];
+      const currentHidden = tab.hiddenNodeIds ?? [];
+      const exists = currentIsolated.includes(nodeId);
+      const nextIsolated = exists
+        ? currentIsolated.filter((id) => id !== nodeId)
+        : [...currentIsolated, nodeId];
+      return {
+        ...tab,
+        isolatedBranchIds: nextIsolated,
+        // Unhide the isolated target if it had been manually hidden previously
+        hiddenNodeIds: exists ? currentHidden : currentHidden.filter((id) => id !== nodeId),
+        selectedEndpointId: nextIsolated.length === 1 ? nextIsolated[0] : 'all',
+      };
+    });
+  };
+
+  const handleResetVisibility = () => {
+    updateActiveTab((tab) => ({
+      ...tab,
+      hiddenNodeIds: [],
+      isolatedBranchIds: [],
+      selectedEndpointId: 'all',
+    }));
+  };
+
+  const handleChangeContext = (key: keyof ContextState, value: string) => {
+    updateActiveTab((tab) => ({
+      ...tab,
+      context: {
+        ...tab.context,
+        [key]: value,
+      },
+    }));
+  };
+
+  const handleLoadPreset = (caseId: string, useCompareContext = false) => {
+    const preset = CASE_MAP[caseId];
+    if (!preset) return;
+    setSelection(null);
+    setActivePage('workbench');
+    const chosenContext =
+      useCompareContext && preset.compareContext ? preset.compareContext : preset.context;
+    const suffix = useCompareContext ? ' (Control)' : '';
+
+    updateActiveTab((tab) => ({
+      ...tab,
+      label: `${preset.title}${suffix}`,
+      drugIds: [...preset.drugIds],
+      context: { ...chosenContext },
+      presetCaseId: preset.id,
+      selectedEndpointId: 'all',
+      hiddenNodeIds: [],
+      isolatedBranchIds: [],
+      selectedSystemFilter: 'all',
+      searchQuery: '',
+    }));
+  };
+
+  const handleAddTab = () => {
+    const id = `tab-${Date.now()}`;
+    const newTab: WorkspaceTab = {
+      id,
+      label: `Comparison ${tabs.length + 1}`,
+      drugIds: ['lisinopril'],
+      context: { ...EMPTY_CONTEXT, volume: 'normal' },
+      selectedEndpointId: 'all',
+      hiddenNodeIds: [],
+      isolatedBranchIds: [],
+      selectedSystemFilter: 'all',
+      searchQuery: '',
+      showSecondaryEndpoints: true,
+    };
+    setTabs((prev) => [...prev, newTab]);
+    setActiveTabId(id);
+    setSelection(null);
+  };
+
+  const handleCloseTab = (tabId: string) => {
+    if (tabs.length <= 1) return;
+    const idx = tabs.findIndex((t) => t.id === tabId);
+    const nextTabs = tabs.filter((t) => t.id !== tabId);
+    setTabs(nextTabs);
+    if (activeTab.id === tabId) {
+      setActiveTabId(nextTabs[Math.max(0, idx - 1)].id);
+      setSelection(null);
+    }
+  };
+
+  const handleResetWorkspace = () => {
+    const fresh = buildDefaultTabs();
+    setTabs(fresh);
+    setActiveTabId(fresh[0].id);
+    setDisplaySettings(DEFAULT_DISPLAY_SETTINGS);
+    setSelection(null);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleToggleSetting = (key: keyof DisplaySettings) => {
+    setDisplaySettings((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleFocusNodeFromCatalog = (nodeId: string) => {
+    const matchCase = VALIDATION_CASES.find((vc) => {
+      const r = runQualitativeInference({
+        drugIds: vc.drugIds,
+        context: vc.context,
+      });
+      return r.activeNodeIds.includes(nodeId);
+    });
+    if (matchCase) {
+      handleLoadPreset(matchCase.id);
+    } else {
+      setActivePage('workbench');
+    }
+    setSelection({ type: 'node', id: nodeId });
+  };
+
+  const graphTitle =
+    activeTab.drugIds.length > 0
+      ? activeTab.drugIds.map((id) => DRUG_MAP[id]?.name ?? id).join(' + ')
+      : activeTab.label;
+
+  const baseContextSubtitle = [
+    `volume: ${activeTab.context.volume}`,
+    `asthma: ${activeTab.context.asthma}`,
+    `baroreflex: ${activeTab.context.baroreflex}`,
+    activeTab.context.nsaidSensitivity !== 'unknown'
+      ? `nsaidSensitivity: ${activeTab.context.nsaidSensitivity}`
+      : null,
+    activeTab.context.renalBaseline !== 'unknown'
+      ? `renalBaseline: ${activeTab.context.renalBaseline}`
+      : null,
+    activeTab.context.diabetes !== 'unknown'
+      ? `diabetes: ${activeTab.context.diabetes}`
+      : null,
+    'PhysioVec v0.1 qualitative',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const isolatedLabels = visibilityResult.validIsolatedIds.map(
+    (id) => resolveNodeDefinition(id)?.name ?? id,
+  );
+  const graphSubtitle = visibilityResult.isFiltered
+    ? `${
+        isolatedLabels.length > 0 ? `Isolated: ${isolatedLabels.join(' + ')} · ` : ''
+      }${visibilityResult.hiddenNodeCount} active node(s) hidden (partial view) · ${baseContextSubtitle}`
+    : baseContextSubtitle;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F9F5F0] text-[#2B2118]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-4 py-4 md:px-6 md:py-6">
+        <TopBar
+          activePage={activePage}
+          onNavigate={(page) => {
+            setActivePage(page);
+            setSelection(null);
+          }}
+          onOpenExport={() => setExportOpen(true)}
+        />
+
+        {activePage === 'workbench' && (
+          <>
+            <ControlStrip
+              tabs={tabs}
+              activeTab={activeTab}
+              displaySettings={displaySettings}
+              endpointOptions={endpointOptions}
+              isolatedBranchIds={visibilityResult.validIsolatedIds}
+              hiddenNodeIds={visibilityResult.validHiddenIds}
+              onSelectTab={(id) => {
+                setActiveTabId(id);
+                setSelection(null);
+              }}
+              onAddTab={handleAddTab}
+              onCloseTab={handleCloseTab}
+              onLoadPreset={(caseId) => handleLoadPreset(caseId, false)}
+              onOpenDrugPicker={() => setDrugPickerOpen(true)}
+              onRemoveDrug={handleRemoveDrug}
+              onChangeContext={handleChangeContext}
+              onChangeSystemFilter={(val: OrganSystem | 'all') =>
+                updateActiveTab((tab) => ({ ...tab, selectedSystemFilter: val }))
+              }
+              onChangeEndpointFilter={(val) =>
+                updateActiveTab((tab) => ({
+                  ...tab,
+                  selectedEndpointId: val,
+                  hiddenNodeIds: [],
+                  isolatedBranchIds: val === 'all' ? [] : [val],
+                }))
+              }
+              onResetVisibility={handleResetVisibility}
+              onChangeSearch={(q) =>
+                updateActiveTab((tab) => ({ ...tab, searchQuery: q }))
+              }
+              onToggleSetting={handleToggleSetting}
+              onResetWorkspace={handleResetWorkspace}
+            />
+
+            <main className="flex flex-1 flex-col gap-4 xl:flex-row xl:items-stretch">
+              <CausalGraphCanvas
+                title={graphTitle}
+                subtitle={graphSubtitle}
+                layout={displayLayout}
+                inference={fullInference}
+                displaySettings={displaySettings}
+                searchQuery={activeTab.searchQuery}
+                isolatedBranchIds={visibilityResult.validIsolatedIds}
+                isPartialView={visibilityResult.isFiltered}
+                hiddenNodeCount={visibilityResult.hiddenNodeCount}
+                selection={selection}
+                svgRef={svgRef}
+                onSelect={setSelection}
+                onHideNode={handleHideNode}
+                onToggleIsolateBranch={handleToggleIsolateBranch}
+                onResetVisibility={handleResetVisibility}
+                onOpenDrugPicker={() => setDrugPickerOpen(true)}
+                hasDrugs={activeTab.drugIds.length > 0}
+              />
+
+              <ResultsPanel
+                inference={fullInference}
+                primaryEndpointId={activeCaseMeta?.primaryEndpointId}
+                visibilityResult={visibilityResult}
+                selection={selection}
+                onSelectNode={(nodeId) => setSelection({ type: 'node', id: nodeId })}
+                onToggleNodeVisibility={handleToggleNodeVisibility}
+                onToggleIsolateBranch={handleToggleIsolateBranch}
+                onResetVisibility={handleResetVisibility}
+              />
+            </main>
+          </>
+        )}
+
+        {activePage === 'catalog' && (
+          <CatalogView onFocusNodeInWorkbench={handleFocusNodeFromCatalog} />
+        )}
+
+        {activePage === 'verification' && (
+          <VerificationView
+            onLoadCaseInWorkbench={(caseId, useCompare) =>
+              handleLoadPreset(caseId, useCompare)
+            }
+          />
+        )}
+
+        {activePage === 'sources' && <SourcesView />}
+      </div>
+
+      <footer className="border-t border-[#EBE3D8] bg-[#FFFDF9] px-4 py-3 text-[11px] text-[#6B5B4D] md:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+          <span>
+            PhysioVec · 第一版僅呈相對基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成臨床預測或治療建議。未涵蓋路徑不等於無風險。
+          </span>
+          <span>Local storage only · No account required</span>
+        </div>
+      </footer>
+
+      <InspectorPopover
+        selection={selection}
+        nodeResult={selection?.type === 'node' ? fullInference.nodeResults[selection.id] : undefined}
+        edgeResult={selection?.type === 'edge' ? fullInference.edgeResults[selection.id] : undefined}
+        visibilityStatus={
+          selection?.type === 'node'
+            ? visibilityResult.nodeStatusMap[selection.id] ?? 'visible'
+            : 'visible'
+        }
+        isIsolatedNode={
+          selection?.type === 'node' &&
+          visibilityResult.validIsolatedIds.includes(selection.id)
+        }
+        onToggleNodeVisibility={handleToggleNodeVisibility}
+        onToggleIsolateBranch={handleToggleIsolateBranch}
+        onClose={() => setSelection(null)}
+      />
+
+      <DrugPickerModal
+        open={drugPickerOpen}
+        selectedDrugIds={activeTab.drugIds}
+        onToggleDrug={handleToggleDrug}
+        onClose={() => setDrugPickerOpen(false)}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        tab={activeTab}
+        title={graphTitle}
+        completeSubtitle={baseContextSubtitle}
+        partialSubtitle={graphSubtitle}
+        fullInference={fullInference}
+        displayLayout={displayLayout}
+        completeLayout={completeLayout}
+        visibilityResult={visibilityResult}
+        displaySettings={displaySettings}
+        getDisplaySvgElement={() => svgRef.current}
+        onClose={() => setExportOpen(false)}
+      />
+    </div>
+  );
+}

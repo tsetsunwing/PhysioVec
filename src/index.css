@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --pv-bg: #F9F5F0;
+  --pv-surface: #FFFDF9;
+  --pv-text: #2B2118;
+  --pv-muted: #6B5B4D;
+  --pv-border: #EBE3D8;
+  --pv-accent: #F2A679;
+  --pv-accent-soft: #FDEEE4;
+  --pv-accent-dark: #B65E2E;
+  --pv-caution: #E59A3C;
+  --pv-caution-soft: #FDF3E3;
+  --pv-caution-text: #8A5311;
+  --pv-alert: #D95B43;
+  --pv-promote: #15803D;
+  --pv-inhibit: #B91C1C;
+}
+
+@layer base {
+  html {
+    font-family: "IBM Plex Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--pv-bg);
+    color: var(--pv-text);
+  }
+
+  .font-mono-tabular {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    outline-color: #B65E2E;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #B65E2E;
+    outline-offset: 2px;
+  }
+}
+
+/* Warm thin scrollbars suited for graph canvas & panels */
+.pv-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.pv-scroll::-webkit-scrollbar-track {
+  background: #F4EDE4;
+  border-radius: 4px;
+}
+
+.pv-scroll::-webkit-scrollbar-thumb {
+  background: #D5C8B8;
+  border-radius: 4px;
+}
+
+.pv-scroll::-webkit-scrollbar-thumb:hover {
+  background: #B8A692;
+}
+
+/* Graph node hover/focus reveal for hide & isolate branch buttons */
+.pv-node-group .pv-node-actions {
+  opacity: 0;
+  transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pv-node-group:hover .pv-node-actions,
+.pv-node-group:focus-within .pv-node-actions {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

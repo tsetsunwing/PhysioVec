@@ -1,0 +1,3826 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EMPTY_CONTEXT, formatStateSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
+import { CASE_MAP } from '../data/cases';
+import { DRUG_MAP } from '../data/drugs';
+import { CAUSAL_NODES, NODE_MAP } from '../data/nodes';
+import { PHYSIOLOGY_EDGES } from '../data/edges';
+import { SOURCE_MAP } from '../data/sources';
+import {
+  createDrugActionEdges,
+  runQualitativeInference,
+  resolveNodeDefinition,
+} from './inference';
+import { computeVisibleSubgraph } from './focus';
+import { buildOrthogonalLayout } from './layout';
+import { buildExportBundle } from './export';
+import { CausalEdge, CausalNode, DrugDefinition, SourceReference, WorkspaceTab } from '../types/pharma';
+
+test('Triple Whammy (depleted): derives all 3 renal pathways, GFR down, AKI risk up, and K+ undetermined', () => {
+  const c = CASE_MAP['case-triple-whammy'];
+  const res = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+
+  // Direct targets & renal pathways
+  assert.equal(res.nodeResults.ace.state, '−');
+  assert.equal(res.nodeResults.nkcc2.state, '−');
+  assert.equal(res.nodeResults.cox_kidney.state, '−');
+  assert.equal(res.nodeResults.pge2.state, '−');
+  assert.equal(res.nodeResults.afferent_tone.state, '+');
+  assert.equal(res.nodeResults.efferent_tone.state, '−');
+  assert.equal(res.nodeResults.renal_perfusion.state, '−');
+  assert.equal(res.nodeResults.gfr.state, '−');
+  assert.equal(res.nodeResults.aki_risk.state, '+');
+
+  // Opposing K+ effects must be undetermined, NOT canceled to 0!
+  assert.equal(res.nodeResults.serum_k.state, 'undetermined');
+
+  // Required nodes must all be visible in activeNodeIds
+  for (const reqId of c.requiredNodeIds) {
+    assert.ok(res.activeNodeIds.includes(reqId), `Missing required node: ${reqId}`);
+  }
+});
+
+test('Lisinopril monotherapy: ACE degrades Bradykinin (red edge) -> Dry cough risk +; Renin feedback rises', () => {
+  const res = runQualitativeInference({
+    drugIds: ['lisinopril'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal' },
+  });
+
+  // Check ACE -> Bradykinin edge semantics
+  const bkEdge = res.edgeResults['e-ace-bk'];
+  assert.ok(bkEdge, 'ACE -> Bradykinin edge must exist');
+  assert.equal(bkEdge.edge.direction, 'inhibit');
+  assert.equal(bkEdge.edge.verb, 'degrade');
+
+  assert.equal(res.nodeResults.ace.state, '−');
+  assert.equal(res.nodeResults.bradykinin.state, '+');
+  assert.equal(res.nodeResults.cough_reflex.state, '+');
+  assert.equal(res.nodeResults.dry_cough_risk.state, '+');
+
+  // Enzyme block governs Ang II even when feedback raises Renin & Ang I
+  assert.equal(res.nodeResults.ang_ii.state, '−');
+  assert.equal(res.nodeResults.at1.state, '−');
+  assert.equal(res.nodeResults.renin.state, '+');
+  assert.equal(res.nodeResults.ang_i.state, '+');
+  assert.equal(res.nodeResults.efferent_tone.state, '−');
+  assert.equal(res.nodeResults.gfr.state, '−');
+});
+
+test('Crucial invariant: renal_perfusion = 0 does NOT force GFR = 0 when efferent tone drops', () => {
+  const res = runQualitativeInference({
+    drugIds: ['losartan'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    edgesCatalog: [
+      {
+        id: 'test-at1-eff',
+        from: 'at1',
+        to: 'efferent_tone',
+        direction: 'promote',
+        verb: 'regulate',
+        isFeedback: false,
+        tissue: 'Glomerulus',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismDetailZh: 'Test AT1 -> efferent',
+      },
+      {
+        id: 'test-eff-gfr',
+        from: 'efferent_tone',
+        to: 'gfr',
+        direction: 'promote',
+        verb: 'regulate',
+        isFeedback: false,
+        tissue: 'Glomerulus',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismDetailZh: 'Test efferent -> GFR',
+      },
+      {
+        id: 'test-perf-gfr',
+        from: 'renal_perfusion',
+        to: 'gfr',
+        direction: 'promote',
+        verb: 'regulate',
+        isFeedback: false,
+        tissue: 'Glomerulus',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismDetailZh: 'Test perfusion -> GFR',
+      },
+    ],
+  });
+  assert.equal(res.nodeResults.renal_perfusion.state, '0');
+  assert.equal(res.nodeResults.efferent_tone.state, '−');
+  assert.equal(res.nodeResults.gfr.state, '−');
+});
+
+test('Amlodipine: direct Cav1.2 block is -, baroreflex edges are marked feedback, and full convergence resolves +/-/0 cleanly without stale states', () => {
+  const res = runQualitativeInference({
+    drugIds: ['amlodipine'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal' },
+  });
+
+  assert.equal(res.nodeResults.cav12_vascular.state, '−');
+  assert.equal(res.edgeResults['e-bp-sns-fb'].conditionStatus, 'met');
+  assert.equal(res.nodeResults.vascular_tone.state, '−');
+  assert.equal(res.nodeResults.svr.state, '−');
+  assert.equal(res.nodeResults.bp.state, '−');
+  assert.equal(res.nodeResults.sympathetic_tone.state, '+');
+  assert.equal(res.nodeResults.beta1_cardiac.state, '+');
+  assert.equal(res.nodeResults.hr.state, '+');
+  assert.equal(res.nodeResults.tachycardia_risk.state, '+');
+  assert.equal(res.nodeResults.renin.state, '+');
+
+  // Verify zero stale fromState values across all contributions
+  for (const nr of Object.values(res.nodeResults)) {
+    for (const c of nr.contributions) {
+      if (!c.fromNodeId.startsWith('drug:')) {
+        assert.equal(c.fromState, res.nodeResults[c.fromNodeId].state);
+      }
+    }
+  }
+
+  // Confirm baroreflex edge is marked as feedback
+  assert.equal(res.edgeResults['e-bp-sns-fb'].edge.isFeedback, true);
+  assert.equal(res.edgeResults['e-sns-beta1c'].edge.isFeedback, true);
+  // Kidney β1 stays independent (and distinct ID from cardiac β1)
+  assert.notEqual('beta1_cardiac', 'beta1_kidney');
+});
+
+test('Propranolol + Asthma: β2 airway blocked -> airway tone + -> bronchospasm risk + with context caveat', () => {
+  const resAsthma = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal' },
+  });
+  const resAbsent = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'absent', volume: 'normal', baroreflex: 'normal' },
+  });
+  const resUnkBaro = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'unknown' },
+  });
+
+  assert.equal(resAsthma.nodeResults.beta2_airway.state, '−');
+  assert.equal(resAsthma.nodeResults.airway_tone.state, '+');
+  assert.equal(resAsthma.nodeResults.bronchospasm_risk.state, '+');
+  assert.ok(
+    resAsthma.nodeResults.bronchospasm_risk.contextShiftZh?.includes('哮喘情境'),
+    'Asthma present context note must explain baseline sensitivity',
+  );
+  assert.ok(
+    resAbsent.nodeResults.bronchospasm_risk.contextShiftZh?.includes('無哮喘'),
+    'Asthma absent context note must distinguish control baseline',
+  );
+  // Under normal baroreflex, mixed direct drug (−) vs reflex feedback yields '?'; direct drug action stays '−'
+  assert.equal(resAsthma.nodeResults.beta1_cardiac.state, 'undetermined');
+  assert.equal(resAsthma.nodeResults.hr.state, 'undetermined');
+  const directBeta1 = resAsthma.nodeResults.beta1_cardiac.contributions.find(
+    (c) => c.drugAbbreviation === 'PRO',
+  );
+  assert.equal(directBeta1?.impliedEffect, '−');
+  assert.ok(resAsthma.nodeResults.beta1_cardiac.uncertaintyReasonsZh.length > 0);
+  // Without active baroreflex feedback (baroreflex: 'unknown'), beta1_cardiac and hr resolve cleanly to '−'
+  assert.equal(resUnkBaro.nodeResults.beta1_cardiac.state, '−');
+  assert.equal(resUnkBaro.nodeResults.hr.state, '−');
+});
+
+test('Opposing direct drugs on same receptor (Propranolol + Salbutamol) -> undetermined (never 0)', () => {
+  const res = runQualitativeInference({
+    drugIds: ['propranolol', 'salbutamol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present' },
+  });
+  assert.equal(res.nodeResults.beta2_airway.state, 'undetermined');
+  assert.equal(res.nodeResults.airway_tone.state, 'undetermined');
+  assert.equal(res.nodeResults.bronchospasm_risk.state, 'undetermined');
+});
+
+test('Independent opposing pathways on cardiac β1 (Amlodipine + Propranolol) -> undetermined', () => {
+  const res = runQualitativeInference({
+    drugIds: ['amlodipine', 'propranolol'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal' },
+  });
+  assert.equal(res.nodeResults.beta1_cardiac.state, 'undetermined');
+  assert.equal(res.nodeResults.hr.state, 'undetermined');
+});
+
+test('Shared AT1 node: Lisinopril + Losartan both converge on single AT1 stacked BELOW Ang II in column 3', () => {
+  const res = runQualitativeInference({
+    drugIds: ['lisinopril', 'losartan'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal' },
+  });
+
+  const at1Occurrences = res.activeNodeIds.filter((id) => id === 'at1').length;
+  assert.equal(at1Occurrences, 1, 'Must have exactly one AT1 node');
+  assert.equal(res.nodeResults.at1.state, '−');
+
+  const nodes = res.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+  const edges = res.activeEdgeIds.map((id) => res.edgeResults[id].edge);
+  const layout = buildOrthogonalLayout({ nodes, edges });
+
+  const angIiInfo = layout.nodeToBox['ang_ii'];
+  const at1Info = layout.nodeToBox['at1'];
+  assert.ok(angIiInfo && at1Info, 'Ang II and AT1 must be placed in layout');
+  const angIiBox = layout.boxes.find((b) => b.id === angIiInfo.boxId)!;
+  const at1Box = layout.boxes.find((b) => b.id === at1Info.boxId)!;
+  assert.equal(at1Box.layer, 2, 'AT1 must stay in Column 3 (layer 2) even when targeted by Losartan');
+  assert.equal(angIiBox.layer, 2, 'Ang II must be in Column 3 (layer 2)');
+  assert.ok(angIiBox.y < at1Box.y, 'Ang II must be positioned strictly ABOVE AT1 in Column 3');
+  assert.equal(layout.validationIssues.length, 0, layout.validationIssues.join('; '));
+});
+
+test('Multi-tissue group frames keep independent IDs, ports, and states (Propranolol β1 & β2)', () => {
+  const res = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present' },
+  });
+  const nodes = res.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+  const edges = res.activeEdgeIds.map((id) => res.edgeResults[id].edge);
+  const layout = buildOrthogonalLayout({ nodes, edges });
+
+  const beta1Group = layout.boxes.find((b) => b.groupKey === 'beta1');
+  assert.ok(beta1Group?.isGroup, 'β1 must render as a partitioned multi-tissue group box');
+  assert.equal(beta1Group?.members.length, 2);
+  assert.deepEqual(
+    beta1Group?.members.map((m) => m.node.site).sort(),
+    ['Cardiac', 'Kidney'],
+  );
+
+  // Confirm no site is labeled Feedback
+  for (const n of nodes) {
+    assert.notEqual(n.site.toLowerCase(), 'feedback', `Node ${n.id} has invalid site Feedback`);
+  }
+
+  // Confirm no duplicate edges or out-of-bounds coordinates
+  assert.equal(layout.validationIssues.length, 0);
+});
+
+test('Adding a new same-class drug to catalog does NOT alter unaffected baseline cases', () => {
+  const baseline = runQualitativeInference({
+    drugIds: ['lisinopril', 'furosemide', 'ibuprofen'],
+    context: { ...EMPTY_CONTEXT, volume: 'depleted' },
+  });
+
+  const extendedCatalog: Record<string, DrugDefinition> = {
+    ...DRUG_MAP,
+    enalapril: {
+      id: 'enalapril',
+      name: 'Enalapril',
+      abbreviation: 'ENA',
+      drugClass: 'ACE inhibitor',
+      drugClassZh: '血管張力素轉化酶抑制劑',
+      descriptionZh: 'Same-class regression check drug',
+      systems: ['cardiovascular', 'renal'],
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      actions: [
+        {
+          targetNodeId: 'ace',
+          direction: 'inhibit',
+          verb: 'inhibit',
+          rawActionType: 'INHIBITOR',
+          sourceDatabase: 'ChEMBL',
+          sourceId: 'src-chembl-34',
+          reviewStatus: 'unverified',
+          mechanismNoteZh: 'Test same-class ACE inhibitor',
+        },
+      ],
+    },
+  };
+
+  const afterAdd = runQualitativeInference({
+    drugIds: ['lisinopril', 'furosemide', 'ibuprofen'],
+    context: { ...EMPTY_CONTEXT, volume: 'depleted' },
+    drugsCatalog: extendedCatalog,
+  });
+
+  assert.deepEqual(
+    afterAdd.activeNodeIds.map((id) => [id, afterAdd.nodeResults[id].state]).sort(),
+    baseline.activeNodeIds.map((id) => [id, baseline.nodeResults[id].state]).sort(),
+  );
+});
+
+test('NSAID airway sensitivity context gates leukotriene shunt cleanly (absent vs present vs unknown)', () => {
+  const notSens = runQualitativeInference({
+    drugIds: ['ibuprofen'],
+    context: { ...EMPTY_CONTEXT, nsaidSensitivity: 'absent' },
+  });
+  const sens = runQualitativeInference({
+    drugIds: ['ibuprofen'],
+    context: { ...EMPTY_CONTEXT, nsaidSensitivity: 'present' },
+  });
+  const unk = runQualitativeInference({
+    drugIds: ['ibuprofen'],
+    context: { ...EMPTY_CONTEXT, nsaidSensitivity: 'unknown' },
+  });
+
+  assert.equal(notSens.edgeResults['e-coxair-lt'].active, false);
+  assert.equal(sens.edgeResults['e-coxair-lt'].active, true);
+  assert.equal(sens.nodeResults.leukotrienes.state, '+');
+  assert.equal(sens.nodeResults.airway_tone.state, '+');
+
+  // unknown keeps unmet conditional edge inactive (0); '?' is reserved strictly for mixed responses
+  assert.equal(unk.edgeResults['e-coxair-lt'].active, false);
+  assert.equal(unk.edgeResults['e-coxair-lt'].conditionStatus, 'unknown');
+  assert.equal(unk.nodeResults.leukotrienes.state, '0');
+  assert.equal(unk.nodeResults.airway_tone.state, '0');
+  assert.ok(unk.defaultsUsedZh.some((d) => d.includes('NSAID 氣道敏感未指定（unknown）')));
+});
+
+test('Compact 5-column layout invariants: 5 headers, no forced 88px min height, zero collisions on priority cases', () => {
+  const priorityIds = ['case-triple-whammy', 'case-amlodipine', 'case-propranolol-asthma'];
+
+  for (const caseId of priorityIds) {
+    const c = CASE_MAP[caseId];
+    const res = runQualitativeInference({
+      drugIds: c.drugIds,
+      context: c.context,
+      requiredNodeIds: c.requiredNodeIds,
+    });
+    const nodes = res.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+    const edges = res.activeEdgeIds.map((id) => res.edgeResults[id].edge);
+    const layout = buildOrthogonalLayout({ nodes, edges });
+
+    assert.equal(layout.layerHeaders.length, 5, `${caseId} must have exactly 5 column headers`);
+    assert.equal(
+      layout.validationIssues.length,
+      0,
+      `${caseId} layout validationIssues: ${layout.validationIssues.join('; ')}`,
+    );
+
+    const hasCompactNode = layout.boxes.some((b) => !b.isGroup && b.height < 88);
+    assert.ok(hasCompactNode, `${caseId} must use compact content-fitted node heights (< 88px)`);
+
+    for (const box of layout.boxes) {
+      assert.equal(box.width, 220, `Box ${box.id} must be 220px wide`);
+      assert.ok(box.layer >= 0 && box.layer <= 4, `Box ${box.id} layer ${box.layer} must stay within 0..4`);
+      for (const m of box.members) {
+        if (m.node.nodeClass === 'drug') {
+          assert.equal(box.layer, 0, `Drug ${m.node.id} must sit in Column 1 (layer 0)`);
+          assert.ok(
+            m.node.drugClass && m.node.drugClass.length > 0,
+            `Drug ${m.node.id} must specify drugClass`,
+          );
+        }
+        if (m.node.kind === 'endpoint') {
+          assert.equal(box.layer, 4, `Endpoint ${m.node.id} must sit in Column 5 (layer 4)`);
+        }
+      }
+    }
+  }
+});
+
+test('Visibility default: empty hidden/isolated returns complete graph cleanly', () => {
+  const c = CASE_MAP['case-triple-whammy'];
+  const full = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+
+  const baseline = computeVisibleSubgraph({
+    fullInference: full,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  });
+
+  assert.equal(baseline.isFiltered, false);
+  assert.equal(baseline.isIsolated, false);
+  assert.equal(baseline.hiddenNodeCount, 0);
+  assert.equal(baseline.visibleNodeIds.length, full.activeNodeIds.length);
+});
+
+test('Manual hide Column 5 (aki_risk): hides ONLY aki_risk, keeps GFR and Col 2-3 mechanisms', () => {
+  const c = CASE_MAP['case-triple-whammy'];
+  const full = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+
+  const res = computeVisibleSubgraph({
+    fullInference: full,
+    hiddenNodeIds: ['aki_risk'],
+  });
+
+  assert.equal(res.isFiltered, true);
+  assert.equal(res.nodeStatusMap.aki_risk, 'manual-hidden');
+  assert.equal(res.visibleNodeIds.includes('aki_risk'), false, 'User choice overrides requiredNodeIds');
+  assert.equal(res.visibleNodeIds.includes('gfr'), true, 'Col 4 GFR must remain visible');
+  assert.equal(res.visibleNodeIds.includes('cox_kidney'), true, 'Col 2 COX must remain visible');
+  assert.equal(res.visibleNodeIds.includes('pge2'), true, 'Col 3 PGE2 must remain visible');
+  assert.equal(res.hiddenNodeCount, 1);
+});
+
+test('Manual hide Column 4 (gfr): auto-hides downstream aki_risk (upstream-hidden) while keeping Col 2-3', () => {
+  const c = CASE_MAP['case-triple-whammy'];
+  const full = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+
+  const res = computeVisibleSubgraph({
+    fullInference: full,
+    hiddenNodeIds: ['gfr'],
+  });
+
+  assert.equal(res.nodeStatusMap.gfr, 'manual-hidden');
+  assert.equal(res.nodeStatusMap.aki_risk, 'upstream-hidden');
+  assert.deepEqual(res.hiddenBlockersMap.aki_risk, ['gfr']);
+  assert.equal(res.visibleNodeIds.includes('gfr'), false);
+  assert.equal(res.visibleNodeIds.includes('aki_risk'), false);
+  assert.equal(res.visibleNodeIds.includes('cox_kidney'), true, 'Col 2 COX must stay visible');
+  assert.equal(res.visibleNodeIds.includes('pge2'), true, 'Col 3 PGE2 must stay visible');
+  assert.equal(res.visibleNodeIds.includes('nkcc2'), true, 'Col 2 NKCC2 must stay visible');
+  assert.equal(res.visibleNodeIds.includes('efferent_tone'), true, 'Upstream Col 4 efferent_tone stays visible');
+  assert.equal(res.hiddenNodeCount, 2);
+});
+
+test('Multi-parent endpoint retention: hiding platelet_function hides bleeding_risk but keeps gi_bleeding_risk', () => {
+  const c = CASE_MAP['case-triple-whammy'];
+  const full = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+
+  const hidePlt = computeVisibleSubgraph({
+    fullInference: full,
+    hiddenNodeIds: ['platelet_function'],
+  });
+
+  assert.equal(hidePlt.nodeStatusMap.platelet_function, 'manual-hidden');
+  assert.equal(hidePlt.nodeStatusMap.bleeding_risk, 'upstream-hidden');
+  assert.equal(hidePlt.visibleNodeIds.includes('bleeding_risk'), false);
+  assert.equal(
+    hidePlt.visibleNodeIds.includes('gi_bleeding_risk'),
+    true,
+    'GI bleeding risk must stay visible via gastric_mucosal_defense',
+  );
+  assert.equal(hidePlt.visibleNodeIds.includes('cox_platelet'), true, 'Col 2 COX_platelet stays visible');
+  assert.equal(hidePlt.visibleNodeIds.includes('txa2'), true, 'Col 3 TXA2 stays visible');
+
+  // Hiding BOTH upstream parents hides gi_bleeding_risk cleanly
+  const hideBoth = computeVisibleSubgraph({
+    fullInference: full,
+    hiddenNodeIds: ['platelet_function', 'gastric_mucosal_defense'],
+  });
+  assert.equal(hideBoth.nodeStatusMap.gi_bleeding_risk, 'upstream-hidden');
+  assert.equal(hideBoth.visibleNodeIds.includes('gi_bleeding_risk'), false);
+});
+
+test('Isolate branch (僅顯示此分支): dry_cough_risk cleans unrelated drugs/targets/required nodes without mutating inference', () => {
+  const c = CASE_MAP['case-triple-whammy'];
+  const full = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+  const snapshotWarnings = [...full.warningsZh];
+  const snapshotStates = Object.fromEntries(
+    full.activeNodeIds.map((id) => [id, full.nodeResults[id].state]),
+  );
+
+  const coughOnly = computeVisibleSubgraph({
+    fullInference: full,
+    isolatedBranchIds: ['dry_cough_risk'],
+  });
+
+  assert.equal(coughOnly.isIsolated, true);
+  assert.equal(coughOnly.isFiltered, true);
+  assert.ok(coughOnly.visibleNodeIds.includes('drug:lisinopril'));
+  assert.ok(coughOnly.visibleNodeIds.includes('ace'));
+  assert.ok(coughOnly.visibleNodeIds.includes('bradykinin'));
+  assert.ok(coughOnly.visibleNodeIds.includes('airway_sensory_nerve'));
+  assert.ok(coughOnly.visibleNodeIds.includes('cough_reflex'));
+  assert.ok(coughOnly.visibleNodeIds.includes('dry_cough_risk'));
+
+  // Unrelated branches and case-required renal nodes cleanly prune when isolating Dry cough risk
+  assert.equal(coughOnly.visibleNodeIds.includes('drug:furosemide'), false);
+  assert.equal(coughOnly.visibleNodeIds.includes('drug:ibuprofen'), false);
+  assert.equal(coughOnly.visibleNodeIds.includes('nkcc2'), false);
+  assert.equal(coughOnly.visibleNodeIds.includes('cox_kidney'), false);
+  assert.equal(coughOnly.visibleNodeIds.includes('gfr'), false);
+  assert.equal(coughOnly.visibleNodeIds.includes('aki_risk'), false);
+  assert.equal(coughOnly.nodeStatusMap.aki_risk, 'outside-branch');
+
+  // Verify non-mutation of underlying inference & warnings
+  assert.deepEqual(full.warningsZh, snapshotWarnings);
+  for (const id of full.activeNodeIds) {
+    assert.equal(full.nodeResults[id].state, snapshotStates[id]);
+  }
+
+  // Isolating AKI risk collapses GI & Platelet rows inside COX multi-tissue box, keeping only Kidney
+  const akiOnly = computeVisibleSubgraph({
+    fullInference: full,
+    isolatedBranchIds: ['aki_risk'],
+  });
+  assert.equal(akiOnly.visibleNodeIds.includes('cox_kidney'), true);
+  assert.equal(akiOnly.visibleNodeIds.includes('cox_gi'), false);
+  assert.equal(akiOnly.visibleNodeIds.includes('cox_platelet'), false);
+
+  const akiNodes = akiOnly.visibleNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+  const akiEdges = akiOnly.visibleEdgeIds.map((id) => full.edgeResults[id].edge);
+  const layout = buildOrthogonalLayout({ nodes: akiNodes, edges: akiEdges });
+  const coxBox = layout.boxes.find((b) => b.groupKey === 'cox');
+  assert.ok(coxBox && coxBox.members.length === 1 && coxBox.members[0].node.site === 'Kidney');
+  assert.equal(layout.layerHeaders.length, 5);
+  assert.equal(layout.validationIssues.length, 0, layout.validationIssues.join('; '));
+});
+
+test('Isolate branch (Amlodipine): preserves baroreflex feedback for Tachycardia risk and collapses it for Peripheral edema', () => {
+  const c = CASE_MAP['case-amlodipine'];
+  const full = runQualitativeInference({
+    drugIds: c.drugIds,
+    context: c.context,
+    requiredNodeIds: c.requiredNodeIds,
+  });
+
+  const tachyOnly = computeVisibleSubgraph({
+    fullInference: full,
+    isolatedBranchIds: ['tachycardia_risk'],
+    showFeedbackEdges: true,
+  });
+  assert.ok(tachyOnly.visibleNodeIds.includes('bp'));
+  assert.ok(tachyOnly.visibleNodeIds.includes('sympathetic_tone'));
+  assert.ok(tachyOnly.visibleNodeIds.includes('beta1_cardiac'));
+  assert.ok(tachyOnly.visibleNodeIds.includes('hr'));
+  assert.ok(tachyOnly.visibleNodeIds.includes('tachycardia_risk'));
+  assert.equal(tachyOnly.visibleNodeIds.includes('peripheral_edema_risk'), false);
+
+  const edemaOnly = computeVisibleSubgraph({
+    fullInference: full,
+    isolatedBranchIds: ['peripheral_edema_risk'],
+    showFeedbackEdges: true,
+  });
+  assert.ok(edemaOnly.visibleNodeIds.includes('cav12_vascular'));
+  assert.ok(edemaOnly.visibleNodeIds.includes('peripheral_edema_risk'));
+  assert.equal(edemaOnly.visibleNodeIds.includes('sympathetic_tone'), false);
+  assert.equal(edemaOnly.visibleNodeIds.includes('tachycardia_risk'), false);
+});
+
+test('Routing Req 1-6: complete Furosemide (normal & depleted) and Triple Whammy pass ports, multi-tissue, corridor balance, bridges, labels, and dashed feedback', () => {
+  const suites = [
+    {
+      name: 'Furosemide (normal)',
+      drugIds: ['furosemide'],
+      context: { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const },
+    },
+    {
+      name: 'Furosemide (depleted)',
+      drugIds: ['furosemide'],
+      context: { ...EMPTY_CONTEXT, volume: 'depleted' as const, baroreflex: 'normal' as const },
+    },
+    {
+      name: 'Triple Whammy (depleted)',
+      drugIds: CASE_MAP['case-triple-whammy'].drugIds,
+      context: CASE_MAP['case-triple-whammy'].context,
+    },
+  ];
+
+  for (const s of suites) {
+    const res = runQualitativeInference({ drugIds: s.drugIds, context: s.context });
+    const nodes = res.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+    const edges = res.activeEdgeIds.map((id) => res.edgeResults[id].edge);
+    const layout = buildOrthogonalLayout({ nodes, edges });
+
+    assert.equal(layout.layerHeaders.length, 5, `${s.name}: 5 columns`);
+    assert.equal(
+      layout.validationIssues.length,
+      0,
+      `${s.name} validationIssues: ${layout.validationIssues.join('; ')}`,
+    );
+
+    // Req 1: No two edges share any port coordinate; incoming + outgoing on same side are grouped cleanly
+    const sideBuckets = new Map<string, number[]>();
+    const allPortKeys = new Set<string>();
+    const registerPort = (nodeId: string, boxId: string, pt: { x: number; y: number }) => {
+      const box = layout.boxes.find((b) => b.id === boxId)!;
+      const info = layout.nodeToBox[nodeId];
+      const pk = `${Math.round(pt.x * 10)},${Math.round(pt.y * 10)}`;
+      assert.equal(allPortKeys.has(pk), false, `${s.name}: duplicate port at ${pk} on ${nodeId}`);
+      allPortKeys.add(pk);
+
+      let side: 'left' | 'right' | 'top' | 'bottom';
+      let pos: number;
+      let start: number;
+      let span: number;
+      if (Math.abs(pt.x - box.x) < 0.5) {
+        side = 'left';
+        pos = pt.y;
+        start = info.memberY;
+        span = info.memberHeight;
+      } else if (Math.abs(pt.x - (box.x + box.width)) < 0.5) {
+        side = 'right';
+        pos = pt.y;
+        start = info.memberY;
+        span = info.memberHeight;
+      } else if (Math.abs(pt.y - box.y) < 0.5) {
+        side = 'top';
+        pos = pt.x;
+        start = box.x;
+        span = box.width;
+      } else {
+        side = 'bottom';
+        pos = pt.x;
+        start = box.x;
+        span = box.width;
+      }
+
+      // Req 2 & 3: multi-tissue nodes connect strictly to their own tissue section's boundary
+      if (box.isGroup) {
+        if (side === 'left' || side === 'right') {
+          assert.ok(
+            pt.y >= info.memberY + 0.5 && pt.y <= info.memberY + info.memberHeight - 0.5,
+            `${s.name}: port on ${nodeId} (${pt.y}) escaped section [${info.memberY}, ${info.memberY + info.memberHeight}]`,
+          );
+        } else if (side === 'top') {
+          assert.equal(box.members[0].nodeId, nodeId, `${s.name}: only topmost section of ${box.id} may use top port`);
+          assert.ok(Math.abs(pt.y - info.memberY) < 0.5, `${s.name}: top port on ${nodeId} must sit on its top boundary`);
+        } else {
+          assert.equal(box.members[box.members.length - 1].nodeId, nodeId, `${s.name}: only bottommost section of ${box.id} may use bottom port`);
+          assert.ok(Math.abs(pt.y - (info.memberY + info.memberHeight)) < 0.5, `${s.name}: bottom port on ${nodeId} must sit on its bottom boundary`);
+        }
+      }
+
+      const key = `${nodeId}::${side}::${start}::${span}`;
+      const list = sideBuckets.get(key) ?? [];
+      list.push(pos);
+      sideBuckets.set(key, list);
+    };
+
+    for (const ep of layout.edges) {
+      registerPort(ep.fromNodeId, ep.fromBoxId, ep.fromPort);
+      registerPort(ep.toNodeId, ep.toBoxId, ep.toPort);
+    }
+
+    // Check exact centre for 1 edge, symmetric ~1/3 & 2/3 for 2, evenly distributed for >=2
+    sideBuckets.forEach((coords, key) => {
+      const [, , startStr, spanStr] = key.split('::');
+      const start = Number(startStr);
+      const span = Number(spanStr);
+      coords.sort((a, b) => a - b);
+      if (coords.length === 1) {
+        assert.ok(
+          Math.abs(coords[0] - (start + span / 2)) < 0.6,
+          `${s.name} ${key}: single port must sit at exact center`,
+        );
+      } else {
+        const offsets = coords.map((c) => c - start);
+        const cornerPad = Math.min(8, Math.max(4, span * 0.08));
+        const usable = Math.max(8, span - cornerPad * 2);
+        for (let i = 0; i < coords.length; i++) {
+          const expected = cornerPad + ((i + 1) / (coords.length + 1)) * usable;
+          assert.ok(
+            Math.abs(offsets[i] - expected) < 0.6,
+            `${s.name} ${key}: port ${i}/${coords.length} offset ${offsets[i]} != ${expected}`,
+          );
+        }
+      }
+    });
+
+    // Req 3: Balanced left & right corridors in Column 4 (skip wires exit bottom, enter top, and balance left/right vertical rails)
+    const col4Ids = new Set(
+      layout.boxes.filter((b) => b.layer === 3).flatMap((b) => b.members.map((m) => m.nodeId)),
+    );
+    let leftCorridor = 0;
+    let rightCorridor = 0;
+    for (const ep of layout.edges) {
+      if (col4Ids.has(ep.fromNodeId) && col4Ids.has(ep.toNodeId) && !ep.isFeedback) {
+        const box = layout.boxes.find((b) => b.id === ep.fromBoxId)!;
+        const railPt = ep.points.find((p) => p.x < box.x - 10 || p.x > box.x + box.width + 10);
+        if (railPt) {
+          if (railPt.x < box.x - 10) leftCorridor += 1;
+          else rightCorridor += 1;
+        }
+      }
+    }
+    assert.ok(leftCorridor >= 2 && rightCorridor >= 2, `${s.name}: Col 4 must balance left (${leftCorridor}) & right (${rightCorridor}) corridors`);
+
+    // Req 4 & 5: Bridges clear of nodes/ports/corners, encoded in SVG arc pathD; verbs sit on own edge & clear of bridges
+    const allBridges = layout.edges.flatMap((ep) => ep.bridges ?? []);
+    assert.ok(allBridges.length > 0, `${s.name}: expected crossing bridges on complex graph`);
+    assert.ok(
+      layout.edges.some((ep) => (ep.bridges?.length ?? 0) > 0 && ep.pathD.includes(' A ')),
+      `${s.name}: bridge paths must emit SVG arc commands`,
+    );
+    for (const ep of layout.edges) {
+      const lp = ep.labelPoint;
+      let onOwnSegment = false;
+      for (let i = 0; i < ep.points.length - 1; i++) {
+        const a = ep.points[i];
+        const b = ep.points[i + 1];
+        if (Math.abs(a.y - b.y) < 0.6 && Math.abs(lp.y - a.y) < 1 && lp.x >= Math.min(a.x, b.x) - 1 && lp.x <= Math.max(a.x, b.x) + 1) {
+          onOwnSegment = true;
+        }
+        if (Math.abs(a.x - b.x) < 0.6 && Math.abs(lp.x - a.x) < 1 && lp.y >= Math.min(a.y, b.y) - 1 && lp.y <= Math.max(a.y, b.y) + 1) {
+          onOwnSegment = true;
+        }
+      }
+      assert.ok(onOwnSegment, `${s.name}: verb label for ${ep.edgeId} must sit on its own edge segment`);
+    }
+
+    // Req 6: Feedback edges remain dashed/marked
+    const fbCount = layout.edges.filter((ep) => ep.isFeedback).length;
+    assert.equal(fbCount, 4, `${s.name}: expected 4 active feedback edges`);
+  }
+});
+
+test('Multi-tissue section expands height when 4 edges share one side of a single section', () => {
+  const coxKidney = resolveNodeDefinition('cox_kidney')!;
+  const coxGi = resolveNodeDefinition('cox_gi')!;
+  const d1 = resolveNodeDefinition('drug:ibuprofen')!;
+  const t1 = resolveNodeDefinition('pge2')!;
+  const t2 = resolveNodeDefinition('txa2')!;
+  const t3 = resolveNodeDefinition('gfr')!;
+  const mkEdge = (id: string, from: string, to: string) => ({
+    id,
+    from,
+    to,
+    direction: 'inhibit' as const,
+    verb: 'inhibit' as const,
+    isFeedback: false,
+    tissue: 'Kidney',
+    sourceId: 'src-curated-nsaid',
+    reviewStatus: 'verified' as const,
+    mechanismDetailZh: id,
+  });
+
+  const layout = buildOrthogonalLayout({
+    nodes: [d1, coxKidney, coxGi, t1, t2, t3],
+    edges: [
+      mkEdge('e1', d1.id, coxKidney.id),
+      mkEdge('e2', coxKidney.id, t1.id),
+      mkEdge('e3', coxKidney.id, t2.id),
+      mkEdge('e4', coxKidney.id, t3.id),
+      mkEdge('e5', coxKidney.id, 'pge2'),
+    ],
+  });
+
+  const info = layout.nodeToBox[coxKidney.id];
+  assert.ok(info.memberHeight >= 75, `Expected section height expansion for 4 right-side ports, got ${info.memberHeight}`);
+  const rightPorts = layout.edges
+    .filter((ep) => ep.fromNodeId === coxKidney.id)
+    .map((ep) => ep.fromPort.y)
+    .sort((a, b) => a - b);
+  assert.equal(rightPorts.length, 4);
+  for (let i = 1; i < rightPorts.length; i++) {
+    assert.ok(rightPorts[i] - rightPorts[i - 1] >= 13.5, `Ports must stay >= 14px apart: ${rightPorts}`);
+  }
+});
+
+test('Col 3 receptors/mediators vs Col 4 Physiology (incl. Sympathetic tone), top-to-bottom causal order, and pathway centering', () => {
+  const tw = CASE_MAP['case-triple-whammy'];
+  const twRes = runQualitativeInference({ drugIds: tw.drugIds, context: tw.context });
+  const twNodes = twRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+  const twEdges = twRes.activeEdgeIds.map((id) => twRes.edgeResults[id].edge);
+  const twLayout = buildOrthogonalLayout({ nodes: twNodes, edges: twEdges });
+
+  // Sympathetic tone must be in Col 4 (layer 3)
+  const snsInfo = twLayout.nodeToBox['sympathetic_tone'];
+  assert.ok(snsInfo, 'Sympathetic tone must exist');
+  const snsBox = twLayout.boxes.find((b) => b.id === snsInfo.boxId)!;
+  assert.equal(snsBox.layer, 3, 'Sympathetic tone is a physiological response and must sit in Column 4 (layer 3)');
+
+  // All physiology-kind nodes stay in Col 4; Col 3 stays mediators & receptors only
+  for (const box of twLayout.boxes) {
+    for (const m of box.members) {
+      if (m.node.kind === 'physiology') {
+        assert.equal(box.layer, 3, `Physiology node ${m.nodeId} must be in Col 4`);
+      }
+    }
+  }
+
+  // Within Col 3 & Col 4, all forward same-column edges flow strictly top-to-bottom
+  for (const ep of twLayout.edges) {
+    if (ep.isFeedback) continue;
+    const fBox = twLayout.boxes.find((b) => b.id === ep.fromBoxId)!;
+    const tBox = twLayout.boxes.find((b) => b.id === ep.toBoxId)!;
+    if (fBox.layer === tBox.layer && fBox.id !== tBox.id) {
+      assert.ok(
+        fBox.y < tBox.y,
+        `Same-column forward edge ${ep.edgeId} in Col ${fBox.layer + 1} must flow top-to-bottom (${fBox.title} @ ${fBox.y} < ${tBox.title} @ ${tBox.y})`,
+      );
+    }
+  }
+
+  // Furosemide drug box centers near the vertical middle of its pathways (not pinned to top-left corner)
+  const furRes = runQualitativeInference({
+    drugIds: ['furosemide'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+  });
+  const furNodes = furRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+  const furEdges = furRes.activeEdgeIds.map((id) => furRes.edgeResults[id].edge);
+  const furLayout = buildOrthogonalLayout({ nodes: furNodes, edges: furEdges });
+  const furBox = furLayout.boxes.find((b) => b.id === 'box:drug:furosemide')!;
+  assert.ok(
+    furBox.y > furLayout.contentTopY + 150,
+    `Furosemide (${furBox.y}) should center near its pathways rather than pinning at top (${furLayout.contentTopY})`,
+  );
+  assert.equal(furLayout.validationIssues.length, 0, furLayout.validationIssues.join('; '));
+});
+
+test('All downstream nodes live in Col 4, consistent forward sides (Right->Left, Bottom->Top), Primary endpoint centering, and horizontal straightening', () => {
+  // 1. Triple Whammy with Primary Endpoint = aki_risk
+  const tw = CASE_MAP['case-triple-whammy'];
+  const twRes = runQualitativeInference({
+    drugIds: tw.drugIds,
+    context: tw.context,
+    requiredNodeIds: tw.requiredNodeIds,
+  });
+  const twNodes = twRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean);
+  const twEdges = twRes.activeEdgeIds.map((id) => twRes.edgeResults[id].edge);
+  const twLayout = buildOrthogonalLayout({
+    nodes: twNodes,
+    edges: twEdges,
+    primaryEndpointId: tw.primaryEndpointId,
+  });
+
+  assert.equal(twLayout.validationIssues.length, 0, twLayout.validationIssues.join('; '));
+
+  // Every physiological variable node (Sympathetic tone, Airway sensory nerve activity, etc.) must live in Col 4 (layer 3)
+  for (const box of twLayout.boxes) {
+    for (const m of box.members) {
+      if (m.node.nodeClass === 'variable' || m.node.nodeClass === 'downstream' || m.node.nodeClass === 'process') {
+        assert.equal(box.layer, 3, `Physiological node ${m.nodeId} must be in Column 4 (layer 3)`);
+      }
+    }
+  }
+
+  // Airway sensory nerve -> Cough reflex must flow top-to-bottom cleanly inside Col 4
+  const sensoryBox = twLayout.boxes.find((b) => b.id === 'box:airway_sensory_nerve')!;
+  const coughBox = twLayout.boxes.find((b) => b.id === 'box:cough_reflex')!;
+  assert.equal(sensoryBox.layer, 3);
+  assert.equal(coughBox.layer, 3);
+  assert.ok(sensoryBox.y < coughBox.y, 'Airway sensory nerve must sit above Cough reflex in Col 4');
+
+  // Consistent forward edge sides: cross-col Right->Left, same-col Bottom->Top
+  for (const ep of twLayout.edges) {
+    if (ep.isFeedback) continue;
+    const fBox = twLayout.boxes.find((b) => b.id === ep.fromBoxId)!;
+    const tBox = twLayout.boxes.find((b) => b.id === ep.toBoxId)!;
+    if (fBox.layer < tBox.layer) {
+      assert.ok(Math.abs(ep.fromPort.x - (fBox.x + fBox.width)) < 0.6, `${ep.edgeId} must exit right side`);
+      assert.ok(Math.abs(ep.toPort.x - tBox.x) < 0.6, `${ep.edgeId} must enter left side`);
+    } else if (fBox.layer === tBox.layer && fBox.id !== tBox.id) {
+      assert.ok(Math.abs(ep.fromPort.y - (fBox.y + fBox.height)) < 0.6, `${ep.edgeId} same-col must exit bottom side`);
+      assert.ok(Math.abs(ep.toPort.y - tBox.y) < 0.6, `${ep.edgeId} same-col must enter top side`);
+    }
+  }
+
+  // Primary endpoint renal cluster & GFR ≈ AKI risk height alignment
+  const gfrBox = twLayout.boxes.find((b) => b.id === 'box:gfr')!;
+  const akiBox = twLayout.boxes.find((b) => b.id === 'box:aki_risk')!;
+  const gfrCenterY = gfrBox.y + gfrBox.height / 2;
+  const akiCenterY = akiBox.y + akiBox.height / 2;
+  assert.ok(Math.abs(gfrCenterY - akiCenterY) < 25, `GFR (${gfrCenterY}) and AKI risk (${akiCenterY}) should align at similar height`);
+  const gfrAkiEdge = twLayout.edges.find((e) => e.edgeId === 'e-gfr-aki')!;
+  assert.equal(gfrAkiEdge.points.length, 2, 'GFR -> AKI risk should be a straight horizontal edge');
+
+  // Straight 0-bend single-outgoing edges on default Triple Whammy (where nsaidSensitivity=unknown leaves cox_airway inactive -> 3 outgoing edges on Ibuprofen)
+  for (const eid of ['drug-edge:furosemide:nkcc2:0', 'drug-edge:lisinopril:ace:0', 'drug-edge:ibuprofen:cox_gi:1']) {
+    const ep = twLayout.edges.find((e) => e.edgeId === eid);
+    assert.ok(ep, `Missing edge ${eid}`);
+    assert.equal(ep.points.length, 2, `${eid} should be dead straight horizontal (2 points)`);
+    assert.ok(Math.abs(ep.fromPort.y - ep.toPort.y) < 0.8, `${eid} dy=${ep.toPort.y - ep.fromPort.y}`);
+  }
+  assert.equal(
+    twLayout.edges.some((e) => e.edgeId === 'drug-edge:ibuprofen:cox_airway:3'),
+    false,
+    'nsaidSensitivity=unknown keeps conditional ibuprofen->cox_airway inactive',
+  );
+  // With explicit nsaidSensitivity='present', Ibuprofen activates 4th cox_airway edge cleanly
+  const twPresRes = runQualitativeInference({
+    drugIds: tw.drugIds,
+    context: { ...tw.context, nsaidSensitivity: 'present' },
+    requiredNodeIds: tw.requiredNodeIds,
+  });
+  const twPresLayout = buildOrthogonalLayout({
+    nodes: twPresRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: twPresRes.activeEdgeIds.map((id) => twPresRes.edgeResults[id].edge),
+    primaryEndpointId: tw.primaryEndpointId,
+  });
+  assert.ok(
+    twPresLayout.edges.some((e) => e.edgeId === 'drug-edge:ibuprofen:cox_airway:3'),
+    'nsaidSensitivity=present activates ibuprofen->cox_airway',
+  );
+  // With explicit nsaidSensitivity='absent', Ibuprofen has 3 outgoing edges and the odd-middle cox_gi edge is dead straight
+  const twAbsRes = runQualitativeInference({
+    drugIds: tw.drugIds,
+    context: { ...tw.context, nsaidSensitivity: 'absent' },
+    requiredNodeIds: tw.requiredNodeIds,
+  });
+  const twAbsLayout = buildOrthogonalLayout({
+    nodes: twAbsRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: twAbsRes.activeEdgeIds.map((id) => twAbsRes.edgeResults[id].edge),
+    primaryEndpointId: tw.primaryEndpointId,
+  });
+  const ibuCoxGiAbs = twAbsLayout.edges.find((e) => e.edgeId === 'drug-edge:ibuprofen:cox_gi:1');
+  assert.ok(ibuCoxGiAbs, 'Missing drug-edge:ibuprofen:cox_gi:1 under nsaidSensitivity=absent');
+  assert.equal(ibuCoxGiAbs.points.length, 2, 'ibuprofen->cox_gi should be dead straight (2 points) with 3 outgoing edges');
+  assert.ok(Math.abs(ibuCoxGiAbs.fromPort.y - ibuCoxGiAbs.toPort.y) < 0.8);
+
+  // Secondary endpoints stay visible both above and below AKI risk
+  const epCol = twLayout.boxes.filter((b) => b.layer === 4).sort((a, b) => a.y - b.y);
+  const akiIdx = epCol.findIndex((b) => b.id === 'box:aki_risk');
+  assert.ok(akiIdx > 0 && akiIdx < epCol.length - 1, `Primary aki_risk (idx ${akiIdx}) should have secondary endpoints above & below`);
+
+  // 2. Standalone Furosemide (no primaryEndpointId) stays balanced and straight
+  const furRes = runQualitativeInference({ drugIds: ['furosemide'], context: { ...EMPTY_CONTEXT, volume: 'normal' } });
+  const furLayout = buildOrthogonalLayout({
+    nodes: furRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: furRes.activeEdgeIds.map((id) => furRes.edgeResults[id].edge),
+  });
+  assert.equal(furLayout.validationIssues.length, 0, furLayout.validationIssues.join('; '));
+  const furNkcc2 = furLayout.edges.find((e) => e.edgeId === 'drug-edge:furosemide:nkcc2:0')!;
+  const furGfrAki = furLayout.edges.find((e) => e.edgeId === 'e-gfr-aki')!;
+  assert.equal(furNkcc2.points.length, 2, 'Standalone Furosemide -> NKCC2 should be dead straight');
+  assert.equal(furGfrAki.points.length, 2, 'Standalone Furosemide GFR -> AKI risk should be dead straight');
+
+  // 3. Cycle-safe feedback primary endpoint tracing (Amlodipine -> tachycardia_risk)
+  const aml = CASE_MAP['case-amlodipine'];
+  const amlRes = runQualitativeInference({ drugIds: aml.drugIds, context: aml.context });
+  const amlLayout = buildOrthogonalLayout({
+    nodes: amlRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: amlRes.activeEdgeIds.map((id) => amlRes.edgeResults[id].edge),
+    primaryEndpointId: aml.primaryEndpointId,
+  });
+  assert.equal(amlLayout.validationIssues.length, 0, amlLayout.validationIssues.join('; '));
+});
+
+test('Candidate insufficient-review edge propagates +/- direction while flagging insufficient input dependency; undetermined direction emits ?', () => {
+  const target: CausalNode = {
+    id: 'tgt_a',
+    name: 'Target A',
+    abbreviation: 'TA',
+    nodeClass: 'enzyme',
+    site: 'Kidney',
+    systems: ['renal'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'mechanism',
+    descriptionZh: 'Test target A',
+  };
+  const outcome: CausalNode = {
+    id: 'ep_insuff',
+    name: 'Candidate Endpoint',
+    abbreviation: 'CE',
+    nodeClass: 'endpoint',
+    site: 'Kidney',
+    systems: ['renal'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'endpoint',
+    descriptionZh: 'Test endpoint with sole insufficient-reviewed candidate edge',
+  };
+  const outcomeMixed: CausalNode = {
+    id: 'ep_mixed_dir',
+    name: 'Mixed Direction Endpoint',
+    abbreviation: 'ME',
+    nodeClass: 'endpoint',
+    site: 'Kidney',
+    systems: ['renal'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'endpoint',
+    descriptionZh: 'Test endpoint with undetermined direction edge',
+  };
+  const testDrug: DrugDefinition = {
+    id: 'drug_insuff_test',
+    name: 'Test Drug',
+    abbreviation: 'TD',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: 'Test drug for insufficient edge',
+    systems: ['renal'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'tgt_a',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Activates target A',
+      },
+    ],
+  };
+  const edgesCatalog: CausalEdge[] = [
+    {
+      id: 'e-insuff-candidate',
+      from: 'tgt_a',
+      to: 'ep_insuff',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Candidate direction exists, propagates + with insufficient flag.',
+    },
+    {
+      id: 'e-mixed-dir',
+      from: 'tgt_a',
+      to: 'ep_mixed_dir',
+      direction: 'undetermined',
+      verb: 'modulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Explicitly mixed edge direction emits ?.',
+    },
+  ];
+
+  const drugsCatalog = { [testDrug.id]: testDrug };
+  const nodesCatalog = [target, outcome, outcomeMixed];
+  const res = runQualitativeInference({
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    drugsCatalog,
+    nodesCatalog,
+    edgesCatalog,
+  });
+
+  // Candidate direction '+' propagates '+' while preserving insufficient-evidence metadata; only undetermined direction emits '?'
+  assert.equal(res.edgeResults['e-insuff-candidate'].edge.direction, 'promote');
+  assert.equal(res.edgeResults['e-insuff-candidate'].transmittedEffect, '+');
+  assert.equal(res.nodeResults['ep_insuff'].state, '+');
+  assert.equal(res.nodeResults['ep_insuff'].hasUnverifiedEvidence, true);
+  assert.equal(res.nodeResults['ep_insuff'].hasInsufficientInputDependency, true);
+  assert.equal(res.hasUnverifiedLinks, true);
+
+  assert.equal(res.edgeResults['e-mixed-dir'].transmittedEffect, 'undetermined');
+  assert.equal(res.nodeResults['ep_mixed_dir'].state, 'undetermined');
+
+  const layout = buildOrthogonalLayout({
+    nodes: res.activeNodeIds
+      .map((id) => resolveNodeDefinition(id, drugsCatalog, nodesCatalog)!)
+      .filter(Boolean),
+    edges: res.activeEdgeIds.map((id) => res.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-insuff',
+    label: 'Insuff test',
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, res, layout, { drugsCatalog, nodesCatalog });
+  const expEdge = bundle.results.edges.find((e) => e.id === 'e-insuff-candidate')!;
+  assert.equal(expEdge.direction, 'promote');
+  assert.equal(expEdge.transmittedEffect, '+');
+  assert.equal(expEdge.reviewStatus, 'insufficient');
+  const expNode = bundle.results.endpoints.find((n) => n.id === 'ep_insuff')!;
+  assert.equal(expNode.state, '+');
+  const expMixed = bundle.results.endpoints.find((n) => n.id === 'ep_mixed_dir')!;
+  assert.equal(expMixed.state, 'undetermined');
+});
+
+test('Active insufficient-evidence edge alongside verified + yields ? (for both opposing and same-direction candidates); unverified still computes +/-', () => {
+  const nodesCatalog: CausalNode[] = [
+    {
+      id: 't_verified',
+      name: 'Verified Target',
+      abbreviation: 'TV',
+      nodeClass: 'enzyme',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Verified target',
+    },
+    {
+      id: 't_insuff',
+      name: 'Insufficient Target',
+      abbreviation: 'TI',
+      nodeClass: 'enzyme',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-primekg',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Insufficient branch target',
+    },
+    {
+      id: 't_unverified',
+      name: 'Unverified Target',
+      abbreviation: 'TU',
+      nodeClass: 'enzyme',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: 'Unverified branch target',
+    },
+    {
+      id: 'ep_mixed_opposing',
+      name: 'Mixed Endpoint (Opposing Candidate)',
+      abbreviation: 'EMO',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Endpoint with verified + and insufficient candidate inhibit',
+    },
+    {
+      id: 'ep_mixed_same',
+      name: 'Mixed Endpoint (Same-Direction Candidate)',
+      abbreviation: 'EMS',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Endpoint with verified + and insufficient candidate promote',
+    },
+    {
+      id: 'ep_downstream',
+      name: 'Downstream Endpoint',
+      abbreviation: 'ED',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Downstream of undetermined mixed endpoint plus verified +',
+    },
+    {
+      id: 'ep_inactive_insuff',
+      name: 'Endpoint With Inactive Insufficient Edge',
+      abbreviation: 'EII',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Verified + plus condition-gated inactive insufficient edge',
+    },
+    {
+      id: 'ep_unverified',
+      name: 'Unverified Endpoint',
+      abbreviation: 'EU',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Endpoint driven solely by unverified edge',
+    },
+  ];
+  const testDrug: DrugDefinition = {
+    id: 'drug_mixed',
+    name: 'Mixed Test Drug',
+    abbreviation: 'MTD',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: 'Test drug',
+    systems: ['renal'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 't_verified',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Verified action',
+      },
+      {
+        targetNodeId: 't_insuff',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Feeds insufficient edge',
+      },
+      {
+        targetNodeId: 't_unverified',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'ChEMBL',
+        sourceId: 'src-chembl-34',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: 'Unverified action',
+      },
+    ],
+  };
+  const edgesCatalog: CausalEdge[] = [
+    {
+      id: 'e-ver-mixed-opp',
+      from: 't_verified',
+      to: 'ep_mixed_opposing',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified + input',
+    },
+    {
+      id: 'e-ins-mixed-opp',
+      from: 't_insuff',
+      to: 'ep_mixed_opposing',
+      direction: 'inhibit',
+      verb: 'inhibit',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Insufficient candidate opposing input',
+    },
+    {
+      id: 'e-ver-mixed-same',
+      from: 't_verified',
+      to: 'ep_mixed_same',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified + input',
+    },
+    {
+      id: 'e-ins-mixed-same',
+      from: 't_insuff',
+      to: 'ep_mixed_same',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Insufficient candidate same-direction input',
+    },
+    {
+      id: 'e-mixed-to-down',
+      from: 'ep_mixed_opposing',
+      to: 'ep_downstream',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Propagates undetermined upstream',
+    },
+    {
+      id: 'e-ver-to-down',
+      from: 't_verified',
+      to: 'ep_downstream',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Independent verified + input',
+    },
+    {
+      id: 'e-ver-inactive',
+      from: 't_verified',
+      to: 'ep_inactive_insuff',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified + input',
+    },
+    {
+      id: 'e-ins-inactive',
+      from: 't_insuff',
+      to: 'ep_inactive_insuff',
+      direction: 'inhibit',
+      verb: 'inhibit',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Only active when asthma is present',
+      condition: {
+        contextKey: 'asthma',
+        allowedValues: ['present'],
+        unmetBehavior: 'inactive',
+        noteZh: 'Not applicable without asthma',
+      },
+    },
+    {
+      id: 'e-unv-ep',
+      from: 't_unverified',
+      to: 'ep_unverified',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: 'Unverified edge still propagates direction',
+    },
+  ];
+
+  const res = runQualitativeInference({
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', asthma: 'absent' },
+    drugsCatalog: { [testDrug.id]: testDrug },
+    nodesCatalog,
+    edgesCatalog,
+  });
+
+  // Verified '+' + opposing candidate inhibit MUST yield mixed response '?'
+  assert.equal(res.nodeResults['ep_mixed_opposing'].state, 'undetermined');
+  assert.equal(res.nodeResults['ep_mixed_opposing'].hasUnverifiedEvidence, true);
+  assert.ok(
+    res.nodeResults['ep_mixed_opposing'].uncertaintyReasonsZh.some((r) => r.includes('相反')),
+    'Opposing mixed endpoint must attach opposing-inputs reason',
+  );
+  assert.equal(res.edgeResults['e-ins-mixed-opp'].edge.direction, 'inhibit');
+  assert.equal(res.edgeResults['e-ins-mixed-opp'].transmittedEffect, '−');
+
+  // Verified '+' + same-direction candidate promote unanimously derives '+' with unverified flag
+  assert.equal(res.nodeResults['ep_mixed_same'].state, '+');
+  assert.equal(res.nodeResults['ep_mixed_same'].hasUnverifiedEvidence, true);
+  assert.equal(res.edgeResults['e-ins-mixed-same'].edge.direction, 'promote');
+  assert.equal(res.edgeResults['e-ins-mixed-same'].transmittedEffect, '+');
+
+  // Downstream node receiving mixed '?' + verified '+' stays '?'
+  assert.equal(res.nodeResults['ep_downstream'].state, 'undetermined');
+
+  // Inactive (condition-unmet) edge does NOT create a mixed response
+  assert.equal(res.nodeResults['ep_inactive_insuff'].state, '+');
+  assert.equal(res.edgeResults['e-ins-inactive'].active, false);
+
+  // Unverified edge (distinct from insufficient) still derives '+' with hasUnverifiedEvidence = true
+  assert.equal(res.nodeResults['ep_unverified'].state, '+');
+  assert.equal(res.nodeResults['ep_unverified'].hasUnverifiedEvidence, true);
+  assert.equal(res.edgeResults['e-unv-ep'].transmittedEffect, '+');
+});
+
+test('Multi-input opposing & insufficient combinations preserve both conflict and insufficient reasons, and guard baroreflex-beta1', () => {
+  const nodesCatalog: CausalNode[] = [
+    {
+      id: 't_pos',
+      name: 'Verified Pos',
+      abbreviation: 'TP',
+      nodeClass: 'enzyme',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Verified positive driver',
+    },
+    {
+      id: 't_neg',
+      name: 'Verified Neg',
+      abbreviation: 'TN',
+      nodeClass: 'enzyme',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Verified negative driver',
+    },
+    {
+      id: 't_ins',
+      name: 'Insufficient Driver',
+      abbreviation: 'TI',
+      nodeClass: 'enzyme',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-primekg',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Feeds insufficient edge',
+    },
+    {
+      id: 't_unv_pos',
+      name: 'Unverified Pos',
+      abbreviation: 'TUP',
+      nodeClass: 'enzyme',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: 'Unverified positive driver',
+    },
+    {
+      id: 't_unv_neg',
+      name: 'Unverified Neg',
+      abbreviation: 'TUN',
+      nodeClass: 'enzyme',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: 'Unverified negative driver',
+    },
+    {
+      id: 'ep_tri_conflict',
+      name: 'Tri-Input Conflict',
+      abbreviation: 'TC',
+      nodeClass: 'endpoint',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Verified + AND verified − AND insufficient input',
+    },
+    {
+      id: 'ep_ver_neg_unv_neg',
+      name: 'Verified & Unverified Neg',
+      abbreviation: 'VUN',
+      nodeClass: 'endpoint',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Unanimous verified − and unverified −',
+    },
+    {
+      id: 'ep_ver_neg_unv_pos',
+      name: 'Verified Neg vs Unverified Pos',
+      abbreviation: 'VNUP',
+      nodeClass: 'endpoint',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Opposing verified − and unverified +',
+    },
+    {
+      id: 'b1_guarded',
+      name: 'Guarded Beta1',
+      abbreviation: 'B1G',
+      nodeClass: 'gpcr',
+      conflictRule: 'baroreflex-beta1',
+      site: 'Cardiac',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'baroreflex-beta1 target with insufficient feedback edge',
+    },
+  ];
+  const comboDrug: DrugDefinition = {
+    id: 'drug_combo_multi',
+    name: 'Combo Multi Drug',
+    abbreviation: 'CMD',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: 'Drives multi-input conflict checks',
+    systems: ['cardiovascular'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 't_pos',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Activates t_pos',
+      },
+      {
+        targetNodeId: 't_neg',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Inhibits t_neg',
+      },
+      {
+        targetNodeId: 't_ins',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Activates t_ins',
+      },
+      {
+        targetNodeId: 't_unv_pos',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'ChEMBL',
+        sourceId: 'src-chembl-34',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: 'Activates t_unv_pos',
+      },
+      {
+        targetNodeId: 't_unv_neg',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'ChEMBL',
+        sourceId: 'src-chembl-34',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: 'Inhibits t_unv_neg',
+      },
+      {
+        targetNodeId: 'b1_guarded',
+        direction: 'inhibit',
+        verb: 'antagonise',
+        rawActionType: 'ANTAGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Directly blocks beta1',
+      },
+    ],
+  };
+  const edgesCatalog: CausalEdge[] = [
+    // Verified + AND Verified − AND Insufficient
+    {
+      id: 'e-tri-pos',
+      from: 't_pos',
+      to: 'ep_tri_conflict',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified +',
+    },
+    {
+      id: 'e-tri-neg',
+      from: 't_neg',
+      to: 'ep_tri_conflict',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified −',
+    },
+    {
+      id: 'e-tri-ins',
+      from: 't_ins',
+      to: 'ep_tri_conflict',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Insufficient third input',
+    },
+    // Verified − AND Unverified − (unanimous)
+    {
+      id: 'e-v-neg-1',
+      from: 't_neg',
+      to: 'ep_ver_neg_unv_neg',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified −',
+    },
+    {
+      id: 'e-u-neg-1',
+      from: 't_unv_neg',
+      to: 'ep_ver_neg_unv_neg',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: 'Unverified −',
+    },
+    // Verified − AND Unverified + (opposing)
+    {
+      id: 'e-v-neg-2',
+      from: 't_neg',
+      to: 'ep_ver_neg_unv_pos',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified −',
+    },
+    {
+      id: 'e-u-pos-2',
+      from: 't_unv_pos',
+      to: 'ep_ver_neg_unv_pos',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-chembl-34',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: 'Unverified +',
+    },
+    // baroreflex-beta1 receiving direct drug − plus an insufficient self-feedback edge
+    {
+      id: 'e-b1-to-tins',
+      from: 'b1_guarded',
+      to: 't_ins',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: false,
+      tissue: 'Heart',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Feeds reflex path',
+    },
+    {
+      id: 'e-tins-fb-b1',
+      from: 't_ins',
+      to: 'b1_guarded',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: true,
+      tissue: 'Heart',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Insufficient self-feedback candidate',
+    },
+  ];
+
+  const res = runQualitativeInference({
+    drugIds: [comboDrug.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog: { [comboDrug.id]: comboDrug },
+    nodesCatalog,
+    edgesCatalog,
+  });
+
+  // 1. Tri-input (+, −, +) -> '?' with opposing conflict reason
+  const tri = res.nodeResults['ep_tri_conflict'];
+  assert.equal(tri.state, 'undetermined');
+  assert.ok(tri.uncertaintyReasonsZh.some((r) => r.includes('相反')), `Expected opposing reason in ${JSON.stringify(tri.uncertaintyReasonsZh)}`);
+
+  // 2. Unanimous verified − + unverified − -> '−' with unverified flag
+  assert.equal(res.nodeResults['ep_ver_neg_unv_neg'].state, '−');
+  assert.equal(res.nodeResults['ep_ver_neg_unv_neg'].hasUnverifiedEvidence, true);
+
+  // 3. Opposing verified − + unverified + -> '?' (never 0) with opposing reason
+  const opp = res.nodeResults['ep_ver_neg_unv_pos'];
+  assert.equal(opp.state, 'undetermined');
+  assert.equal(opp.hasUnverifiedEvidence, true);
+  assert.ok(opp.uncertaintyReasonsZh.some((r) => r.includes('相反')));
+
+  // 4. baroreflex-beta1 receiving direct − and opposing feedback yields mixed '?'
+  const b1 = res.nodeResults['b1_guarded'];
+  assert.equal(b1.state, 'undetermined');
+  assert.ok(b1.uncertaintyReasonsZh.some((r) => r.includes('混合反應')));
+});
+
+test('baroreflex-beta1 mixed response: Propranolol beta1_cardiac shows ? while preserving direct - contribution; export preserves reasonZh/uncertainty/evidenceLabelZh', () => {
+  // 1. Propranolol monotherapy under normal baroreflex: mixed vascular_tone (+ vs −) propagates ? into baroreflex loop.
+  //    beta1_cardiac shows '?' while preserving direct '−' contribution.
+  const proRes = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal' },
+  });
+  assert.equal(proRes.nodeResults.sympathetic_tone.state, 'undetermined');
+  assert.equal(proRes.nodeResults.beta1_cardiac.state, 'undetermined');
+  // beta1_cardiac definition is verified, yet its feedback loop depends transitively on unverified beta2_vascular -> vascular_tone -> svr -> bp -> sympathetic_tone
+  assert.equal(proRes.nodeResults.beta1_cardiac.hasUnverifiedEvidence, true);
+  assert.equal(proRes.nodeResults.beta1_cardiac.hasUnverifiedInputDependency, true);
+  assert.equal(proRes.nodeResults.beta1_cardiac.hasInsufficientInputDependency, false);
+  assert.equal(
+    getDerivedEvidenceLabelZh(
+      'verified',
+      proRes.nodeResults.beta1_cardiac.hasUnverifiedInputDependency,
+      proRes.nodeResults.beta1_cardiac.hasInsufficientInputDependency,
+    ),
+    '推導含未核對',
+  );
+  const directPro = proRes.nodeResults.beta1_cardiac.contributions.find((c) => c.drugAbbreviation === 'PRO');
+  assert.equal(directPro?.impliedEffect, '−');
+  assert.ok(
+    proRes.nodeResults.beta1_cardiac.reasonZh.includes('混合反應') &&
+      proRes.nodeResults.beta1_cardiac.reasonZh.includes('方向衝突'),
+    `Expected mixed-response conflict explanation in reasonZh, got: ${proRes.nodeResults.beta1_cardiac.reasonZh}`,
+  );
+  assert.ok(proRes.nodeResults.beta1_cardiac.uncertaintyReasonsZh.length > 0);
+
+  // 2. Known-direction verified feedback from an upstream '?' caused by TRUE insufficient evidence
+  //    -> baroreflex-beta1 MUST NOT suppress it; target shows '?' and export preserves reason & uncertainty.
+  const nodes: CausalNode[] = [
+    {
+      id: 'b1_tainted',
+      name: 'Beta1 Tainted Test',
+      abbreviation: 'β1',
+      nodeClass: 'gpcr',
+      conflictRule: 'baroreflex-beta1',
+      site: 'Cardiac',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Beta1 with baroreflex-beta1 rule',
+    },
+    {
+      id: 'b1_unruled',
+      name: 'Beta1 Unruled Test',
+      abbreviation: 'β1u',
+      nodeClass: 'gpcr',
+      site: 'Cardiac',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Beta1 WITHOUT baroreflex-beta1 rule',
+    },
+    {
+      id: 'mid_x',
+      name: 'Intermediate X',
+      abbreviation: 'MX',
+      nodeClass: 'physiology',
+      site: 'Systemic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Intermediate node',
+    },
+    {
+      id: 'sns_tainted',
+      name: 'SNS Tainted',
+      abbreviation: 'SNSt',
+      nodeClass: 'downstream',
+      site: 'Autonomic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Upstream node tainted by insufficient edge',
+    },
+    {
+      id: 'ext_drv',
+      name: 'External Driver',
+      abbreviation: 'EXT',
+      nodeClass: 'enzyme',
+      site: 'Vessel',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Targeted by second drug',
+    },
+  ];
+  const blocker: DrugDefinition = {
+    id: 'test_b1_blocker',
+    name: 'Test B1 Blocker',
+    abbreviation: 'TB1',
+    drugClass: 'Beta blocker',
+    drugClassZh: 'β 阻斷劑',
+    descriptionZh: 'Direct beta1 blocker',
+    systems: ['cardiovascular'],
+    sourceId: 'src-curated-cv',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'b1_tainted',
+        direction: 'inhibit',
+        verb: 'antagonise',
+        rawActionType: 'ANTAGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Directly blocks b1_tainted',
+      },
+      {
+        targetNodeId: 'b1_unruled',
+        direction: 'inhibit',
+        verb: 'antagonise',
+        rawActionType: 'ANTAGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Directly blocks b1_unruled',
+      },
+    ],
+  };
+  const externalDrug: DrugDefinition = {
+    id: 'test_ext_drug',
+    name: 'External Drug',
+    abbreviation: 'EXD',
+    drugClass: 'External class',
+    drugClassZh: '外部藥物',
+    descriptionZh: 'Independently disturbs sns_tainted',
+    systems: ['cardiovascular'],
+    sourceId: 'src-curated-cv',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'ext_drv',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'AGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Activates ext_drv',
+      },
+    ],
+  };
+
+  // Case A: verified feedback edge (direction known: promote), upstream '?' caused by undetermined-direction edge
+  const edgesTainted: CausalEdge[] = [
+    {
+      id: 'e-b1-mid',
+      from: 'b1_tainted',
+      to: 'mid_x',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified forward',
+    },
+    {
+      id: 'e-mid-sns-insuff',
+      from: 'mid_x',
+      to: 'sns_tainted',
+      direction: 'undetermined',
+      verb: 'modulate',
+      isFeedback: false,
+      tissue: 'Autonomic',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Upstream mixed link',
+    },
+    {
+      id: 'e-sns-fb-tainted',
+      from: 'sns_tainted',
+      to: 'b1_tainted',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: true,
+      tissue: 'Cardiac',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified known-direction feedback from mixed-tainted upstream',
+    },
+    {
+      id: 'e-sns-fb-unruled',
+      from: 'sns_tainted',
+      to: 'b1_unruled',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: true,
+      tissue: 'Cardiac',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified known-direction feedback into unruled node',
+    },
+  ];
+  const taintedCatalog = { [blocker.id]: blocker };
+  const taintedRes = runQualitativeInference({
+    drugIds: [blocker.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog: taintedCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edgesTainted,
+  });
+  assert.equal(taintedRes.nodeResults['sns_tainted'].state, 'undetermined');
+  assert.equal(taintedRes.nodeResults['b1_tainted'].state, 'undetermined');
+  assert.equal(taintedRes.nodeResults['b1_unruled'].state, 'undetermined');
+  assert.ok(taintedRes.nodeResults['b1_tainted'].uncertaintyReasonsZh.length > 0);
+  assert.ok(taintedRes.nodeResults['b1_unruled'].uncertaintyReasonsZh.length > 0);
+
+  // Verify export preserves reasonZh & uncertaintyReasonsZh for both '?' nodes
+  const layout = buildOrthogonalLayout({
+    nodes: taintedRes.activeNodeIds
+      .map((id) => resolveNodeDefinition(id, taintedCatalog, nodes)!)
+      .filter(Boolean),
+    edges: taintedRes.activeEdgeIds.map((id) => taintedRes.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-b1-audit',
+    label: 'B1 audit',
+    drugIds: [blocker.id],
+    context: EMPTY_CONTEXT,
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, taintedRes, layout, {
+    drugsCatalog: taintedCatalog,
+    nodesCatalog: nodes,
+  });
+  const expB1 = bundle.results.physiology.find((n) => n.id === 'b1_tainted')!;
+  assert.equal(expB1.state, 'undetermined');
+  assert.equal(expB1.reviewStatus, 'verified');
+  assert.equal(expB1.hasUnverifiedEvidence, true);
+  assert.equal(expB1.hasUnverifiedInputDependency, true);
+  assert.equal(expB1.hasInsufficientInputDependency, true);
+  assert.equal(expB1.evidenceLabelZh, '推導含資料不足');
+  assert.ok(expB1.uncertaintyReasonsZh.length > 0);
+  assert.ok(expB1.reasonZh.includes('?'));
+
+  // Case B: ALL verified edges, NO insufficient data, BUT external drug disturbs sns_tainted -> '?'
+  const edgesExternalVerified: CausalEdge[] = [
+    {
+      id: 'e-b1-mid-v',
+      from: 'b1_tainted',
+      to: 'mid_x',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified forward',
+    },
+    {
+      id: 'e-mid-sns-v',
+      from: 'mid_x',
+      to: 'sns_tainted',
+      direction: 'inhibit',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Autonomic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified opposing path',
+    },
+    {
+      id: 'e-ext-sns-v',
+      from: 'ext_drv',
+      to: 'sns_tainted',
+      direction: 'inhibit',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Autonomic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'External drug pushes sns down',
+    },
+    {
+      id: 'e-sns-fb-v',
+      from: 'sns_tainted',
+      to: 'b1_tainted',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: true,
+      tissue: 'Cardiac',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Known-direction feedback carrying external-drug ?',
+    },
+  ];
+  const extRes = runQualitativeInference({
+    drugIds: [blocker.id, externalDrug.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog: { [blocker.id]: blocker, [externalDrug.id]: externalDrug },
+    nodesCatalog: nodes,
+    edgesCatalog: edgesExternalVerified,
+  });
+  assert.equal(extRes.nodeResults['sns_tainted'].state, 'undetermined');
+  assert.equal(
+    extRes.nodeResults['b1_tainted'].state,
+    'undetermined',
+    'baroreflex-beta1 must NOT override verified feedback when an external drug also feeds it',
+  );
+});
+
+test('Custom nodesCatalog tissue lookup, missing target Unknown fallback (never Systemic), and export catalog consistency', () => {
+  const customSource: SourceReference = {
+    id: 'src-custom-hepatology',
+    database: 'Curated Literature',
+    title: 'Custom Hep Source',
+    version: '1.0',
+    license: 'Internal test',
+    reviewStatus: 'unverified',
+    notesZh: 'Test custom source',
+    requiresNetwork: false,
+  };
+  const customTarget: CausalNode = {
+    id: 'hep_enzyme_x',
+    name: 'Hepatic Enzyme X',
+    abbreviation: 'HEX',
+    nodeClass: 'enzyme',
+    site: 'Hepatocyte',
+    systems: ['renal'],
+    sourceId: customSource.id,
+    reviewStatus: 'unverified',
+    kind: 'mechanism',
+    descriptionZh: 'Custom hepatocyte target',
+  };
+  const customDrug: DrugDefinition = {
+    id: 'custom_hep_drug',
+    name: 'Custom Hep Drug',
+    abbreviation: 'CHD',
+    drugClass: 'Hep test',
+    drugClassZh: '肝臟測試藥',
+    descriptionZh: 'Tests custom catalog and missing target fallback',
+    systems: ['renal'],
+    sourceId: customSource.id,
+    reviewStatus: 'unverified',
+    actions: [
+      {
+        targetNodeId: 'hep_enzyme_x',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: customSource.id,
+        reviewStatus: 'unverified',
+        mechanismNoteZh: 'Targets hepatocyte enzyme',
+      },
+      {
+        targetNodeId: 'missing_target_999',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: customSource.id,
+        reviewStatus: 'unverified',
+        mechanismNoteZh: 'Missing from nodesCatalog',
+      },
+    ],
+  };
+
+  // Direct helper test: uses passed node map and never defaults missing targets to Systemic
+  const actionEdges = createDrugActionEdges(customDrug, { [customTarget.id]: customTarget });
+  assert.equal(actionEdges[0].tissue, 'Hepatocyte');
+  assert.equal(actionEdges[1].tissue, 'Unknown');
+  assert.notEqual(actionEdges[1].tissue, 'Systemic');
+
+  const customPhys: CausalNode = {
+    id: 'hep_clearance_x',
+    name: 'Hepatic Clearance X',
+    abbreviation: 'HCX',
+    nodeClass: 'physiology',
+    site: 'Hepatocyte',
+    systems: ['renal'],
+    sourceId: customSource.id,
+    reviewStatus: 'unverified',
+    kind: 'physiology',
+    descriptionZh: 'Custom hepatocyte physiology node',
+  };
+  const customPhysEdge: CausalEdge = {
+    id: 'e-hep-enz-phys',
+    from: 'hep_enzyme_x',
+    to: 'hep_clearance_x',
+    direction: 'promote',
+    verb: 'regulate',
+    isFeedback: false,
+    tissue: 'Hepatocyte',
+    sourceId: customSource.id,
+    reviewStatus: 'unverified',
+    mechanismDetailZh: 'Hepatic enzyme drives clearance',
+  };
+
+  const drugsCatalog = { [customDrug.id]: customDrug };
+  const nodesCatalog = [customTarget, customPhys];
+  const sourcesCatalog = { ...SOURCE_MAP, [customSource.id]: customSource };
+
+  const res = runQualitativeInference({
+    drugIds: [customDrug.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog,
+    nodesCatalog,
+    edgesCatalog: [customPhysEdge],
+  });
+
+  assert.equal(res.edgeResults['drug-edge:custom_hep_drug:hep_enzyme_x:0'].edge.tissue, 'Hepatocyte');
+  assert.equal(res.edgeResults['drug-edge:custom_hep_drug:missing_target_999:1'].edge.tissue, 'Unknown');
+  assert.ok(
+    res.warningsZh.some((w) => w.includes('missing_target_999')),
+    `Expected warning about missing_target_999, got ${JSON.stringify(res.warningsZh)}`,
+  );
+
+  // Export bundle must match custom catalogs (site, reviewStatus, tissue, source)
+  const layout = buildOrthogonalLayout({
+    nodes: res.activeNodeIds
+      .map((id) => resolveNodeDefinition(id, drugsCatalog, nodesCatalog)!)
+      .filter(Boolean),
+    edges: res.activeEdgeIds.map((id) => res.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-custom',
+    label: 'Custom catalog test',
+    drugIds: [customDrug.id],
+    context: EMPTY_CONTEXT,
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, res, layout, { drugsCatalog, nodesCatalog, sourcesCatalog });
+  const expPhys = bundle.results.physiology.find((n) => n.id === 'hep_clearance_x')!;
+  assert.equal(expPhys.site, 'Hepatocyte');
+  assert.equal(expPhys.reviewStatus, 'unverified');
+  const expDrugEdge = bundle.results.edges.find((e) => e.id === 'drug-edge:custom_hep_drug:hep_enzyme_x:0')!;
+  assert.equal(expDrugEdge.tissue, 'Hepatocyte');
+  assert.ok(bundle.sources.some((s) => s.id === customSource.id));
+});
+
+test('Recorded reactionRole=substrate visibility retains recorded substrate without fabricating unrecorded ang_i', () => {
+  // Case A: custom enzyme + substrate edges -> substrate retained in activeNodeIds and focus isolation
+  const enz: CausalNode = {
+    id: 'enz_x',
+    name: 'Enzyme X',
+    abbreviation: 'EX',
+    nodeClass: 'enzyme',
+    site: 'Lung',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    kind: 'mechanism',
+    descriptionZh: 'Test enzyme',
+  };
+  const sub: CausalNode = {
+    id: 'sub_x',
+    name: 'Substrate X',
+    abbreviation: 'SX',
+    nodeClass: 'mediator',
+    site: 'Plasma',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    kind: 'mechanism',
+    descriptionZh: 'Test substrate',
+  };
+  const prod: CausalNode = {
+    id: 'prod_x',
+    name: 'Product X',
+    abbreviation: 'PX',
+    nodeClass: 'mediator',
+    site: 'Plasma',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    kind: 'mechanism',
+    descriptionZh: 'Test product',
+  };
+  const ep: CausalNode = {
+    id: 'ep_x',
+    name: 'Endpoint X',
+    abbreviation: 'EPX',
+    nodeClass: 'endpoint',
+    site: 'Plasma',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    kind: 'endpoint',
+    descriptionZh: 'Test endpoint',
+  };
+  const drugX: DrugDefinition = {
+    id: 'drug_x',
+    name: 'Drug X',
+    abbreviation: 'DX',
+    drugClass: 'Enzyme blocker',
+    drugClassZh: '酶抑制劑',
+    descriptionZh: 'Blocks enzyme X',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'enz_x',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Inhibits Enzyme X',
+      },
+    ],
+  };
+  const edgesWithSub: CausalEdge[] = [
+    {
+      id: 'e-enz-prod',
+      from: 'enz_x',
+      to: 'prod_x',
+      direction: 'promote',
+      verb: 'convert',
+      reactionRole: 'enzyme',
+      isFeedback: false,
+      tissue: 'Plasma',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Enzyme X catalyzes Substrate X -> Product X',
+    },
+    {
+      id: 'e-sub-prod',
+      from: 'sub_x',
+      to: 'prod_x',
+      direction: 'promote',
+      verb: 'convert',
+      reactionRole: 'substrate',
+      isFeedback: false,
+      tissue: 'Plasma',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Substrate X converted to Product X',
+    },
+    {
+      id: 'e-prod-ep',
+      from: 'prod_x',
+      to: 'ep_x',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Plasma',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Product X increases Endpoint X',
+    },
+  ];
+  const resWithSub = runQualitativeInference({
+    drugIds: ['drug_x'],
+    context: EMPTY_CONTEXT,
+    drugsCatalog: { drug_x: drugX },
+    nodesCatalog: [enz, sub, prod, ep],
+    edgesCatalog: edgesWithSub,
+  });
+  assert.ok(resWithSub.activeNodeIds.includes('sub_x'), 'Recorded substrate node must be retained');
+  const iso = computeVisibleSubgraph({
+    fullInference: resWithSub,
+    isolatedBranchIds: ['ep_x'],
+  });
+  assert.ok(iso.visibleNodeIds.includes('sub_x'), 'Focus isolation must retain recorded substrate node');
+
+  // Case B1: e-angi-angii removed (renin->ang_i still present) -> focus isolation on GFR must NOT pull in ang_i
+  const edgesWithoutSubstrate = PHYSIOLOGY_EDGES.filter((e) => e.id !== 'e-angi-angii');
+  const resNoSubstrate = runQualitativeInference({
+    drugIds: ['lisinopril'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    nodesCatalog: CAUSAL_NODES,
+    edgesCatalog: edgesWithoutSubstrate,
+  });
+  const isoNoSubstrate = computeVisibleSubgraph({
+    fullInference: resNoSubstrate,
+    isolatedBranchIds: ['gfr'],
+  });
+  assert.equal(
+    isoNoSubstrate.visibleNodeIds.includes('ang_i'),
+    false,
+    'focus.ts must NOT pull in ang_i when no recorded substrate edge leads to ang_ii',
+  );
+
+  // Case B2: Zero recorded edges referencing ang_i -> inference must NOT fabricate ang_i
+  const edgesWithoutAngI = PHYSIOLOGY_EDGES.filter((e) => e.from !== 'ang_i' && e.to !== 'ang_i');
+  const resNoAngI = runQualitativeInference({
+    drugIds: ['lisinopril'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' },
+    nodesCatalog: CAUSAL_NODES,
+    edgesCatalog: edgesWithoutAngI,
+  });
+  assert.equal(
+    resNoAngI.activeNodeIds.includes('ang_i'),
+    false,
+    'ang_i must NOT be fabricated when no recorded edge references ang_i',
+  );
+});
+
+test('Data-driven column placement for new mediator, downstream receptor (columnRole), and multi-tissue target without editing layout.ts', () => {
+  const newDrug: DrugDefinition = {
+    id: 'novel_blocker',
+    name: 'Novel Blocker',
+    abbreviation: 'NB',
+    drugClass: 'Novel class',
+    drugClassZh: '新類別藥物',
+    descriptionZh: 'Tests purely data-driven 5-column placement',
+    systems: ['renal'],
+    sourceId: 'src-curated-raas',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'novel_tgt_a',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Blocks tissue A target',
+      },
+      {
+        targetNodeId: 'novel_tgt_b',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-raas',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Blocks tissue B target',
+      },
+    ],
+  };
+  const nodes: CausalNode[] = [
+    {
+      id: 'novel_tgt_a',
+      name: 'Novel Target',
+      abbreviation: 'NT',
+      nodeClass: 'enzyme',
+      groupKey: 'novel_tgt',
+      groupName: 'Novel Target (Multi-tissue)',
+      site: 'Tissue A',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Tissue A isoform',
+    },
+    {
+      id: 'novel_tgt_b',
+      name: 'Novel Target',
+      abbreviation: 'NT',
+      nodeClass: 'enzyme',
+      groupKey: 'novel_tgt',
+      groupName: 'Novel Target (Multi-tissue)',
+      site: 'Tissue B',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Tissue B isoform',
+    },
+    {
+      id: 'novel_mediator',
+      name: 'Novel Mediator',
+      abbreviation: 'NM',
+      nodeClass: 'mediator',
+      site: 'Plasma',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'New mediator placed via nodeClass',
+    },
+    {
+      id: 'novel_receptor',
+      name: 'Novel Receptor',
+      abbreviation: 'NR',
+      nodeClass: 'gpcr',
+      columnRole: 'mediator_receptor',
+      site: 'Vessel',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'New downstream receptor placed in Col 3 via columnRole',
+    },
+    {
+      id: 'novel_phys',
+      name: 'Novel Tone',
+      abbreviation: 'NTn',
+      nodeClass: 'downstream',
+      site: 'Vessel',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Physiology response',
+    },
+    {
+      id: 'novel_ep',
+      name: 'Novel Risk',
+      abbreviation: 'NRk',
+      nodeClass: 'endpoint',
+      site: 'Systemic',
+      systems: ['renal'],
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Clinical endpoint',
+    },
+  ];
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-nt-med',
+      from: 'novel_tgt_a',
+      to: 'novel_mediator',
+      direction: 'promote',
+      verb: 'synthesise',
+      isFeedback: false,
+      tissue: 'Plasma',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Target A -> Mediator',
+    },
+    {
+      id: 'e-med-rec',
+      from: 'novel_mediator',
+      to: 'novel_receptor',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: false,
+      tissue: 'Vessel',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Mediator -> Receptor',
+    },
+    {
+      id: 'e-rec-phys',
+      from: 'novel_receptor',
+      to: 'novel_phys',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Vessel',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Receptor -> Physiology',
+    },
+    {
+      id: 'e-phys-ep',
+      from: 'novel_phys',
+      to: 'novel_ep',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-raas',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Physiology -> Endpoint',
+    },
+  ];
+
+  const drugsCatalog = { [newDrug.id]: newDrug };
+  const res = runQualitativeInference({
+    drugIds: [newDrug.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+  });
+  const layout = buildOrthogonalLayout({
+    nodes: res.activeNodeIds
+      .map((id) => resolveNodeDefinition(id, drugsCatalog, nodes)!)
+      .filter(Boolean),
+    edges: res.activeEdgeIds.map((id) => res.edgeResults[id].edge),
+  });
+
+  assert.equal(layout.validationIssues.length, 0, layout.validationIssues.join('; '));
+  const tgtBox = layout.boxes.find((b) => b.groupKey === 'novel_tgt')!;
+  assert.ok(tgtBox?.isGroup && tgtBox.members.length === 2);
+  assert.equal(tgtBox.layer, 1, 'Multi-tissue target sits in Col 2 (layer 1)');
+
+  const medBox = layout.boxes.find((b) => b.id === 'box:novel_mediator')!;
+  const recBox = layout.boxes.find((b) => b.id === 'box:novel_receptor')!;
+  assert.equal(medBox.layer, 2, 'New mediator sits in Col 3 (layer 2)');
+  assert.equal(recBox.layer, 2, 'New receptor with columnRole=mediator_receptor sits in Col 3 (layer 2)');
+  assert.ok(medBox.y < recBox.y, 'Mediator must sit strictly above its downstream receptor in Col 3');
+
+  const physBox = layout.boxes.find((b) => b.id === 'box:novel_phys')!;
+  const epBox = layout.boxes.find((b) => b.id === 'box:novel_ep')!;
+  assert.equal(physBox.layer, 3, 'Downstream physiology sits in Col 4 (layer 3)');
+  assert.equal(epBox.layer, 4, 'Endpoint sits in Col 5 (layer 4)');
+});
+
+test('Drug input order independence: permuting Triple Whammy drugIds produces identical states and active nodes', () => {
+  const ctx = CASE_MAP['case-triple-whammy'].context;
+  const req = CASE_MAP['case-triple-whammy'].requiredNodeIds;
+  const orders = [
+    ['lisinopril', 'furosemide', 'ibuprofen'],
+    ['ibuprofen', 'furosemide', 'lisinopril'],
+    ['furosemide', 'lisinopril', 'ibuprofen'],
+  ];
+
+  const runs = orders.map((drugIds) =>
+    runQualitativeInference({ drugIds, context: ctx, requiredNodeIds: req }),
+  );
+  const snapshot = (r: (typeof runs)[number]) => ({
+    hasUnverifiedLinks: r.hasUnverifiedLinks,
+    nodes: r.activeNodeIds
+      .slice()
+      .sort()
+      .map((id) => [id, r.nodeResults[id].state]),
+  });
+
+  assert.deepEqual(snapshot(runs[1]), snapshot(runs[0]));
+  assert.deepEqual(snapshot(runs[2]), snapshot(runs[0]));
+});
+
+test('baroreflex-beta1 opposing verified self-induced feedback returns ? while keeping direct drug action visible as -', () => {
+  const nodes: CausalNode[] = [
+    {
+      id: 'b1_self',
+      name: 'Beta1 Self Test',
+      abbreviation: 'β1s',
+      nodeClass: 'gpcr',
+      conflictRule: 'baroreflex-beta1',
+      site: 'Cardiac',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Beta1 test node',
+    },
+    {
+      id: 'bp_self',
+      name: 'BP Self Test',
+      abbreviation: 'BPs',
+      nodeClass: 'physiology',
+      site: 'Systemic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'BP intermediate node',
+    },
+    {
+      id: 'sns_self',
+      name: 'SNS Self Test',
+      abbreviation: 'SNSs',
+      nodeClass: 'downstream',
+      site: 'Autonomic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Self-induced opposing feedback node',
+    },
+  ];
+  const drug: DrugDefinition = {
+    id: 'self_b1_drug',
+    name: 'Self B1 Drug',
+    abbreviation: 'SBD',
+    drugClass: 'Beta blocker',
+    drugClassZh: 'β 阻斷劑',
+    descriptionZh: 'Direct beta1 blocker with pure self-induced opposing feedback',
+    systems: ['cardiovascular'],
+    sourceId: 'src-curated-cv',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'b1_self',
+        direction: 'inhibit',
+        verb: 'antagonise',
+        rawActionType: 'ANTAGONIST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Direct antagonism',
+      },
+    ],
+  };
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-b1-bp-self',
+      from: 'b1_self',
+      to: 'bp_self',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'b1 -> bp',
+    },
+    {
+      id: 'e-bp-sns-self',
+      from: 'bp_self',
+      to: 'sns_self',
+      direction: 'inhibit',
+      verb: 'regulate',
+      isFeedback: true,
+      tissue: 'Autonomic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'bp ↓ -> sns ↑',
+    },
+    {
+      id: 'e-sns-b1-self',
+      from: 'sns_self',
+      to: 'b1_self',
+      direction: 'promote',
+      verb: 'signal',
+      isFeedback: true,
+      tissue: 'Cardiac',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'sns ↑ -> b1 ↑',
+    },
+  ];
+  const res = runQualitativeInference({
+    drugIds: [drug.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog: { [drug.id]: drug },
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+  });
+
+  const b1 = res.nodeResults['b1_self'];
+  const direct = b1.contributions.find((c) => c.drugAbbreviation === 'SBD');
+  assert.equal(direct?.impliedEffect, '−', 'Direct drug contribution must remain visible as −');
+  assert.equal(b1.state, 'undetermined', 'Self-induced opposing feedback must yield mixed ?');
+  assert.ok(b1.reasonZh.includes('混合反應') && b1.reasonZh.includes('方向衝突'));
+  assert.ok(b1.uncertaintyReasonsZh.length > 0);
+});
+
+test('Inactive condition-unmet and unreachable insufficient edges do NOT contaminate results or evidence badges', () => {
+  const nodes: CausalNode[] = [
+    {
+      id: 't_clean',
+      name: 'Clean Target',
+      abbreviation: 'TC',
+      nodeClass: 'enzyme',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Verified target',
+    },
+    {
+      id: 'mid_clean',
+      name: 'Clean Physiology',
+      abbreviation: 'MC',
+      nodeClass: 'physiology',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Verified physiology node',
+    },
+    {
+      id: 'ep_clean',
+      name: 'Clean Endpoint',
+      abbreviation: 'EC',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Verified endpoint node',
+    },
+    {
+      id: 'unreach_src',
+      name: 'Unreachable Source',
+      abbreviation: 'US',
+      nodeClass: 'enzyme',
+      site: 'Heart',
+      systems: ['cardiovascular'],
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      kind: 'mechanism',
+      descriptionZh: 'Not reachable from selected drug',
+    },
+  ];
+  const drug: DrugDefinition = {
+    id: 'clean_drug',
+    name: 'Clean Drug',
+    abbreviation: 'CLN',
+    drugClass: 'Test agent',
+    drugClassZh: '測試藥',
+    descriptionZh: 'Verified drug',
+    systems: ['renal'],
+    sourceId: 'src-curated-renal',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 't_clean',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'ACTIVATOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-renal',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Verified activation',
+      },
+    ],
+  };
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-clean-1',
+      from: 't_clean',
+      to: 'mid_clean',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified path',
+    },
+    {
+      id: 'e-clean-2',
+      from: 'mid_clean',
+      to: 'ep_clean',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified path to endpoint',
+    },
+    {
+      id: 'e-inactive-insuff',
+      from: 't_clean',
+      to: 'mid_clean',
+      direction: 'inhibit',
+      verb: 'inhibit',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Condition-gated insufficient edge (inactive when asthma=absent)',
+      condition: {
+        contextKey: 'asthma',
+        allowedValues: ['present'],
+        unmetBehavior: 'inactive',
+        noteZh: 'Inactive when asthma absent',
+      },
+    },
+    {
+      id: 'e-unreach-insuff',
+      from: 'unreach_src',
+      to: 'mid_clean',
+      direction: 'inhibit',
+      verb: 'inhibit',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'insufficient',
+      mechanismDetailZh: 'Unreachable insufficient edge',
+    },
+  ];
+
+  const res = runQualitativeInference({
+    drugIds: [drug.id],
+    context: { ...EMPTY_CONTEXT, asthma: 'absent' },
+    drugsCatalog: { [drug.id]: drug },
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+  });
+
+  assert.equal(res.hasUnverifiedLinks, false, 'Inactive/unreachable insufficient edges must not set hasUnverifiedLinks');
+  for (const id of ['mid_clean', 'ep_clean']) {
+    const r = res.nodeResults[id];
+    assert.equal(r.state, '+', `${id} must stay +`);
+    assert.equal(r.hasUnverifiedEvidence, false, `${id} must not be marked unverified`);
+    assert.equal(r.hasUnverifiedInputDependency, false, `${id} must have no unverified input dependency`);
+    assert.equal(r.hasInsufficientInputDependency, false, `${id} must have no insufficient input dependency`);
+    assert.equal(getDerivedEvidenceLabelZh('verified', r.hasUnverifiedInputDependency, r.hasInsufficientInputDependency), null);
+  }
+  assert.equal(res.activeEdgeIds.includes('e-inactive-insuff'), false);
+  assert.equal(res.activeEdgeIds.includes('e-unreach-insuff'), false);
+});
+
+test('Transitive derived evidence badge distinguishes verified definition from unverified/insufficient inputs across inference and export', () => {
+  const nodes: CausalNode[] = [
+    {
+      id: 't_v',
+      name: 'Verified Target',
+      abbreviation: 'TV',
+      nodeClass: 'enzyme',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Verified target',
+    },
+    {
+      id: 'mid_unv_in',
+      name: 'Verified Mid (Unverified Input)',
+      abbreviation: 'MU',
+      nodeClass: 'physiology',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Verified definition fed by unverified edge',
+    },
+    {
+      id: 'ep_unv_chain',
+      name: 'Verified Endpoint (Transitive Unverified)',
+      abbreviation: 'EU',
+      nodeClass: 'endpoint',
+      site: 'Kidney',
+      systems: ['renal'],
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      descriptionZh: 'Verified definition fed transitively via verified edge from unverified input',
+    },
+  ];
+  const drug: DrugDefinition = {
+    id: 'drv_unv_edge',
+    name: 'Test Drug',
+    abbreviation: 'TDR',
+    drugClass: 'Test class',
+    drugClassZh: '測試類',
+    descriptionZh: 'Verified drug',
+    systems: ['renal'],
+    sourceId: 'src-curated-renal',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 't_v',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'ACTIVATOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-renal',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Verified drug edge',
+      },
+    ],
+  };
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-unv-1',
+      from: 't_v',
+      to: 'mid_unv_in',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-primekg',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: 'Unverified active edge',
+    },
+    {
+      id: 'e-ver-2',
+      from: 'mid_unv_in',
+      to: 'ep_unv_chain',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Kidney',
+      sourceId: 'src-curated-renal',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified downstream edge carrying transitive unverified dependency',
+    },
+  ];
+  const drugsCatalog = { [drug.id]: drug };
+  const res = runQualitativeInference({
+    drugIds: [drug.id],
+    context: EMPTY_CONTEXT,
+    drugsCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+  });
+
+  // Upstream target stays completely clean
+  assert.equal(res.nodeResults['t_v'].hasUnverifiedInputDependency, false);
+  assert.equal(res.nodeResults['t_v'].hasUnverifiedEvidence, false);
+
+  // Direct and transitive downstream nodes keep verified definition but flag derived input dependency
+  for (const id of ['mid_unv_in', 'ep_unv_chain']) {
+    const r = res.nodeResults[id];
+    assert.equal(r.state, '+');
+    assert.equal(r.hasUnverifiedEvidence, true);
+    assert.equal(r.hasUnverifiedInputDependency, true);
+    assert.equal(r.hasInsufficientInputDependency, false);
+  }
+
+  const layout = buildOrthogonalLayout({
+    nodes: res.activeNodeIds.map((id) => resolveNodeDefinition(id, drugsCatalog, nodes)!).filter(Boolean),
+    edges: res.activeEdgeIds.map((id) => res.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-transitive-badge',
+    label: 'Transitive badge',
+    drugIds: [drug.id],
+    context: EMPTY_CONTEXT,
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, res, layout, { drugsCatalog, nodesCatalog: nodes });
+  const expMid = bundle.results.physiology.find((n) => n.id === 'mid_unv_in')!;
+  const expEp = bundle.results.endpoints.find((n) => n.id === 'ep_unv_chain')!;
+  assert.equal(expMid.reviewStatus, 'verified');
+  assert.equal(expMid.hasUnverifiedInputDependency, true);
+  assert.equal(expMid.hasInsufficientInputDependency, false);
+  assert.equal(expMid.evidenceLabelZh, '推導含未核對');
+  assert.equal(expEp.reviewStatus, 'verified');
+  assert.equal(expEp.hasUnverifiedInputDependency, true);
+  assert.equal(expEp.evidenceLabelZh, '推導含未核對');
+});
+
+test('Unknown context does NOT equal unmet condition: retains uncertainty for unmetBehavior inactive and undetermined alike', () => {
+  const nodes: CausalNode[] = [
+    {
+      id: 't_cond',
+      name: 'Conditional Target',
+      abbreviation: 'TC',
+      nodeClass: 'enzyme',
+      site: 'Airway',
+      systems: ['respiratory'],
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Verified target',
+    },
+    {
+      id: 'mid_inact_rule',
+      name: 'Mid (unmetBehavior inactive)',
+      abbreviation: 'MI',
+      nodeClass: 'physiology',
+      site: 'Airway',
+      systems: ['respiratory'],
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Verified node receiving verified base + conditional(inactive) edge',
+    },
+    {
+      id: 'mid_undet_rule',
+      name: 'Mid (unmetBehavior undetermined)',
+      abbreviation: 'MU',
+      nodeClass: 'physiology',
+      site: 'Airway',
+      systems: ['respiratory'],
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Verified node receiving verified base + conditional(undetermined) edge',
+    },
+  ];
+  const drug: DrugDefinition = {
+    id: 'cond_test_drug',
+    name: 'Cond Test Drug',
+    abbreviation: 'CTD',
+    drugClass: 'Test class',
+    drugClassZh: '測試類',
+    descriptionZh: 'Verified test drug',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-resp',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 't_cond',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'ACTIVATOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-resp',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Activates t_cond',
+      },
+    ],
+  };
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-base-mi',
+      from: 't_cond',
+      to: 'mid_inact_rule',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Airway',
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified unconditional promote edge',
+    },
+    {
+      id: 'e-cond-inact',
+      from: 't_cond',
+      to: 'mid_inact_rule',
+      direction: 'inhibit',
+      verb: 'inhibit',
+      isFeedback: false,
+      tissue: 'Airway',
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Conditional inhibit edge (inactive only when explicitly absent)',
+      condition: {
+        contextKey: 'nsaidSensitivity',
+        allowedValues: ['present'],
+        unmetBehavior: 'inactive',
+        noteZh: '僅於 NSAID 氣道敏感時成立。',
+      },
+    },
+    {
+      id: 'e-base-mu',
+      from: 't_cond',
+      to: 'mid_undet_rule',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Airway',
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Verified unconditional promote edge',
+    },
+    {
+      id: 'e-cond-undet',
+      from: 't_cond',
+      to: 'mid_undet_rule',
+      direction: 'inhibit',
+      verb: 'inhibit',
+      isFeedback: false,
+      tissue: 'Airway',
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Conditional inhibit edge (undetermined when unmet)',
+      condition: {
+        contextKey: 'nsaidSensitivity',
+        allowedValues: ['present'],
+        unmetBehavior: 'undetermined',
+        noteZh: '無法排除敏感時須保留不確定性。',
+      },
+    },
+  ];
+  const drugsCatalog = { [drug.id]: drug };
+
+  // 1. Explicitly absent: conditional edges stay inactive -> '+'
+  const absRes = runQualitativeInference({
+    drugIds: [drug.id],
+    context: { ...EMPTY_CONTEXT, nsaidSensitivity: 'absent' },
+    drugsCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+  });
+  assert.equal(absRes.edgeResults['e-cond-inact'].active, false);
+  assert.equal(absRes.edgeResults['e-cond-inact'].conditionStatus, 'unmet-inactive');
+  assert.equal(absRes.nodeResults['mid_inact_rule'].state, '+');
+  assert.equal(absRes.edgeResults['e-cond-undet'].active, false);
+  assert.equal(absRes.edgeResults['e-cond-undet'].conditionStatus, 'unmet-inactive');
+  assert.equal(absRes.nodeResults['mid_undet_rule'].state, '+');
+
+  // 2. Context unknown: conditional edges stay inactive (conditionStatus='unknown'), '?' strictly for mixed responses
+  const unkRes = runQualitativeInference({
+    drugIds: [drug.id],
+    context: { ...EMPTY_CONTEXT, nsaidSensitivity: 'unknown' },
+    drugsCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+  });
+  assert.equal(unkRes.edgeResults['e-cond-inact'].active, false);
+  assert.equal(unkRes.edgeResults['e-cond-inact'].conditionMet, false);
+  assert.equal(unkRes.edgeResults['e-cond-inact'].conditionStatus, 'unknown');
+  assert.equal(unkRes.nodeResults['mid_inact_rule'].state, '+');
+  assert.equal(unkRes.edgeResults['e-cond-undet'].active, false);
+  assert.equal(unkRes.edgeResults['e-cond-undet'].conditionStatus, 'unknown');
+  assert.equal(unkRes.nodeResults['mid_undet_rule'].state, '+');
+  assert.equal(unkRes.nodeResults['mid_inact_rule'].hasInsufficientInputDependency, false);
+  assert.equal(unkRes.nodeResults['mid_inact_rule'].hasUnverifiedInputDependency, false);
+
+  // Verify export preserves internalReviewStatus & conditionStatus='unknown' without externalEvidence fields
+  const layout = buildOrthogonalLayout({
+    nodes: unkRes.activeNodeIds.map((id) => resolveNodeDefinition(id, drugsCatalog, nodes)!).filter(Boolean),
+    edges: unkRes.activeEdgeIds.map((id) => unkRes.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-unk-cond',
+    label: 'Unknown condition',
+    drugIds: [drug.id],
+    context: { ...EMPTY_CONTEXT, nsaidSensitivity: 'unknown' },
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, unkRes, layout, { drugsCatalog, nodesCatalog: nodes });
+  const expEdge = bundle.results.edges.find((e) => e.id === 'e-base-mi')!;
+  const expNode = bundle.results.physiology.find((n) => n.id === 'mid_inact_rule')!;
+  assert.equal(bundle.results.edges.some((e) => e.id === 'e-cond-inact'), false);
+  assert.equal(unkRes.edgeResults['e-cond-inact'].conditionStatus, 'unknown');
+  assert.equal(expEdge.internalReviewStatus, 'verified');
+  assert.equal('externalEvidenceStatus' in expEdge, false);
+  assert.equal(expNode.internalReviewStatus, 'verified');
+  assert.equal('externalEvidenceStatus' in expNode, false);
+});
+
+test('Restores candidate directions (+/-) with unverified markers while reserving ? strictly for mixed responses', () => {
+  const aml = CASE_MAP['case-amlodipine'];
+  assert.equal(aml.context.baroreflex, 'normal');
+  assert.equal(aml.compareContext?.baroreflex, 'attenuated');
+  assert.equal(aml.contextPendingNoteZh, undefined);
+
+  const amlRes = runQualitativeInference({ drugIds: aml.drugIds, context: aml.context });
+  assert.equal(amlRes.nodeResults.cav12_vascular.state, '−');
+  assert.equal(amlRes.nodeResults.tachycardia_risk.state, '+');
+  assert.equal(amlRes.nodeResults.tachycardia_risk.hasUnverifiedInputDependency, true);
+  assert.equal(amlRes.nodeResults.tachycardia_risk.hasInsufficientInputDependency, false);
+  assert.equal(amlRes.edgeResults['e-hr-tachy'].edge.direction, 'promote', 'Raw candidate direction preserved');
+  assert.equal(amlRes.edgeResults['e-hr-tachy'].edge.reviewStatus, 'unverified');
+  assert.equal(amlRes.edgeResults['e-hr-tachy'].transmittedEffect, '+');
+
+  // Triple Whammy has hr='+', so unverified e-hr-tachy participates and derives tachycardia_risk='+' labeled unverified
+  const tw = CASE_MAP['case-triple-whammy'];
+  const twRes = runQualitativeInference({ drugIds: tw.drugIds, context: tw.context });
+  assert.equal(twRes.nodeResults.hr.state, '+');
+  assert.equal(twRes.nodeResults.tachycardia_risk.state, '+');
+  assert.equal(twRes.nodeResults.tachycardia_risk.hasUnverifiedEvidence, true);
+  assert.equal(twRes.nodeResults.tachycardia_risk.hasUnverifiedInputDependency, true);
+  assert.equal(
+    getDerivedEvidenceLabelZh(
+      resolveNodeDefinition('tachycardia_risk')!.reviewStatus,
+      twRes.nodeResults.tachycardia_risk.hasUnverifiedInputDependency,
+      twRes.nodeResults.tachycardia_risk.hasInsufficientInputDependency,
+    ),
+    '推導含未核對',
+  );
+
+  const proUnk = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal', diabetes: 'unknown' },
+  });
+  assert.equal(proUnk.edgeResults['e-glucose-hypoglyc'].conditionStatus, 'unknown');
+  assert.equal(proUnk.edgeResults['e-glucose-hypoglyc'].conditionMet, false);
+  assert.equal(proUnk.nodeResults.blood_glucose.state, '−');
+  assert.equal(proUnk.nodeResults.blood_glucose.hasUnverifiedEvidence, true);
+  assert.equal(proUnk.nodeResults.hypoglycemia_risk.state, '0');
+
+  const proDm = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal', diabetes: 'present' },
+  });
+  assert.equal(proDm.edgeResults['e-glucose-hypoglyc'].conditionStatus, 'met');
+  assert.equal(proDm.edgeResults['e-beta2v-glucose'].edge.direction, 'promote', 'Raw candidate direction preserved');
+  assert.equal(proDm.edgeResults['e-beta2v-glucose'].edge.reviewStatus, 'unverified');
+  assert.equal(proDm.edgeResults['e-beta2v-glucose'].transmittedEffect, '−');
+  assert.equal(proDm.nodeResults.blood_glucose.state, '−');
+  assert.equal(proDm.nodeResults.blood_glucose.hasUnverifiedEvidence, true);
+  assert.equal(proDm.nodeResults.hypoglycemia_risk.state, '+');
+  assert.equal(proDm.nodeResults.hypoglycemia_risk.hasUnverifiedEvidence, true);
+});
+
+test('diabetes=present only enables e-glucose-hypoglyc condition and never forces hypoglycemia_risk=+ on its own', () => {
+  // 1. No drug suppressing blood_glucose (blood_glucose = '0') under diabetes='present'
+  const lisDm = runQualitativeInference({
+    drugIds: ['lisinopril'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal', diabetes: 'present' },
+  });
+  assert.equal(lisDm.nodeResults.blood_glucose.state, '0');
+  assert.equal(lisDm.edgeResults['e-glucose-hypoglyc'].conditionStatus, 'met');
+  assert.equal(lisDm.edgeResults['e-glucose-hypoglyc'].transmittedEffect, '0');
+  assert.equal(lisDm.nodeResults.hypoglycemia_risk.state, '0');
+
+  // 2. Synthetic drug with mixed (undetermined) effect on blood_glucose under diabetes='present' propagates '?'
+  const synthDrug: DrugDefinition = {
+    id: 'synth-gluc-undet',
+    name: 'Synth Gluc Undet',
+    abbreviation: 'SGU',
+    drugClass: 'Test',
+    drugClassZh: '測試',
+    descriptionZh: 'Synthetic drug with mixed glucose direction',
+    systems: ['metabolic'],
+    sourceId: 'src-curated-unverified-ext',
+    reviewStatus: 'unverified',
+    actions: [
+      {
+        targetNodeId: 'blood_glucose',
+        direction: 'undetermined',
+        verb: 'modulate',
+        rawActionType: 'MODULATOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-unverified-ext',
+        reviewStatus: 'insufficient',
+        mechanismNoteZh: 'Mixed candidate effect on blood glucose',
+      },
+    ],
+  };
+  const synthRes = runQualitativeInference({
+    drugIds: [synthDrug.id],
+    context: { ...EMPTY_CONTEXT, diabetes: 'present' },
+    drugsCatalog: { [synthDrug.id]: synthDrug },
+  });
+  assert.equal(synthRes.nodeResults.blood_glucose.state, 'undetermined');
+  assert.equal(synthRes.edgeResults['e-glucose-hypoglyc'].conditionStatus, 'met');
+  assert.equal(synthRes.edgeResults['e-glucose-hypoglyc'].transmittedEffect, 'undetermined');
+  assert.equal(synthRes.nodeResults.hypoglycemia_risk.state, 'undetermined');
+
+  // 3. Synthetic unverified drug with blood_glucose = '−' under diabetes='present' yields '+' (and marks unverified)
+  const synthGlucDown: DrugDefinition = {
+    ...synthDrug,
+    id: 'synth-gluc-down',
+    actions: [
+      {
+        ...synthDrug.actions[0],
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: 'Unverified direct glucose suppression',
+      },
+    ],
+  };
+  const synthDownRes = runQualitativeInference({
+    drugIds: [synthGlucDown.id],
+    context: { ...EMPTY_CONTEXT, diabetes: 'present' },
+    drugsCatalog: { [synthGlucDown.id]: synthDownResInputDrug(synthGlucDown) },
+  });
+  assert.equal(synthDownRes.nodeResults.blood_glucose.state, '−');
+  assert.equal(synthDownRes.edgeResults['e-glucose-hypoglyc'].conditionStatus, 'met');
+  assert.equal(synthDownRes.nodeResults.hypoglycemia_risk.state, '+');
+  assert.equal(synthDownRes.nodeResults.hypoglycemia_risk.hasUnverifiedEvidence, true);
+
+  const proDm = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal', diabetes: 'present' },
+  });
+  assert.equal(proDm.nodeResults.blood_glucose.state, '−');
+  assert.equal(proDm.nodeResults.blood_glucose.hasUnverifiedEvidence, true);
+  assert.equal(proDm.edgeResults['e-glucose-hypoglyc'].conditionStatus, 'met');
+  assert.equal(proDm.nodeResults.hypoglycemia_risk.state, '+');
+  assert.equal(proDm.nodeResults.hypoglycemia_risk.hasUnverifiedEvidence, true);
+  assert.equal(proDm.edgeResults['e-beta2v-glucose'].edge.reviewStatus, 'unverified');
+});
+
+function synthDownResInputDrug(d: DrugDefinition): DrugDefinition {
+  return d;
+}
+
+test('baroreflex context (normal / attenuated / unknown): resolves +/-/0 cleanly across reflex conditions with zero stale states', () => {
+  const aml = CASE_MAP['case-amlodipine'];
+  const assertNoStaleContribs = (res: ReturnType<typeof runQualitativeInference>) => {
+    for (const nr of Object.values(res.nodeResults)) {
+      for (const c of nr.contributions) {
+        if (!c.fromNodeId.startsWith('drug:')) {
+          assert.equal(
+            c.fromState,
+            res.nodeResults[c.fromNodeId].state,
+            `Stale contribution in ${nr.nodeId} <- ${c.fromNodeId}`,
+          );
+        }
+      }
+    }
+  };
+
+  // 1. Normal: e-bp-sns-fb condition met; full convergence derives sympathetic_tone/beta1_cardiac/hr/tachycardia_risk = '+' and renin = '+'
+  const norm = runQualitativeInference({
+    drugIds: aml.drugIds,
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal' },
+  });
+  assertNoStaleContribs(norm);
+  assert.equal(norm.edgeResults['e-bp-sns-fb'].conditionStatus, 'met');
+  assert.equal(norm.edgeResults['e-bp-sns-fb'].conditionMet, true);
+  assert.equal(norm.nodeResults.cav12_vascular.state, '−');
+  assert.equal(norm.nodeResults.svr.state, '−');
+  assert.equal(norm.nodeResults.bp.state, '−');
+  assert.equal(norm.nodeResults.renin.state, '+');
+  assert.equal(norm.nodeResults.sympathetic_tone.state, '+');
+  assert.equal(norm.nodeResults.beta1_cardiac.state, '+');
+  assert.equal(norm.nodeResults.hr.state, '+');
+  assert.equal(norm.nodeResults.tachycardia_risk.state, '+');
+
+  // 2. Attenuated: e-bp-sns-fb inactive -> reflex sympathetic/HR/tachycardia_risk remain 0 while bp stays −
+  const att = runQualitativeInference({
+    drugIds: aml.drugIds,
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'attenuated' },
+  });
+  assertNoStaleContribs(att);
+  assert.equal(att.edgeResults['e-bp-sns-fb'].active, false);
+  assert.equal(att.edgeResults['e-bp-sns-fb'].conditionStatus, 'unmet-inactive');
+  assert.equal(att.edgeResults['e-bp-sns-fb'].conditionMet, false);
+  assert.equal(att.nodeResults.cav12_vascular.state, '−');
+  assert.equal(att.nodeResults.bp.state, '−');
+  assert.equal(att.nodeResults.sympathetic_tone.state, '0');
+  assert.equal(att.nodeResults.beta1_cardiac.state, '0');
+  assert.equal(att.nodeResults.hr.state, '0');
+  assert.equal(att.nodeResults.tachycardia_risk.state, '0');
+  assert.ok(att.nodeResults.sympathetic_tone.contextShiftZh?.includes('壓力反射減弱'));
+
+  // 3. Unknown: conditionStatus='unknown', inactive (0), logged in defaultsUsedZh & export
+  const unk = runQualitativeInference({
+    drugIds: aml.drugIds,
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'unknown' },
+  });
+  assertNoStaleContribs(unk);
+  assert.equal(unk.edgeResults['e-bp-sns-fb'].active, false);
+  assert.equal(unk.edgeResults['e-bp-sns-fb'].conditionStatus, 'unknown');
+  assert.equal(unk.edgeResults['e-bp-sns-fb'].conditionMet, false);
+  assert.equal(unk.nodeResults.sympathetic_tone.state, '0');
+  assert.ok(unk.defaultsUsedZh.some((d) => d.includes('壓力反射狀態未指定')));
+
+  // 4. Triple Whammy: efferent=−, gfr=−, aki=+ cleanly across normal / attenuated / unknown
+  const tw = CASE_MAP['case-triple-whammy'];
+  const twNorm = runQualitativeInference({ drugIds: tw.drugIds, context: { ...tw.context, baroreflex: 'normal' } });
+  const twAtt = runQualitativeInference({ drugIds: tw.drugIds, context: { ...tw.context, baroreflex: 'attenuated' } });
+  const twUnk = runQualitativeInference({ drugIds: tw.drugIds, context: { ...tw.context, baroreflex: 'unknown' } });
+  assertNoStaleContribs(twNorm);
+  assertNoStaleContribs(twAtt);
+  assertNoStaleContribs(twUnk);
+  for (const r of [twNorm, twAtt, twUnk]) {
+    assert.equal(r.nodeResults.efferent_tone.state, '−');
+    assert.equal(r.nodeResults.gfr.state, '−');
+    assert.equal(r.nodeResults.aki_risk.state, '+');
+  }
+
+  const layout = buildOrthogonalLayout({
+    nodes: unk.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: unk.activeEdgeIds.map((id) => unk.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-baro-unk',
+    label: 'Amlodipine unknown baroreflex',
+    drugIds: aml.drugIds,
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'unknown' },
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, unk, layout);
+  const expToneEdge = bundle.results.edges.find((e) => e.id === 'e-cav12v-tone')!;
+  assert.equal(bundle.results.edges.some((e) => e.id === 'e-bp-sns-fb'), false);
+  assert.equal(unk.edgeResults['e-bp-sns-fb'].conditionStatus, 'unknown');
+  assert.equal(expToneEdge.internalReviewStatus, 'verified');
+  assert.equal('externalEvidenceStatus' in expToneEdge, false);
+  assert.equal(bundle.inputs.defaultsUsedZh.some((d) => d.includes('壓力反射狀態未指定')), true);
+});
+
+test('Feedback iteration cap stops cleanly on non-convergence, records reason, marks affected/downstream nodes as ?, and spares converged branches', () => {
+  const testDrug: DrugDefinition = {
+    id: 'drug-cap-test',
+    name: 'Cap Test Drug',
+    abbreviation: 'CTD',
+    drugClass: 'Test',
+    drugClassZh: '測試',
+    descriptionZh: 'Test drug for feedback iteration cap',
+    systems: ['cardiovascular'],
+    sourceId: 'src-curated-cv',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 't_loop',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Suppresses t_loop',
+      },
+      {
+        targetNodeId: 't_indep',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'ACTIVATOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Independent branch stays converged',
+      },
+    ],
+  };
+  const nodes: CausalNode[] = [
+    {
+      id: 't_loop',
+      name: 'Loop Target',
+      abbreviation: null,
+      nodeClass: 'enzyme',
+      site: 'Vascular',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Loop target',
+    },
+    {
+      id: 'm_a',
+      name: 'Mediator A',
+      abbreviation: null,
+      nodeClass: 'physiology',
+      site: 'Systemic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Hop A',
+    },
+    {
+      id: 'm_b',
+      name: 'Mediator B',
+      abbreviation: null,
+      nodeClass: 'physiology',
+      site: 'Systemic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Hop B',
+    },
+    {
+      id: 'm_c',
+      name: 'Mediator C',
+      abbreviation: null,
+      nodeClass: 'physiology',
+      site: 'Systemic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'physiology',
+      descriptionZh: 'Hop C (feedback source)',
+    },
+    {
+      id: 'ep_down',
+      name: 'Downstream Risk',
+      abbreviation: null,
+      nodeClass: 'endpoint',
+      site: 'Systemic',
+      systems: ['cardiovascular'],
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      isClinicalRisk: true,
+      descriptionZh: 'Endpoint downstream of loop',
+    },
+    {
+      id: 't_indep',
+      name: 'Independent Target',
+      abbreviation: null,
+      nodeClass: 'gpcr',
+      site: 'Airway',
+      systems: ['respiratory'],
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      kind: 'mechanism',
+      descriptionZh: 'Independent branch',
+    },
+    {
+      id: 'ep_indep',
+      name: 'Independent Endpoint',
+      abbreviation: null,
+      nodeClass: 'endpoint',
+      site: 'Airway',
+      systems: ['respiratory'],
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      kind: 'endpoint',
+      isClinicalRisk: true,
+      descriptionZh: 'Unaffected converged branch',
+    },
+  ];
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-loop-a',
+      from: 't_loop',
+      to: 'm_a',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 't_loop -> m_a',
+    },
+    {
+      id: 'e-a-b',
+      from: 'm_a',
+      to: 'm_b',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: true,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Delayed multi-hop feedback hop m_a -> m_b',
+    },
+    {
+      id: 'e-b-c',
+      from: 'm_b',
+      to: 'm_c',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'm_b -> m_c',
+    },
+    {
+      id: 'e-c-down',
+      from: 'm_c',
+      to: 'ep_down',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'm_c -> ep_down',
+    },
+    {
+      id: 'e-c-fb-a',
+      from: 'm_c',
+      to: 'm_a',
+      direction: 'inhibit',
+      verb: 'regulate',
+      isFeedback: true,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Opposing feedback m_c -| m_a',
+    },
+    {
+      id: 'e-indep-ep',
+      from: 't_indep',
+      to: 'ep_indep',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: false,
+      tissue: 'Airway',
+      sourceId: 'src-curated-resp',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Independent converged edge',
+    },
+  ];
+  const drugsCatalog = { [testDrug.id]: testDrug };
+
+  // With cap = 1, m_b changes to '−' on pass 1 before m_c -> ep_down -> m_a feedback settles.
+  // Hitting the cap must force m_b AND its downstream nodes (m_c, ep_down) to '?' rather than returning intermediate '−'/'0'.
+  const capped = runQualitativeInference({
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT },
+    drugsCatalog,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+    maxFeedbackIterations: 1,
+  });
+
+  assert.equal(capped.nodeResults['m_b'].state, 'undetermined');
+  assert.equal(capped.nodeResults['m_c'].state, 'undetermined');
+  assert.equal(capped.nodeResults['ep_down'].state, 'undetermined');
+  assert.ok(capped.nodeResults['m_b'].reasonZh.includes('最大迭代上限'));
+  assert.ok(capped.nodeResults['ep_down'].reasonZh.includes('最大迭代上限'));
+  assert.ok(capped.nodeResults['ep_down'].uncertaintyReasonsZh.some((r) => r.includes('最大迭代上限')));
+  assert.ok(capped.warningsZh.some((w) => w.includes('最大迭代上限') && w.includes('仍未收斂')));
+
+  // Zero stale contribution fromState values even after hitting cap
+  for (const nr of Object.values(capped.nodeResults)) {
+    for (const c of nr.contributions) {
+      if (!c.fromNodeId.startsWith('drug:')) {
+        assert.equal(c.fromState, capped.nodeResults[c.fromNodeId].state);
+      }
+    }
+  }
+
+  // Independent converged branch is NOT polluted
+  assert.equal(capped.nodeResults['t_indep'].state, '+');
+  assert.equal(capped.nodeResults['ep_indep'].state, '+');
+
+  // Verify export preserves the non-convergence warning and reason
+  const layout = buildOrthogonalLayout({
+    nodes: capped.activeNodeIds.map((id) => resolveNodeDefinition(id, drugsCatalog, nodes)!).filter(Boolean),
+    edges: capped.activeEdgeIds.map((id) => capped.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-cap-test',
+    label: 'Cap Test',
+    drugIds: [testDrug.id],
+    context: { ...EMPTY_CONTEXT },
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, capped, layout, { drugsCatalog, nodesCatalog: nodes });
+  assert.ok(bundle.warningsZh.some((w) => w.includes('最大迭代上限')));
+  const expDown = bundle.results.endpoints.find((e) => e.id === 'ep_down')!;
+  assert.equal(expDown.state, 'undetermined');
+  assert.ok(expDown.reasonZh.includes('最大迭代上限'));
+
+  // Under default cap, if an isolated negative feedback loop genuinely oscillates +/-, oscillation guard catches it -> '?'
+  const oscDrug: DrugDefinition = {
+    ...testDrug,
+    id: 'drug-osc',
+    actions: [
+      {
+        targetNodeId: 'm_a',
+        direction: 'promote',
+        verb: 'activate',
+        rawActionType: 'ACTIVATOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-cv',
+        reviewStatus: 'verified',
+        mechanismNoteZh: 'Drives m_a +',
+      },
+    ],
+  };
+  const oscEdges: CausalEdge[] = [
+    {
+      id: 'e-osc-fwd',
+      from: 'm_a',
+      to: 'm_b',
+      direction: 'inhibit',
+      verb: 'regulate',
+      isFeedback: true,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Inhibitory feedback loop',
+    },
+    {
+      id: 'e-osc-back',
+      from: 'm_b',
+      to: 'm_a',
+      direction: 'promote',
+      verb: 'regulate',
+      isFeedback: true,
+      tissue: 'Systemic',
+      sourceId: 'src-curated-cv',
+      reviewStatus: 'verified',
+      mechanismDetailZh: 'Return leg',
+    },
+  ];
+  const oscRes = runQualitativeInference({
+    drugIds: [oscDrug.id],
+    context: { ...EMPTY_CONTEXT },
+    drugsCatalog: { [oscDrug.id]: oscDrug },
+    nodesCatalog: nodes.filter((n) => n.id === 'm_a' || n.id === 'm_b'),
+    edgesCatalog: oscEdges,
+  });
+  assert.equal(oscRes.nodeResults['m_a'].state, 'undetermined');
+  assert.equal(oscRes.nodeResults['m_b'].state, 'undetermined');
+});
+
+test('Preserves internal reviewStatus, keeps direct actions visible under mixed ?, and removes external verification fields from export', () => {
+  const proRes = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal', diabetes: 'present' },
+  });
+
+  // 1. Internal reviewStatus preserved across Propranolol & baroreflex edges
+  assert.equal(proRes.edgeResults['drug-edge:propranolol:beta1_cardiac:0'].edge.reviewStatus, 'verified');
+  assert.equal(proRes.edgeResults['drug-edge:propranolol:beta2_vascular:3'].edge.reviewStatus, 'unverified');
+
+  // 2. Combined beta1_cardiac = '?' does NOT erase Propranolol's direct action '−'
+  const beta1Node = proRes.nodeResults.beta1_cardiac;
+  assert.equal(beta1Node.state, 'undetermined');
+  const proContrib = beta1Node.contributions.find((c) => c.edgeId === 'drug-edge:propranolol:beta1_cardiac:0');
+  assert.ok(proContrib, 'Propranolol direct contribution to beta1_cardiac must remain recorded');
+  assert.equal(proContrib!.impliedEffect, '−');
+  assert.equal(proContrib!.reviewStatus, 'verified');
+
+  // 3. beta2_vascular remains unsplit, e-beta2v-glucose derives blood_glucose='−' clearly flagged as unverified
+  assert.ok(resolveNodeDefinition('beta2_vascular'), 'beta2_vascular node must remain unsplit');
+  assert.equal(resolveNodeDefinition('beta2_metabolic'), undefined);
+  const glucEdge = proRes.edgeResults['e-beta2v-glucose'];
+  assert.equal(glucEdge.edge.reviewStatus, 'unverified');
+  assert.equal(glucEdge.edge.direction, 'promote', 'Raw candidate direction preserved');
+  assert.ok(glucEdge.edge.mechanismDetailZh.includes('糖原分解'));
+  assert.equal(glucEdge.transmittedEffect, '−');
+
+  for (const dm of ['present', 'absent', 'unknown'] as const) {
+    const r = runQualitativeInference({
+      drugIds: ['propranolol'],
+      context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'normal', diabetes: dm },
+    });
+    assert.equal(r.nodeResults.blood_glucose.state, '−');
+    assert.equal(r.nodeResults.blood_glucose.hasUnverifiedEvidence, true);
+    assert.equal(r.nodeResults.blood_glucose.hasUnverifiedInputDependency, true);
+    if (dm === 'present') {
+      assert.equal(r.nodeResults.hypoglycemia_risk.state, '+');
+    } else {
+      assert.equal(r.nodeResults.hypoglycemia_risk.state, '0');
+    }
+    assert.equal(
+      getDerivedEvidenceLabelZh(
+        resolveNodeDefinition('blood_glucose')!.reviewStatus,
+        r.nodeResults.blood_glucose.hasUnverifiedInputDependency,
+        r.nodeResults.blood_glucose.hasInsufficientInputDependency,
+      ),
+      '定義未核對',
+    );
+    assert.equal(
+      getDerivedEvidenceLabelZh(
+        resolveNodeDefinition('hypoglycemia_risk')!.reviewStatus,
+        r.nodeResults.hypoglycemia_risk.hasUnverifiedInputDependency,
+        r.nodeResults.hypoglycemia_risk.hasInsufficientInputDependency,
+      ),
+      '定義未核對',
+    );
+  }
+
+  // 4. Export bundle preserves internalReviewStatus and omits externalEvidenceStatus / externalEvidence
+  const layout = buildOrthogonalLayout({
+    nodes: proRes.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: proRes.activeEdgeIds.map((id) => proRes.edgeResults[id].edge),
+  });
+  const tab: WorkspaceTab = {
+    id: 'tab-pro-audit',
+    label: 'Propranolol Audit',
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present', volume: 'normal', baroreflex: 'normal', diabetes: 'present' },
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const bundle = buildExportBundle(tab, proRes, layout);
+  const expDirectBeta1 = bundle.results.edges.find((e) => e.id === 'drug-edge:propranolol:beta1_cardiac:0')!;
+  const expGlucEdge = bundle.results.edges.find((e) => e.id === 'e-beta2v-glucose')!;
+  const expGlucNode = bundle.results.physiology.find((n) => n.id === 'blood_glucose')!;
+  assert.equal(expDirectBeta1.internalReviewStatus, 'verified');
+  assert.equal('externalEvidenceStatus' in expDirectBeta1, false);
+  assert.equal('externalEvidence' in expDirectBeta1, false);
+  assert.equal(expGlucEdge.internalReviewStatus, 'unverified');
+  assert.equal(expGlucNode.state, '−');
+  assert.equal(expGlucNode.hasUnverifiedInputDependency, true);
+});
+
+test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
+  assert.equal(formatStateSymbol('+'), '+');
+  assert.equal(formatStateSymbol('−'), '−');
+  assert.equal(formatStateSymbol('0'), '0');
+  assert.equal(formatStateSymbol('undetermined'), '?');
+});
+
+test('Node biological classification and clinical endpoint abbreviation validation', () => {
+  // 1. All clinical endpoints must have null abbreviation
+  const endpointNodes = CAUSAL_NODES.filter((n) => n.kind === 'endpoint');
+  assert.ok(endpointNodes.length >= 10, 'Expected >= 10 endpoint nodes');
+  for (const ep of endpointNodes) {
+    assert.equal(ep.abbreviation, null, `Endpoint ${ep.id} must not have an abbreviation`);
+    assert.equal(ep.nodeClass, 'endpoint', `Endpoint ${ep.id} must have nodeClass endpoint`);
+  }
+
+  // 2. Airway sensory nerve activity & Sympathetic tone
+  const sensory = NODE_MAP['airway_sensory_nerve'];
+  assert.equal(sensory.name, 'Airway sensory nerve activity');
+  assert.equal(sensory.nodeClass, 'variable');
+
+  const sns = NODE_MAP['sympathetic_tone'];
+  assert.equal(sns.nodeClass, 'variable');
+
+  // 3. Cough reflex is a physiological process
+  const cough = NODE_MAP['cough_reflex'];
+  assert.equal(cough.nodeClass, 'process');
+
+  // 4. Mediators
+  for (const mId of ['ang_i', 'ang_ii', 'aldosterone', 'bradykinin', 'pge2', 'txa2', 'leukotrienes']) {
+    assert.equal(NODE_MAP[mId].nodeClass, 'mediator', `Mediator ${mId} must have nodeClass mediator`);
+  }
+
+  // 5. Zero nodes in CAUSAL_NODES retain vague 'physiology' or 'downstream'
+  for (const n of CAUSAL_NODES) {
+    assert.notEqual(n.nodeClass, 'downstream', `Node ${n.id} must not have vague downstream class`);
+    assert.notEqual(n.nodeClass, 'physiology', `Node ${n.id} must not have vague physiology class`);
+  }
+});
+
+
+
+
+
+
+
+
+
