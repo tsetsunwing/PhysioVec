@@ -4394,6 +4394,93 @@ test('Neurology library: pyridostigmine raises muscle strength; baclofen lowers 
   assert.equal(pyr.nodeResults.cognitive_benefit.state, 'undetermined');
 });
 
+test('Pain-anaesthesia library: morphine lowers nociceptive drive; paracetamol raises analgesia without COX nodes; sumatriptan lowers migraine drive', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const mor = runQualitativeInference({ drugIds: ['morphine'], context, calculationMode: 'primary' });
+  assert.equal(mor.nodeResults.mu_opioid_analgesia.state, '+');
+  assert.equal(mor.nodeResults.nociceptive_drive.state, '−');
+  assert.equal(mor.nodeResults.analgesia_benefit.state, '+');
+  assert.equal(mor.nodeResults.respiratory_drive.state, '−');
+  assert.equal(mor.nodeResults.respiratory_depression_risk.state, '+');
+  assert.equal(mor.nodeResults.mu_opioid_gut.state, '+');
+  assert.equal(mor.nodeResults.gut_motility.state, '−');
+  assert.equal(mor.nodeResults.constipation_risk.state, '+');
+  assert.equal(mor.activeNodeIds.includes('mu_opioid_cough'), false);
+  assert.equal(mor.activeNodeIds.includes('mu_opioid_cns'), false);
+
+  const pcm = runQualitativeInference({ drugIds: ['paracetamol'], context, calculationMode: 'primary' });
+  assert.equal(pcm.nodeResults.paracetamol_cns_action.state, '+');
+  assert.equal(pcm.nodeResults.nociceptive_drive.state, '−');
+  assert.equal(pcm.nodeResults.analgesia_benefit.state, '+');
+  assert.equal(pcm.activeNodeIds.includes('cox_kidney'), false);
+  assert.equal(pcm.activeNodeIds.includes('cox_gi'), false);
+  assert.equal(pcm.activeNodeIds.includes('respiratory_drive'), false);
+
+  const sum = runQualitativeInference({ drugIds: ['sumatriptan'], context, calculationMode: 'primary' });
+  assert.equal(sum.nodeResults.ht1bd_cranial.state, '+');
+  assert.equal(sum.nodeResults.migraine_drive.state, '−');
+  assert.equal(sum.nodeResults.migraine_relief_benefit.state, '+');
+  assert.equal(sum.nodeResults.coronary_flow.state, '−');
+  assert.equal(sum.nodeResults.myocardial_ischemia_risk.state, '+');
+  assert.equal(sum.activeNodeIds.includes('ht2a_cns'), false);
+});
+
+test('Pain-anaesthesia library: propofol and sevoflurane raise anaesthetic depth; rocuronium lowers muscle strength', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const pro = runQualitativeInference({ drugIds: ['propofol'], context, calculationMode: 'primary' });
+  assert.equal(pro.nodeResults.gaba_anaesthesia.state, '+');
+  assert.equal(pro.nodeResults.anaesthetic_depth.state, '+');
+  assert.equal(pro.nodeResults.general_anaesthesia_benefit.state, '+');
+  assert.equal(pro.nodeResults.alertness.state, '−');
+  assert.equal(pro.nodeResults.sedation_risk.state, '+');
+  assert.equal(pro.nodeResults.respiratory_drive.state, '−');
+  assert.equal(pro.nodeResults.respiratory_depression_risk.state, '+');
+  assert.equal(pro.nodeResults.vascular_tone.state, '−');
+  assert.equal(pro.nodeResults.bp.state, '−');
+  assert.equal(pro.activeNodeIds.includes('gaba_a'), false);
+
+  const sev = runQualitativeInference({ drugIds: ['sevoflurane'], context, calculationMode: 'primary' });
+  assert.equal(sev.nodeResults.volatile_anaesthetic_action.state, '+');
+  assert.equal(sev.nodeResults.anaesthetic_depth.state, '+');
+  assert.equal(sev.nodeResults.general_anaesthesia_benefit.state, '+');
+  assert.equal(sev.nodeResults.respiratory_depression_risk.state, '+');
+  assert.equal(sev.activeNodeIds.includes('gaba_a'), false);
+  assert.equal(sev.activeNodeIds.includes('gaba_anaesthesia'), false);
+
+  const roc = runQualitativeInference({ drugIds: ['rocuronium_bromide'], context, calculationMode: 'primary' });
+  assert.equal(roc.nodeResults.nachr_nmj.state, '−');
+  assert.equal(roc.nodeResults.muscle_strength.state, '−');
+  assert.equal(roc.nodeResults.neuromuscular_block_benefit.state, '+');
+  assert.equal(roc.nodeResults.myasthenia_control_benefit.state, '−');
+  assert.equal(roc.activeNodeIds.includes('nachr_alpha4beta2'), false);
+  assert.equal(roc.activeNodeIds.includes('nmj_cholinergic_transmission'), false);
+  assert.equal(roc.activeNodeIds.includes('gut_motility'), false);
+});
+
+test('Pain-anaesthesia library: lignocaine and amethocaine lower nerve conduction; inhaled nitric oxide lowers pulmonary vascular resistance', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const lig = runQualitativeInference({ drugIds: ['lignocaine'], context, calculationMode: 'primary' });
+  assert.equal(lig.nodeResults.nav_peripheral.state, '−');
+  assert.equal(lig.nodeResults.peripheral_nerve_conduction.state, '−');
+  assert.equal(lig.nodeResults.local_anaesthesia_benefit.state, '+');
+  assert.equal(lig.nodeResults.nociceptive_drive.state, '−');
+  assert.equal(lig.nodeResults.analgesia_benefit.state, '+');
+  assert.equal(lig.activeNodeIds.includes('nav_cns'), false);
+  assert.equal(lig.activeNodeIds.includes('nav15_cardiac'), false);
+
+  const ame = runQualitativeInference({ drugIds: ['amethocaine_eye'], context, calculationMode: 'primary' });
+  assert.equal(ame.nodeResults.nav_peripheral.state, '−');
+  assert.equal(ame.nodeResults.local_anaesthesia_benefit.state, '+');
+  assert.equal(ame.activeNodeIds.includes('nav_cns'), false);
+
+  const ino = runQualitativeInference({ drugIds: ['nitric_oxide_mixture_medical'], context, calculationMode: 'primary' });
+  assert.equal(ino.nodeResults.inhaled_nitric_oxide_activity.state, '+');
+  assert.equal(ino.nodeResults.pulmonary_vascular_resistance.state, '−');
+  assert.equal(ino.nodeResults.pulmonary_hypertension_relief_benefit.state, '+');
+  assert.equal(ino.activeNodeIds.includes('nitric_oxide'), false);
+  assert.equal(ino.activeNodeIds.includes('cgmp'), false);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
