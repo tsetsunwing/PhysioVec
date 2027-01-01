@@ -4767,6 +4767,134 @@ test('Allergy-immune library: normal immunoglobulin raises IgG and lowers infect
   assert.equal(DRUG_MAP['adrenaline']?.actions.some((a) => a.targetNodeId === 'h1_peripheral'), false);
 });
 
+test('Anti-infective library: amoxycillin, gentamicin and ciprofloxacin lower bacterial viability without host signs or blood pressure', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const amx = runQualitativeInference({ drugIds: ['amoxycillin'], context, calculationMode: 'primary' });
+  assert.equal(amx.nodeResults.bacterial_pbp.state, '−');
+  assert.equal(amx.nodeResults.bacterial_cell_wall_integrity.state, '−');
+  assert.equal(amx.nodeResults.bacterial_viability.state, '−');
+  assert.equal(amx.nodeResults.bacterial_infection_control_benefit.state, '+');
+  assert.equal(amx.activeNodeIds.includes('bp'), false);
+  assert.equal(amx.activeNodeIds.includes('infection_risk'), false);
+  assert.equal(amx.activeNodeIds.includes('fungal_cyp51'), false);
+
+  const gen = runQualitativeInference({ drugIds: ['gentamicin'], context, calculationMode: 'primary' });
+  assert.equal(gen.nodeResults.bacterial_30s.state, '−');
+  assert.equal(gen.nodeResults.bacterial_protein_synthesis.state, '−');
+  assert.equal(gen.nodeResults.bacterial_viability.state, '−');
+  assert.equal(gen.nodeResults.bacterial_infection_control_benefit.state, '+');
+  assert.equal(gen.activeNodeIds.includes('gfr'), false);
+  assert.equal(gen.activeNodeIds.includes('aki_risk'), false);
+  assert.equal(gen.activeNodeIds.includes('bp'), false);
+
+  const cip = runQualitativeInference({ drugIds: ['ciprofloxacin'], context, calculationMode: 'primary' });
+  assert.equal(cip.nodeResults.bacterial_dna_gyrase.state, '−');
+  assert.equal(cip.nodeResults.bacterial_dna_replication.state, '−');
+  assert.equal(cip.nodeResults.bacterial_infection_control_benefit.state, '+');
+  assert.equal(cip.activeNodeIds.includes('ikr_cardiac'), false);
+  assert.equal(cip.activeNodeIds.includes('qt_interval'), false);
+  assert.equal(cip.activeNodeIds.includes('bp'), false);
+
+  const mtx = runQualitativeInference({ drugIds: ['methotrexate'], context, calculationMode: 'primary' });
+  assert.equal(mtx.activeNodeIds.includes('bacterial_pbp'), false);
+  assert.equal(mtx.nodeResults.dihydrofolate_reductase.state, '−');
+});
+
+test('Anti-infective library: antivirals lower viral replication; fluconazole reuses fungal CYP51; clotrimazole keeps vaginal benefit', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const acv = runQualitativeInference({ drugIds: ['acyclovir'], context, calculationMode: 'primary' });
+  assert.equal(acv.nodeResults.viral_dna_polymerase.state, '−');
+  assert.equal(acv.nodeResults.viral_genome_synthesis.state, '−');
+  assert.equal(acv.nodeResults.viral_replication.state, '−');
+  assert.equal(acv.nodeResults.viral_infection_control_benefit.state, '+');
+  assert.equal(acv.activeNodeIds.includes('bp'), false);
+
+  const ose = runQualitativeInference({ drugIds: ['oseltamivir'], context, calculationMode: 'primary' });
+  assert.equal(ose.nodeResults.viral_neuraminidase.state, '−');
+  assert.equal(ose.nodeResults.viral_particle_release.state, '−');
+  assert.equal(ose.nodeResults.viral_replication.state, '−');
+  assert.equal(ose.nodeResults.viral_infection_control_benefit.state, '+');
+  assert.equal(ose.activeNodeIds.includes('viral_dna_polymerase'), false);
+
+  const tc = runQualitativeInference({ drugIds: ['lamivudine_3tc'], context, calculationMode: 'primary' });
+  assert.equal(tc.nodeResults.viral_reverse_transcriptase.state, '−');
+  assert.equal(tc.nodeResults.viral_genome_synthesis.state, '−');
+  assert.equal(tc.nodeResults.viral_infection_control_benefit.state, '+');
+
+  const flcz = runQualitativeInference({ drugIds: ['fluconazole'], context, calculationMode: 'primary' });
+  assert.equal(flcz.nodeResults.fungal_cyp51.state, '−');
+  assert.equal(flcz.nodeResults.fungal_membrane_integrity.state, '−');
+  assert.equal(flcz.nodeResults.vaginal_candidiasis_control_benefit.state, '+');
+  assert.equal(flcz.nodeResults.fungal_infection_control_benefit.state, '+');
+  assert.equal(flcz.activeNodeIds.includes('fungal_glucan_synthase'), false);
+  assert.equal(flcz.activeNodeIds.includes('bp'), false);
+
+  const clt = runQualitativeInference({ drugIds: ['clotrimazole_vaginal'], context, calculationMode: 'primary' });
+  assert.equal(clt.nodeResults.fungal_cyp51.state, '−');
+  assert.equal(clt.nodeResults.fungal_membrane_integrity.state, '−');
+  assert.equal(clt.nodeResults.vaginal_candidiasis_control_benefit.state, '+');
+  assert.equal(clt.nodeResults.fungal_infection_control_benefit.state, '+');
+
+  const amb = runQualitativeInference({ drugIds: ['amphotericin_b'], context, calculationMode: 'primary' });
+  assert.equal(amb.nodeResults.fungal_ergosterol.state, '−');
+  assert.equal(amb.nodeResults.fungal_membrane_integrity.state, '−');
+  assert.equal(amb.nodeResults.fungal_infection_control_benefit.state, '+');
+  assert.equal(amb.activeNodeIds.includes('fungal_cyp51'), false);
+  assert.equal(amb.activeNodeIds.includes('gfr'), false);
+
+  const ani = runQualitativeInference({ drugIds: ['anidulafungin'], context, calculationMode: 'primary' });
+  assert.equal(ani.nodeResults.fungal_glucan_synthase.state, '−');
+  assert.equal(ani.nodeResults.fungal_cell_wall_integrity.state, '−');
+  assert.equal(ani.nodeResults.fungal_infection_control_benefit.state, '+');
+  assert.equal(ani.activeNodeIds.includes('fungal_membrane_integrity'), false);
+});
+
+test('Anti-infective library: antiprotozoals and anthelmintics lower pathogen viability; earlier immune drugs stay unchanged', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const artn = runQualitativeInference({ drugIds: ['artesunate'], context, calculationMode: 'primary' });
+  assert.equal(artn.nodeResults.plasmodial_artemisinin_activation.state, '+');
+  assert.equal(artn.nodeResults.protozoal_viability.state, '−');
+  assert.equal(artn.nodeResults.protozoal_infection_control_benefit.state, '+');
+  assert.equal(artn.activeNodeIds.includes('bp'), false);
+
+  const cqp = runQualitativeInference({ drugIds: ['chloroquine_phosphate'], context, calculationMode: 'primary' });
+  assert.equal(cqp.nodeResults.plasmodial_haem_polymerisation.state, '−');
+  assert.equal(cqp.nodeResults.protozoal_viability.state, '−');
+  assert.equal(cqp.nodeResults.protozoal_infection_control_benefit.state, '+');
+  assert.equal(cqp.activeNodeIds.includes('ikr_cardiac'), false);
+
+  const qnn = runQualitativeInference({ drugIds: ['quinine'], context, calculationMode: 'primary' });
+  assert.equal(qnn.nodeResults.plasmodial_haem_polymerisation.state, '−');
+  assert.equal(qnn.nodeResults.protozoal_infection_control_benefit.state, '+');
+  assert.equal(qnn.activeNodeIds.includes('blood_glucose'), false);
+
+  const albz = runQualitativeInference({ drugIds: ['albendazole'], context, calculationMode: 'primary' });
+  assert.equal(albz.nodeResults.helminth_beta_tubulin.state, '−');
+  assert.equal(albz.nodeResults.helminth_microtubule_function.state, '−');
+  assert.equal(albz.nodeResults.helminth_viability.state, '−');
+  assert.equal(albz.nodeResults.helminth_infection_control_benefit.state, '+');
+
+  const ivm = runQualitativeInference({ drugIds: ['ivermectin'], context, calculationMode: 'primary' });
+  assert.equal(ivm.nodeResults.helminth_glucl.state, '+');
+  assert.equal(ivm.nodeResults.helminth_viability.state, '−');
+  assert.equal(ivm.nodeResults.helminth_infection_control_benefit.state, '+');
+  assert.equal(ivm.activeNodeIds.includes('gaba_a'), false);
+  assert.equal(ivm.activeNodeIds.includes('helminth_beta_tubulin'), false);
+
+  const pzq = runQualitativeInference({ drugIds: ['praziquantel'], context, calculationMode: 'primary' });
+  assert.equal(pzq.nodeResults.helminth_calcium_permeability.state, '+');
+  assert.equal(pzq.nodeResults.helminth_viability.state, '−');
+  assert.equal(pzq.nodeResults.helminth_infection_control_benefit.state, '+');
+
+  const csa = runQualitativeInference({ drugIds: ['cyclosporin_a'], context, calculationMode: 'primary' });
+  assert.equal(csa.nodeResults.infection_risk.state, '+');
+  assert.equal(csa.activeNodeIds.includes('bacterial_viability'), false);
+
+  assert.equal(DRUG_MAP['nirsevimab'], undefined);
+  assert.equal(DRUG_MAP['palivizumab'], undefined);
+  assert.equal(DRUG_MAP['clotrimazole_vaginal']?.actions.some((a) => a.targetNodeId === 'fungal_ergosterol'), false);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
