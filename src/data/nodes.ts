@@ -1733,7 +1733,7 @@ export const CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 2,
-    descriptionZh: '可供凝血因子活化使用之維他命 K。VKOR 維持其循環；外源補充可提高其可利用率。循環下降與外源補充同時出現時，兩條路徑對消。',
+    descriptionZh: '可供凝血因子活化使用之維他命 K。VKOR 維持其循環；外源補充可提高其可利用率。',
   },
   {
     id: 'heparin_molecule',

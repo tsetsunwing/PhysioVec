@@ -5743,7 +5743,7 @@ test('Pathway: warfarin alone lowers vitamin K factors; phytomenadione alone rai
   assert.equal(phy.activeNodeIds.includes('vkor'), false);
 });
 
-test('Pathway: warfarin plus phytomenadione counteract to baseline', () => {
+test('Pathway: warfarin plus phytomenadione stays undetermined when vitamin K inputs oppose', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
   const both = runQualitativeInference({
     drugIds: ['warfarin', 'phytomenadione'],
@@ -5751,13 +5751,11 @@ test('Pathway: warfarin plus phytomenadione counteract to baseline', () => {
     calculationMode: 'primary',
   });
   assert.equal(both.nodeResults.vkor.state, '−');
-  assert.equal(both.nodeResults.vitamin_k.state, '0');
-  assert.equal(both.nodeResults.vitamin_k_factors.state, '0');
-  assert.notEqual(both.nodeResults.vitamin_k_factors.state, 'undetermined');
+  assert.equal(both.nodeResults.vitamin_k.state, 'undetermined');
+  assert.equal(both.nodeResults.vitamin_k_factors.state, 'undetermined');
+  assert.notEqual(both.nodeResults.vitamin_k_factors.state, '0');
   assert.notEqual(both.nodeResults.vitamin_k_factors.state, '+');
-  assert.equal(both.nodeResults.fibrin_clot.state, '0');
-  assert.equal(both.nodeResults.bleeding_risk.state, '0');
-  assert.ok(both.nodeResults.vitamin_k.reasonZh.includes('對消'));
+  assert.equal(both.nodeResults.bleeding_risk.state, 'undetermined');
 });
 
 test('Pathway inference does not reverse unrelated opposing drugs and stores no partner-drug ids', () => {

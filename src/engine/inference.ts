@@ -415,30 +415,6 @@ function resolveNodeStateCore(
     }
   }
 
-  // === Pathway rule: reduced recycling and exogenous replacement counteract to baseline ===
-  const enzymeDown = active.filter(
-    (c) => edgesById[c.edgeId]?.reactionRole === 'enzyme' && c.impliedEffect === '−',
-  );
-  const replacementUp = active.filter(
-    (c) =>
-      Boolean(c.drugId) &&
-      edgesById[c.edgeId]?.rawActionType === 'REPLACEMENT' &&
-      c.impliedEffect === '+',
-  );
-  const directDrugNeg = neg.filter((c) => Boolean(c.drugId));
-  if (
-    enzymeDown.length > 0 &&
-    replacementUp.length > 0 &&
-    directDrugNeg.length === 0 &&
-    explicitUndet.length === 0
-  ) {
-    return {
-      state: '0',
-      reasonZh: `循環酶輸入下降（${enzymeDown.map((c) => c.fromNodeLabel).join('、')}），同時有外源補充（${replacementUp.map((c) => c.drugAbbreviation ?? c.fromNodeLabel).join('、')}）提高此池。兩條路徑對消，合計為 0，不是混合反應 ?。`,
-      uncertaintyReasonsZh: [],
-    };
-  }
-
   // === Special rule 4: Opposing inputs (with or without additional undetermined/insufficient inputs) ===
   if (pos.length > 0 && neg.length > 0) {
     const directDrugNeg = neg.filter((c) => Boolean(c.drugAbbreviation));
