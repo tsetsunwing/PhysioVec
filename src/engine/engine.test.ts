@@ -5693,6 +5693,94 @@ test('Magnitude-limit input keeps a directional rise and does not become mixed ?
   assert.equal(opposing.nodeResults.limit_target.state, 'undetermined');
 });
 
+test('Pathway: heparin alone raises antithrombin; protamine alone does not invent a reversal direction', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const hep = runQualitativeInference({ drugIds: ['heparin'], context, calculationMode: 'primary' });
+  assert.equal(hep.nodeResults.heparin_molecule.state, '+');
+  assert.equal(hep.nodeResults.antithrombin.state, '+');
+  assert.equal(hep.nodeResults.thrombin.state, '−');
+  assert.equal(hep.nodeResults.fibrin_clot.state, '−');
+  assert.equal(hep.nodeResults.bleeding_risk.state, '+');
+
+  const prot = runQualitativeInference({ drugIds: ['protamine_sulphate'], context, calculationMode: 'primary' });
+  assert.equal(prot.nodeResults.protamine_binding.state, '+');
+  assert.equal(prot.nodeResults.heparin_molecule.state, '0');
+  assert.equal(prot.nodeResults.antithrombin.state, '0');
+  assert.notEqual(prot.nodeResults.antithrombin.state, '−');
+  assert.notEqual(prot.nodeResults.antithrombin.state, '+');
+  assert.equal(prot.nodeResults.bleeding_risk.state, '0');
+});
+
+test('Pathway: heparin plus protamine is inferred from heparin molecule and protamine binding', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const both = runQualitativeInference({
+    drugIds: ['heparin', 'protamine_sulphate'],
+    context,
+    calculationMode: 'primary',
+  });
+  assert.equal(both.nodeResults.heparin_molecule.state, '0');
+  assert.equal(both.nodeResults.antithrombin.state, '0');
+  assert.notEqual(both.nodeResults.antithrombin.state, 'undetermined');
+  assert.equal(both.nodeResults.thrombin.state, '0');
+  assert.equal(both.nodeResults.fibrin_clot.state, '0');
+  assert.equal(both.nodeResults.bleeding_risk.state, '0');
+  assert.ok(both.nodeResults.heparin_molecule.reasonZh.includes('中和'));
+});
+
+test('Pathway: warfarin alone lowers vitamin K factors; phytomenadione alone raises them', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const war = runQualitativeInference({ drugIds: ['warfarin'], context, calculationMode: 'primary' });
+  assert.equal(war.nodeResults.vkor.state, '−');
+  assert.equal(war.nodeResults.vitamin_k.state, '−');
+  assert.equal(war.nodeResults.vitamin_k_factors.state, '−');
+  assert.equal(war.nodeResults.bleeding_risk.state, '+');
+
+  const phy = runQualitativeInference({ drugIds: ['phytomenadione'], context, calculationMode: 'primary' });
+  assert.equal(phy.nodeResults.vitamin_k.state, '+');
+  assert.equal(phy.nodeResults.vitamin_k_factors.state, '+');
+  assert.equal(phy.nodeResults.fibrin_clot.state, '+');
+  assert.equal(phy.nodeResults.bleeding_risk.state, '−');
+  assert.equal(phy.activeNodeIds.includes('vkor'), false);
+});
+
+test('Pathway: warfarin plus phytomenadione stays undetermined when vitamin K inputs oppose', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const both = runQualitativeInference({
+    drugIds: ['warfarin', 'phytomenadione'],
+    context,
+    calculationMode: 'primary',
+  });
+  assert.equal(both.nodeResults.vkor.state, '−');
+  assert.equal(both.nodeResults.vitamin_k.state, 'undetermined');
+  assert.equal(both.nodeResults.vitamin_k_factors.state, 'undetermined');
+  assert.notEqual(both.nodeResults.vitamin_k_factors.state, '0');
+  assert.notEqual(both.nodeResults.vitamin_k_factors.state, '+');
+  assert.equal(both.nodeResults.bleeding_risk.state, 'undetermined');
+});
+
+test('Pathway inference does not reverse unrelated opposing drugs and stores no partner-drug ids', () => {
+  const context = { ...EMPTY_CONTEXT, asthma: 'present' as const };
+  const opposing = runQualitativeInference({
+    drugIds: ['propranolol', 'salbutamol'],
+    context,
+    calculationMode: 'primary',
+  });
+  assert.equal(opposing.nodeResults.beta2_airway.state, 'undetermined');
+  assert.equal(opposing.nodeResults.airway_tone.state, 'undetermined');
+  assert.equal(opposing.nodeResults.bronchospasm_risk.state, 'undetermined');
+
+  for (const drugId of ['heparin', 'protamine_sulphate', 'warfarin', 'phytomenadione']) {
+    const action = DRUG_MAP[drugId]?.actions[0] ?? {};
+    assert.equal('reversesOpposingDrugEffect' in action, false);
+    assert.equal('reversalDirection' in action, false);
+    assert.equal('reversesSelectedDrugIds' in action, false);
+  }
+  assert.equal(DRUG_MAP['heparin']?.actions[0]?.targetNodeId, 'heparin_molecule');
+  assert.equal(DRUG_MAP['protamine_sulphate']?.actions[0]?.targetNodeId, 'protamine_binding');
+  assert.equal(DRUG_MAP['warfarin']?.actions[0]?.targetNodeId, 'vkor');
+  assert.equal(DRUG_MAP['phytomenadione']?.actions[0]?.targetNodeId, 'vitamin_k');
+});
+
 
 
 

@@ -109,7 +109,7 @@ function edgeAppearance(edge: CausalEdge, prefix: string) {
 }
 
 /**
- * Top-right reserved status badge (+, 0, −, ?, or +* / −* for a limited change).
+ * Top-right reserved status badge (+, 0, −, ?, +* / −* for a limited change).
  */
 function renderTopRightStatus(
   state: QualitativeState,
@@ -118,7 +118,7 @@ function renderTopRightStatus(
   limitedChange = false,
 ) {
   const symbol = formatResultSymbol(state, limitedChange);
-  const badgeWidth = symbol.length > 1 ? 28 : 22;
+  const badgeWidth = symbol.length > 2 ? 34 : symbol.length > 1 ? 28 : 22;
   const badgeHeight = 22;
   const bx = boxRightX - BOX_PADDING - badgeWidth;
   const by = topY;
@@ -1045,6 +1045,8 @@ export function CausalGraphSvg({
         </text>
         <text x="700" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+*</text>
         <text x="722" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>升幅受限</text>
+        <text x="790" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+↩</text>
+        <text x="816" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>逆轉</text>
 
         {/* Target class tint + border swatches row */}
         <text x="16" y="66" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>

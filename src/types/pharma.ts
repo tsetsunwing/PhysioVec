@@ -193,6 +193,11 @@ export interface CausalEdge {
    * and marked as a limited change instead of becoming '?'.
    */
   limitsMagnitude?: boolean;
+  /**
+   * When true, this edge clears a raised exogenous pool back toward baseline.
+   * An unraised pool is not pushed below baseline. No partner drug is named.
+   */
+  neutralizesRaisedPool?: boolean;
 }
 
 export interface DrugTargetAction {
@@ -253,6 +258,7 @@ export interface InputContribution {
   impliedEffect: QualitativeState;
   reasonZh: string;
   drugAbbreviation?: string;
+  drugId?: string;
   reviewStatus: ReviewStatus;
   externalEvidenceStatus?: ExternalEvidenceStatus;
   conditionMet: boolean;

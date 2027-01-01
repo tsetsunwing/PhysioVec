@@ -221,6 +221,36 @@ function resolveNodeState(
   unconvergedLimitReached = false,
   maxFeedbackIterUsed?: number,
 ): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[] } {
+  return resolveNodeStateCore(
+    node,
+    contributions,
+    edgesById,
+    feedforwardAdj,
+    directDrugTargetsByDrug,
+    nodeStates,
+    feedforwardStates,
+    hasOscillation,
+    isFeedbackPhase,
+    insufficientTaintedNodes,
+    unconvergedLimitReached,
+    maxFeedbackIterUsed,
+  );
+}
+
+function resolveNodeStateCore(
+  node: CausalNode,
+  contributions: InputContribution[],
+  edgesById: Record<string, CausalEdge>,
+  feedforwardAdj: Map<string, string[]>,
+  directDrugTargetsByDrug: Map<string, Set<string>>,
+  nodeStates: Record<string, QualitativeState>,
+  feedforwardStates: Record<string, QualitativeState>,
+  hasOscillation: boolean,
+  isFeedbackPhase: boolean,
+  insufficientTaintedNodes: Set<string>,
+  unconvergedLimitReached = false,
+  maxFeedbackIterUsed?: number,
+): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[] } {
   const uncertaintyReasonsZh: string[] = [];
 
   if (hasOscillation) {
@@ -361,6 +391,29 @@ function resolveNodeState(
   const undetReasons = explicitUndet.map(
     (c) => c.reasonZh || `上游 ${c.fromNodeLabel} 狀態或關係為混合反應（?）。`,
   );
+
+  // === Pathway rule: neutralization of a raised exogenous pool ===
+  const neutralizing = active.filter((c) => edgesById[c.edgeId]?.neutralizesRaisedPool);
+  if (neutralizing.length > 0 && explicitUndet.length === 0) {
+    const neutralizingIds = new Set(neutralizing.map((c) => c.edgeId));
+    const neutralizeDown = neutralizing.filter((c) => c.impliedEffect === '−');
+    const otherPos = pos.filter((c) => !neutralizingIds.has(c.edgeId));
+    const otherNeg = neg.filter((c) => !neutralizingIds.has(c.edgeId));
+    if (neutralizeDown.length > 0 && otherPos.length > 0 && otherNeg.length === 0) {
+      return {
+        state: '0',
+        reasonZh: `已升高之池被中和路徑（${neutralizeDown.map((c) => c.fromNodeLabel).join('、')}）拉回基線，合計為 0。此結果由路徑推導，不是混合反應 ?。`,
+        uncertaintyReasonsZh: [],
+      };
+    }
+    if (neutralizeDown.length > 0 && otherPos.length === 0 && otherNeg.length === 0) {
+      return {
+        state: '0',
+        reasonZh: `中和路徑（${neutralizeDown.map((c) => c.fromNodeLabel).join('、')}）出現，但目標池未被其他輸入升高，故不把此池推至基線以下。`,
+        uncertaintyReasonsZh: [],
+      };
+    }
+  }
 
   // === Special rule 4: Opposing inputs (with or without additional undetermined/insufficient inputs) ===
   if (pos.length > 0 && neg.length > 0) {
@@ -751,12 +804,14 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
         impliedEffect,
         reasonZh,
         drugAbbreviation: edge.drugAbbreviation,
+        drugId: edge.drugId,
         reviewStatus: edge.reviewStatus,
         externalEvidenceStatus: edge.externalEvidence?.status ?? 'pending',
         conditionMet: cond.met,
         limitsMagnitude: Boolean(edge.limitsMagnitude),
       });
     }
+
     return results;
   };
 
