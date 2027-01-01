@@ -296,6 +296,34 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/wind',
     rationaleZh: '代表中樞呼吸驅動相關效益標記。',
   },
+
+  hyperglycemia_risk: {
+    endpointId: 'hyperglycemia_risk',
+    iconName: 'TrendingDown',
+    icon: TrendingDown,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/trending-down',
+    rationaleZh: '代表血糖偏離相關風險；圖示庫無專屬上升箭頭時沿用代謝趨勢圖示。',
+  },
+  hyponatremia_risk: {
+    endpointId: 'hyponatremia_risk',
+    iconName: 'FlaskConical',
+    icon: FlaskConical,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/flask-conical',
+    rationaleZh: '代表血鈉降低風險。',
+  },
+  prolactin_suppression_benefit: {
+    endpointId: 'prolactin_suppression_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表泌乳素抑制效益標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {

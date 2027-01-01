@@ -4091,6 +4091,62 @@ test('Respiratory library: acetylcysteine lowers mucus viscosity; codeine lowers
   assert.equal(ber.nodeResults.neonatal_rds_benefit.state, '+');
 });
 
+
+test('Endocrine-diabetes library: insulin and gliclazide lower glucose; empagliflozin increases natriuresis; glucagon raises glucose', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, diabetes: 'present' as const };
+  const ins = runQualitativeInference({ drugIds: ['insulin_neutral_human'], context, calculationMode: 'primary' });
+  assert.equal(ins.nodeResults.insulin_receptor.state, '+');
+  assert.equal(ins.nodeResults.blood_glucose.state, '−');
+  assert.equal(ins.nodeResults.serum_k.state, '−');
+  assert.equal(ins.nodeResults.hypoglycemia_risk.state, '+');
+
+  const glz = runQualitativeInference({ drugIds: ['gliclazide'], context, calculationMode: 'primary' });
+  assert.equal(glz.nodeResults.katp_beta_cell.state, '−');
+  assert.equal(glz.nodeResults.insulin_secretion.state, '+');
+  assert.equal(glz.nodeResults.blood_glucose.state, '−');
+
+  const empa = runQualitativeInference({ drugIds: ['empagliflozin'], context, calculationMode: 'primary' });
+  assert.equal(empa.nodeResults.sglt2.state, '−');
+  assert.equal(empa.nodeResults.blood_glucose.state, '−');
+  assert.equal(empa.nodeResults.natriuresis.state, '+');
+
+  const glu = runQualitativeInference({ drugIds: ['glucagon'], context, calculationMode: 'primary' });
+  assert.equal(glu.nodeResults.glucagon_receptor.state, '+');
+  assert.equal(glu.nodeResults.blood_glucose.state, '+');
+  assert.equal(glu.nodeResults.hyperglycemia_risk.state, '+');
+});
+
+test('Endocrine-diabetes library: thyroxine raises heart rate; carbimazole lowers thyroid hormone; desmopressin lowers serum sodium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const t4 = runQualitativeInference({ drugIds: ['thyroxine'], context, calculationMode: 'primary' });
+  assert.equal(t4.nodeResults.circulating_thyroid_hormone.state, '+');
+  assert.equal(t4.nodeResults.hr.state, '+');
+
+  const carb = runQualitativeInference({ drugIds: ['carbimazole'], context, calculationMode: 'primary' });
+  assert.equal(carb.nodeResults.thyroid_peroxidase.state, '−');
+  assert.equal(carb.nodeResults.circulating_thyroid_hormone.state, '−');
+  assert.equal(carb.nodeResults.hr.state, '−');
+
+  const pred = runQualitativeInference({ drugIds: ['prednisolone'], context, calculationMode: 'primary' });
+  assert.equal(pred.nodeResults.glucocorticoid_receptor.state, '+');
+  assert.equal(pred.nodeResults.blood_glucose.state, '+');
+
+  const flu = runQualitativeInference({ drugIds: ['fludrocortisone'], context, calculationMode: 'primary' });
+  assert.equal(flu.nodeResults.mr.state, '+');
+  assert.equal(flu.nodeResults.serum_k.state, '−');
+
+  const dda = runQualitativeInference({ drugIds: ['desmopressin'], context, calculationMode: 'primary' });
+  assert.equal(dda.nodeResults.v2_receptor.state, '+');
+  assert.equal(dda.nodeResults.urine_output.state, '−');
+  assert.equal(dda.nodeResults.serum_na.state, '−');
+  assert.equal(dda.nodeResults.hyponatremia_risk.state, '+');
+
+  const cab = runQualitativeInference({ drugIds: ['cabergoline'], context, calculationMode: 'primary' });
+  assert.equal(cab.nodeResults.d2_pituitary.state, '+');
+  assert.equal(cab.nodeResults.prolactin.state, '−');
+  assert.equal(cab.nodeResults.prolactin_suppression_benefit.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');
