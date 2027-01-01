@@ -5812,6 +5812,338 @@ test('Pathway inference does not reverse unrelated opposing drugs and stores no 
   assert.equal(DRUG_MAP['phytomenadione']?.actions[0]?.targetNodeId, 'vitamin_k');
 });
 
+test('Metabolism v1: single clopidogrel keeps platelet inhibition through the active metabolite', () => {
+  const clo = runQualitativeInference({ drugIds: ['clopidogrel'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  assert.equal(clo.nodeResults.clopidogrel_prodrug_amount.state, '+');
+  assert.equal(clo.nodeResults.clopidogrel_active_metabolite.state, '+');
+  assert.equal(clo.nodeResults.p2y12.state, '−');
+  assert.equal(clo.nodeResults.platelet_function.state, '−');
+  assert.equal(clo.activeNodeIds.includes('cyp2c19'), true);
+  assert.equal(clo.activeNodeIds.includes('cyp2c19_clopidogrel_activation'), true);
+  assert.equal(clo.activeNodeIds.includes('cyp2c19_oxidative_clearance'), false);
+  assert.equal(clo.metabolism?.findings.some((finding) => finding.status === 'recorded'), false);
+});
+
+test('Metabolism v1: recorded clopidogrel interaction weakens antiplatelet effect without reversal', () => {
+  const both = runQualitativeInference({
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  assert.equal(both.nodeResults.p2y12.state, '−');
+  assert.equal(both.nodeResults.platelet_function.state, '−');
+  assert.notEqual(both.nodeResults.p2y12.state, '+');
+  assert.equal(both.nodeResults.hk_atpase.state, '−');
+  const finding = both.metabolism?.findings.find((item) => item.recordId === 'ddi-omeprazole-clopidogrel-cyp2c19');
+  assert.ok(finding);
+  assert.equal(finding?.status, 'recorded');
+  assert.equal(finding?.comparison, 'weaker');
+  assert.equal(finding?.enteredMainGraph, true);
+  assert.equal(both.metabolism?.nodeMarkers.p2y12?.marker, 'weaker');
+  assert.match(both.metabolism?.nodeMarkers.p2y12?.labelZh ?? '', /較弱/);
+  assert.equal(both.nodeResults.gi_bleeding_risk.state, 'undetermined');
+  assert.equal(both.metabolism?.nodeMarkers.gi_bleeding_risk?.marker, 'unknown');
+});
+
+test('Metabolism v1: lamotrigine exposure can be shown while seizure results stay unchanged', () => {
+  const ltg = runQualitativeInference({ drugIds: ['lamotrigine'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  assert.equal(ltg.nodeResults.lamotrigine_exposure.state, '+');
+  assert.equal(ltg.activeNodeIds.includes('ugt'), true);
+  assert.equal(ltg.activeNodeIds.includes('ugt_glucuronidation'), true);
+  assert.equal(ltg.activeNodeIds.includes('renal_excretion'), true);
+  assert.equal(ltg.activeNodeIds.includes('seizure_drive'), false);
+  assert.equal(ltg.nodeResults.seizure_drive.state, '0');
+
+  const vpaAlone = runQualitativeInference({ drugIds: ['valproate_sodium'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  const pair = runQualitativeInference({
+    drugIds: ['lamotrigine', 'valproate_sodium'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  assert.equal(pair.nodeResults.valproate_cellular_action.state, vpaAlone.nodeResults.valproate_cellular_action.state);
+  assert.equal(pair.nodeResults.seizure_drive.state, vpaAlone.nodeResults.seizure_drive.state);
+  assert.equal(pair.nodeResults.lamotrigine_exposure.state, '+');
+  const finding = pair.metabolism?.findings.find((item) => item.recordId === 'ddi-valproate-lamotrigine-exposure');
+  assert.ok(finding);
+  assert.equal(finding?.enteredMainGraph, false);
+  assert.equal(finding?.status, 'unconfirmed');
+  assert.match(finding?.statusSentenceZh ?? '', /未確認/);
+});
+
+test('Metabolism v1: missing pair record is unrecorded, not no interaction', () => {
+  const pair = runQualitativeInference({
+    drugIds: ['clopidogrel', 'pantoprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  const finding = pair.metabolism?.findings.find((item) => item.status === 'unrecorded');
+  assert.ok(finding);
+  assert.match(finding?.statusSentenceZh ?? '', /未記錄不等於沒有交互/);
+  assert.equal(pair.nodeResults.p2y12.state, '−');
+  assert.equal(pair.nodeResults.hk_atpase.state, '−');
+});
+
+test('Metabolism v1: unrelated paths stay unchanged and interactions-off keeps perpetrator own action', () => {
+  const aspirin = runQualitativeInference({ drugIds: ['aspirin'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  const mixed = runQualitativeInference({
+    drugIds: ['aspirin', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  assert.equal(mixed.nodeResults.platelet_function.state, aspirin.nodeResults.platelet_function.state);
+  const omeprazoleAlone = runQualitativeInference({ drugIds: ['omeprazole'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  assert.equal(omeprazoleAlone.activeNodeIds.includes('cyp2c19'), true);
+  assert.equal(omeprazoleAlone.activeNodeIds.includes('cyp2c19_oxidative_clearance'), true);
+  assert.equal(omeprazoleAlone.activeNodeIds.includes('cyp2c19_clopidogrel_activation'), false);
+  assert.equal(omeprazoleAlone.activeNodeIds.includes('p2y12'), false);
+  const digoxinFull = runQualitativeInference({ drugIds: ['digoxin'], context: EMPTY_CONTEXT, calculationMode: 'full' });
+  assert.equal(digoxinFull.activeNodeIds.includes('apixaban_exposure'), false);
+
+  const withoutLayer = runQualitativeInference({
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+    includeMetabolismInteractions: false,
+  });
+  assert.equal(withoutLayer.nodeResults.hk_atpase.state, '−');
+  assert.equal(withoutLayer.nodeResults.cyp2c19.state, '0');
+  assert.equal(withoutLayer.nodeResults.p2y12.state, '−');
+});
+
+test('Metabolism v1: opposing inhibitor and inducer signals stay unknown', () => {
+  const nodes: CausalNode[] = [
+    {
+      id: 'enz_x',
+      name: 'Enzyme X',
+      abbreviation: 'EX',
+      nodeClass: 'enzyme',
+      site: 'Liver',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: '測試酶',
+    },
+    {
+      id: 'step_x',
+      name: 'Clearance step X',
+      abbreviation: 'SX',
+      nodeClass: 'process',
+      site: 'Liver',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      columnRole: 'mediator_receptor',
+      conflictRule: 'clearance-step',
+      descriptionZh: '測試清除步驟',
+    },
+    {
+      id: 'expose_x',
+      name: 'Exposure X',
+      abbreviation: 'PX',
+      nodeClass: 'variable',
+      site: 'Systemic',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'physiology',
+      columnRole: 'physiology',
+      descriptionZh: '測試暴露',
+    },
+  ];
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-enz-step',
+      from: 'enz_x',
+      to: 'step_x',
+      direction: 'promote',
+      verb: 'clear',
+      isFeedback: false,
+      tissue: 'Liver',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      reactionRole: 'enzyme',
+      mechanismDetailZh: '酶支持清除步驟。',
+    },
+    {
+      id: 'e-step-expose',
+      from: 'step_x',
+      to: 'expose_x',
+      direction: 'inhibit',
+      verb: 'clear',
+      isFeedback: true,
+      tissue: 'Liver',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: '清除步驟降低暴露。',
+    },
+  ];
+  const drugs: Record<string, DrugDefinition> = {
+    victim: {
+      id: 'victim',
+      name: 'Victim',
+      abbreviation: 'VIC',
+      drugClass: 'Test',
+      drugClassZh: '測試',
+      descriptionZh: '測試底物',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      actions: [{
+        targetNodeId: 'expose_x',
+        direction: 'promote',
+        verb: 'modulate',
+        rawActionType: 'EXPOSURE',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-katzung-14-metabolism',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: '提高自身暴露。',
+      }],
+    },
+    inhibitor: {
+      id: 'inhibitor',
+      name: 'Inhibitor',
+      abbreviation: 'INH',
+      drugClass: 'Test',
+      drugClassZh: '測試',
+      descriptionZh: '測試抑制',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      actions: [{
+        targetNodeId: 'enz_x',
+        direction: 'inhibit',
+        verb: 'inhibit',
+        rawActionType: 'INHIBITOR',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-katzung-14-metabolism',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: '抑制測試酶。',
+      }],
+    },
+    inducer: {
+      id: 'inducer',
+      name: 'Inducer',
+      abbreviation: 'IND',
+      drugClass: 'Test',
+      drugClassZh: '測試',
+      descriptionZh: '測試誘導',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      actions: [{
+        targetNodeId: 'enz_x',
+        direction: 'promote',
+        verb: 'modulate',
+        rawActionType: 'INDUCER',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-katzung-14-metabolism',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: '誘導測試酶。',
+      }],
+    },
+  };
+  const paths = [
+    {
+      id: 'p-victim',
+      drugId: 'victim',
+      parentName: 'Victim',
+      processKind: 'cyp' as const,
+      enzymeOrProcessId: 'enz_x',
+      role: 'substrate' as const,
+      reactionKind: 'clearance' as const,
+      isProdrug: false,
+      metabolites: [],
+      exposureNodeId: 'expose_x',
+      stepNodeId: 'step_x',
+      sourceId: 'src-katzung-14-metabolism',
+      evidenceType: 'test',
+      reviewStatus: 'unverified' as const,
+      limitsZh: '測試',
+      uncertaintyNoteZh: '測試',
+    },
+    {
+      id: 'p-inh',
+      drugId: 'inhibitor',
+      parentName: 'Inhibitor',
+      processKind: 'cyp' as const,
+      enzymeOrProcessId: 'enz_x',
+      role: 'inhibitor' as const,
+      reactionKind: 'unknown' as const,
+      isProdrug: false,
+      metabolites: [],
+      exposureNodeId: 'expose_x',
+      sourceId: 'src-katzung-14-metabolism',
+      evidenceType: 'test',
+      reviewStatus: 'unverified' as const,
+      limitsZh: '測試',
+      uncertaintyNoteZh: '測試',
+    },
+    {
+      id: 'p-ind',
+      drugId: 'inducer',
+      parentName: 'Inducer',
+      processKind: 'cyp' as const,
+      enzymeOrProcessId: 'enz_x',
+      role: 'inducer' as const,
+      reactionKind: 'unknown' as const,
+      isProdrug: false,
+      metabolites: [],
+      exposureNodeId: 'expose_x',
+      sourceId: 'src-katzung-14-metabolism',
+      evidenceType: 'test',
+      reviewStatus: 'unverified' as const,
+      limitsZh: '測試',
+      uncertaintyNoteZh: '測試',
+    },
+  ];
+  const result = runQualitativeInference({
+    drugIds: ['victim', 'inhibitor', 'inducer'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'full',
+    drugsCatalog: drugs,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+    metabolismPaths: paths,
+    ddiRecords: [],
+  });
+  assert.equal(result.nodeResults.enz_x.state, 'undetermined');
+  assert.equal(result.nodeResults.step_x.state, 'undetermined');
+  const finding = result.metabolism?.findings.find((item) => item.affectedDrugId === 'victim');
+  assert.ok(finding);
+  assert.equal(finding?.comparison, 'unknown');
+});
+
+test('Metabolism v1 export includes qualitative DDI block', () => {
+  const result = runQualitativeInference({
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  const tab: WorkspaceTab = {
+    id: 'ddi-export',
+    label: 'DDI export',
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    selectedEndpointId: 'all',
+    selectedSystemFilter: 'all',
+    searchQuery: '',
+    showSecondaryEndpoints: true,
+    hiddenNodeIds: [],
+    isolatedBranchIds: [],
+  };
+  const layout = buildOrthogonalLayout({
+    nodes: result.activeNodeIds.map((id) => resolveNodeDefinition(id)!).filter(Boolean),
+    edges: result.activeEdgeIds.map((id) => result.edgeResults[id].edge),
+  });
+  const bundle = buildExportBundle(tab, result, layout);
+  assert.equal(bundle.schemaVersion, '1.1');
+  assert.equal(bundle.metabolismDdi?.qualitativeOnly, true);
+  assert.ok((bundle.metabolismDdi?.findings.length ?? 0) > 0);
+  assert.match(bundle.disclaimerZh, /定性/);
+});
+
 
 
 

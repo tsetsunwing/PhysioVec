@@ -275,6 +275,21 @@ export function ResultsPanel({
       aria-label="Derived qualitative results"
       className="flex w-full xl:w-[324px] h-full flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden min-h-[420px] xl:min-h-0 shrink-0"
     >
+      {inference.metabolism && inference.metabolism.comparisons.length > 0 && (
+        <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2">
+          <h3 className="text-xs font-semibold text-[#2B2118]">交互比較（非基線 +／−）</h3>
+          <ul className="mt-1 space-y-1">
+            {inference.metabolism.comparisons.slice(0, 6).map((row) => (
+              <li key={`${row.nodeId}-${row.labelZh}`} className="text-[11px] text-[#6B5B4D]">
+                {resolveNodeDefinition(row.nodeId)?.name ?? row.nodeId}：{row.labelZh}
+                。含作用藥時基線符號 {row.baselineStateWithPerpetrator === 'undetermined' ? '?' : row.baselineStateWithPerpetrator}
+                ；不含作用藥時 {row.baselineStateWithoutPerpetrator === 'undetermined' ? '?' : row.baselineStateWithoutPerpetrator}。
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Header */}
       <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5 bg-[#FAF6F0]/60">
         <div className="flex items-center justify-between gap-2">

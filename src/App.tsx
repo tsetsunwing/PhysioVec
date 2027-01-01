@@ -24,6 +24,7 @@ import { ResultsPanel } from './components/ResultsPanel';
 import { InspectorPopover, SelectionTarget } from './components/InspectorPopover';
 import { DrugPickerModal } from './components/DrugPickerModal';
 import { ExportModal } from './components/ExportModal';
+import { DdiPanel } from './components/DdiPanel';
 import { CatalogView } from './components/CatalogView';
 import { VerificationView } from './components/VerificationView';
 import { SourcesView } from './components/SourcesView';
@@ -160,6 +161,7 @@ export default function App() {
   );
   const [activePage, setActivePage] = useState<ActivePage>('workbench');
   const [calculationMode, setCalculationMode] = useState<CalculationMode>('primary');
+  const [includeMetabolismInteractions, setIncludeMetabolismInteractions] = useState(true);
   const [selection, setSelection] = useState<SelectionTarget>(null);
   const [drugPickerOpen, setDrugPickerOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -201,6 +203,7 @@ export default function App() {
         endpointFilter: 'all',
         systemFilter: activeTab.selectedSystemFilter,
         showFeedbackEdges: true,
+        includeMetabolismInteractions,
       }),
     [
       activeTab.drugIds,
@@ -208,6 +211,7 @@ export default function App() {
       calculationMode,
       activeTab.selectedSystemFilter,
       activeCaseMeta?.requiredNodeIds,
+      includeMetabolismInteractions,
     ],
   );
 
@@ -615,6 +619,12 @@ export default function App() {
               }
               onToggleSetting={handleToggleSetting}
               onResetWorkspace={handleResetWorkspace}
+            />
+
+            <DdiPanel
+              inference={fullInference}
+              includeMetabolismInteractions={includeMetabolismInteractions}
+              onToggleInteractions={() => setIncludeMetabolismInteractions((value) => !value)}
             />
 
             <main className="flex flex-1 min-h-0 flex-col gap-3 xl:flex-row xl:items-stretch overflow-hidden">

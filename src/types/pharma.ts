@@ -141,7 +141,14 @@ export interface CausalNode {
   /** Optional baseline qualitative context note. */
   baselineNoteZh?: string;
   /** Optional rule for multi-input combination conflicts. */
-  conflictRule?: 'strict' | 'gfr-triad' | 'baroreflex-beta1' | 'baroreflex-bp' | 'endpoint-risk';
+  conflictRule?:
+    | 'strict'
+    | 'gfr-triad'
+    | 'baroreflex-beta1'
+    | 'baroreflex-bp'
+    | 'endpoint-risk'
+    | 'activation-step'
+    | 'clearance-step';
   /** Preferred visual column hint for readability only (topology still governs layers). */
   layerHint?: number;
   /** Optional explicit 5-column role hint for nodes whose visual column differs from generic nodeClass (e.g. downstream receptors AT1/MR). */
@@ -323,6 +330,111 @@ export interface InferenceOutput {
   hasUnverifiedLinks: boolean;
   warningsZh: string[];
   layoutNoteZh?: string;
+  /** Qualitative metabolism / DDI layer. Absent only on legacy callers that bypass the engine. */
+  metabolism?: MetabolismInferenceResult;
+}
+
+export type MetabolismRole = 'substrate' | 'inhibitor' | 'inducer';
+export type MetabolismProcessKind = 'cyp' | 'non-cyp' | 'transporter' | 'renal';
+export type MetabolismReactionKind = 'activation' | 'clearance' | 'transport' | 'excretion' | 'unknown';
+export type MetaboliteActivity = 'active' | 'inactive' | 'unknown';
+export type AffectedEntity = 'parent' | 'prodrug' | 'active-metabolite';
+export type ExposureEffect = 'increase' | 'decrease' | 'unknown';
+export type DdiEvidenceStatus = 'recorded' | 'unconfirmed' | 'unrecorded';
+export type ComparisonMarker = 'stronger' | 'weaker' | 'similar' | 'unknown';
+
+export interface MetabolismMetabolite {
+  name: string;
+  activity: MetaboliteActivity;
+  nodeId?: string;
+}
+
+/** One drug's own metabolism, transport, or excretion role. Does not name another drug. */
+export interface MetabolismPath {
+  id: string;
+  drugId: string;
+  parentName: string;
+  processKind: MetabolismProcessKind;
+  enzymeOrProcessId: string;
+  role: MetabolismRole;
+  reactionKind: MetabolismReactionKind;
+  isProdrug: boolean;
+  metabolites: MetabolismMetabolite[];
+  exposureNodeId: string;
+  stepNodeId?: string;
+  excretionRoute?: string;
+  renalRouteId?: string;
+  transporterIds?: string[];
+  sourceId: string;
+  evidenceType: string;
+  reviewStatus: ReviewStatus;
+  limitsZh: string;
+  uncertaintyNoteZh: string;
+}
+
+/**
+ * Known-interaction evidence gate. May name the perpetrator and the affected drug.
+ * The record does not itself change node states.
+ */
+export interface DdiRecord {
+  id: string;
+  perpetratorDrugId: string;
+  affectedDrugId: string;
+  enzymeOrProcessId: string;
+  affectedEntity: AffectedEntity;
+  effectOnExposure: ExposureEffect;
+  pharmacodynamicEffect?: string;
+  conditionsZh: string;
+  limitsZh: string;
+  uncertaintyZh: string;
+  sourceId: string;
+  sourceUrl?: string;
+  versionOrDate: string;
+  reviewStatus: ReviewStatus;
+  mayEnterMainGraph: boolean;
+}
+
+export interface DdiFinding {
+  id: string;
+  status: DdiEvidenceStatus;
+  perpetratorDrugId: string;
+  affectedDrugId: string;
+  enzymeOrProcessId: string;
+  affectedEntity?: AffectedEntity;
+  mechanismZh: string;
+  statusSentenceZh: string;
+  effectOnExposure: ExposureEffect;
+  pharmacodynamicEffectZh?: string;
+  comparison: ComparisonMarker;
+  comparisonLabelZh: string;
+  enteredMainGraph: boolean;
+  unjudgedReasonZh?: string;
+  conditionsZh?: string;
+  limitsZh?: string;
+  uncertaintyZh?: string;
+  sourceIds: string[];
+  recordId?: string;
+  reviewStatus: ReviewStatus;
+}
+
+export interface DdiComparisonRow {
+  nodeId: string;
+  marker: ComparisonMarker;
+  labelZh: string;
+  baselineStateWithPerpetrator: QualitativeState;
+  baselineStateWithoutPerpetrator: QualitativeState;
+  noteZh: string;
+}
+
+export interface MetabolismInferenceResult {
+  qualitativeOnly: true;
+  includeMetabolismInteractions: boolean;
+  paths: MetabolismPath[];
+  findings: DdiFinding[];
+  comparisons: DdiComparisonRow[];
+  nodeMarkers: Record<string, { marker: ComparisonMarker; labelZh: string; findingId: string }>;
+  unrecordedNoteZh: string;
+  disclaimerZh: string;
 }
 
 export interface CatalogEntry {
