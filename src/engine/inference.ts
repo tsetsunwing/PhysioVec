@@ -369,10 +369,50 @@ function resolveNodeState(
     };
   }
 
-  // === Special rule 5: Any active undetermined or insufficient-evidence input forces '?' ===
-  // Unless a verified rule above explicitly excluded it, an unknown/insufficient input could oppose
-  // or alter the combined direction, so we must NOT emit a reliable '+' or '−'.
+  // === Special rule 5: Evaluate scenarios for undetermined/unknown inputs while retaining consistent directions ===
   if (explicitUndet.length > 0) {
+    const n = explicitUndet.length;
+    const scenarioStates = new Set<QualitativeState>();
+    const totalScenarios = 1 << n; // 2^n
+
+    for (let mask = 0; mask < totalScenarios; mask++) {
+      const scenarioContribs = contributions.map((c) => {
+        const undetIndex = explicitUndet.findIndex((u) => u.edgeId === c.edgeId);
+        if (undetIndex >= 0) {
+          const assignedEffect: QualitativeState = (mask & (1 << undetIndex)) !== 0 ? '+' : '−';
+          return { ...c, impliedEffect: assignedEffect };
+        }
+        return c;
+      });
+
+      const scenarioNonZero = scenarioContribs.filter((c) => c.impliedEffect !== '0');
+      const scenarioPos = scenarioNonZero.filter((c) => c.impliedEffect === '+');
+      const scenarioNeg = scenarioNonZero.filter((c) => c.impliedEffect === '−');
+
+      let resState: QualitativeState = 'undetermined';
+      if (scenarioPos.length > 0 && scenarioNeg.length === 0) {
+        resState = '+';
+      } else if (scenarioNeg.length > 0 && scenarioPos.length === 0) {
+        resState = '−';
+      } else if (scenarioPos.length === 0 && scenarioNeg.length === 0) {
+        resState = '0';
+      } else {
+        resState = 'undetermined';
+      }
+      scenarioStates.add(resState);
+    }
+
+    if (scenarioStates.size === 1) {
+      const singleState = Array.from(scenarioStates)[0];
+      if (singleState !== 'undetermined') {
+        return {
+          state: singleState,
+          reasonZh: `儘管部分上游輸入為不確定（?），經所有可能方向重新計算，下游一致推導為 ${singleState}。`,
+          uncertaintyReasonsZh: undetReasons,
+        };
+      }
+    }
+
     return {
       state: 'undetermined',
       reasonZh: undetReasons.join(' '),
@@ -694,16 +734,10 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   // Snapshot pure feedforward states so negative-feedback buffering rules remain traceable
   const feedforwardStates: Record<string, QualitativeState> = { ...nodeStates };
 
-  // 4. Phase 2: Feedback propagation with deterministic oscillation / cycle guard
-  const stateHistory = new Map<string, Set<QualitativeState>>();
+  // 4. Phase 2: Feedback propagation with system-level state fingerprint cycle guard
+  const systemStateHistory: string[] = [];
   const oscillatingNodes = new Set<string>();
   const feedbackCyclesDetected: string[][] = [];
-
-  for (const node of nodesCatalog) {
-    if (reachableFromDrugs.has(node.id)) {
-      stateHistory.set(node.id, new Set([nodeStates[node.id]]));
-    }
-  }
 
   // Detect feedback cycles in active subgraph
   const activeFeedbackEdges = allEdges.filter((e) => {
@@ -741,27 +775,26 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
         true,
         insufficientTaintedNodes,
       );
-      const hist = stateHistory.get(node.id) ?? new Set<QualitativeState>();
-      if (iter >= 2 && resolved.state !== nodeStates[node.id] && hist.has(resolved.state)) {
-        // Caught deterministic qualitative oscillation -> stop & mark undetermined
-        if (resolved.state === '+' || resolved.state === '−') {
-          oscillatingNodes.add(node.id);
-          nextStates[node.id] = 'undetermined';
-          changedThisIter.push(node.id);
-          changed = true;
-          continue;
-        }
-      }
       if (nextStates[node.id] !== resolved.state) {
         nextStates[node.id] = resolved.state;
-        hist.add(resolved.state);
-        stateHistory.set(node.id, hist);
         changedThisIter.push(node.id);
         changed = true;
       }
     }
 
     Object.assign(nodeStates, nextStates);
+
+    const reachableIds = Array.from(reachableFromDrugs).sort();
+    const systemSig = reachableIds.map((id) => `${id}:${nodeStates[id]}`).join(',');
+    if (iter >= 2 && systemStateHistory.includes(systemSig)) {
+      for (const id of reachableIds) {
+        oscillatingNodes.add(id);
+        nodeStates[id] = 'undetermined';
+      }
+      break;
+    }
+    systemStateHistory.push(systemSig);
+
     if (!changed) break;
 
     // If we reached the iteration cap and states are still changing, stop safely and mark

@@ -544,8 +544,16 @@ export default function App() {
     : baseContextSubtitle;
 
   return (
-    <div className="min-h-screen xl:h-screen flex flex-col bg-[#F9F5F0] text-[#2B2118] xl:overflow-hidden">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 flex-col gap-2.5 px-3 py-2.5 md:px-5 md:py-3 xl:overflow-hidden">
+    <div
+      className={`min-h-screen flex flex-col bg-[#F9F5F0] text-[#2B2118] ${
+        activePage === 'workbench' ? 'xl:h-screen xl:overflow-hidden' : ''
+      }`}
+    >
+      <div
+        className={`mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 flex-col gap-2.5 px-3 py-2.5 md:px-5 md:py-3 ${
+          activePage === 'workbench' ? 'xl:overflow-hidden' : 'overflow-y-auto'
+        }`}
+      >
         <TopBar
           activePage={activePage}
           onNavigate={(page) => {
