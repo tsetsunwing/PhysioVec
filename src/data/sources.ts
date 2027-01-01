@@ -307,6 +307,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊皮膚及局部類別整理之定性機制初稿。只保存引擎可表達之標的、局部生理與效益方向，未逐條人手核對，介面維持「未核對」。不把皮膚部位、製劑、暴露面積、斑塊評分或吸收程度寫入圖譜。',
   },
   {
+    id: 'src-curated-nutrition-library',
+    database: 'Curated Literature',
+    title: 'Nutrition and Blood Library Batch: Iron, Folate, Cobalamin, Erythropoiesis Stimulants, Iron Chelators, G-CSF, TPO Agonists, Anagrelide, Phytomenadione, Calcitriol & Nintedanib',
+    version: 'PhysioVec Library batch 3 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊營養及血液類別整理之定性機制初稿。只保存引擎可表達之標的、生理與效益方向，未逐條人手核對，介面維持「未核對」。不把血紅蛋白、鐵蛋白、血小板或中性粒細胞計數、熱量或製劑組成寫入圖譜。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',

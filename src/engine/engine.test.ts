@@ -5338,6 +5338,142 @@ test('Node biological classification and clinical endpoint abbreviation validati
   }
 });
 
+test('Nutrition-blood library: iron, folate, cobalamin and erythropoiesis stimulants raise erythroid activity without haemoglobin signs', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const fe = runQualitativeInference({ drugIds: ['ferrous_sulphate'], context, calculationMode: 'primary' });
+  assert.equal(fe.nodeResults.iron_availability.state, '+');
+  assert.equal(fe.nodeResults.erythroid_activity.state, '+');
+  assert.equal(fe.nodeResults.anaemia_control_benefit.state, '+');
+  assert.equal(fe.activeNodeIds.includes('marrow_function'), false);
+  assert.equal(fe.activeNodeIds.includes('bp'), false);
+
+  const fol = runQualitativeInference({ drugIds: ['folic_acid'], context, calculationMode: 'primary' });
+  assert.equal(fol.nodeResults.folate_erythroid_support.state, '+');
+  assert.equal(fol.nodeResults.erythroid_activity.state, '+');
+  assert.equal(fol.nodeResults.anaemia_control_benefit.state, '+');
+  assert.equal(fol.activeNodeIds.includes('dihydrofolate_reductase'), false);
+  assert.equal(fol.activeNodeIds.includes('marrow_function'), false);
+
+  const b12 = runQualitativeInference({ drugIds: ['hydroxocobalamin'], context, calculationMode: 'primary' });
+  assert.equal(b12.nodeResults.cobalamin_erythroid_support.state, '+');
+  assert.equal(b12.nodeResults.erythroid_activity.state, '+');
+  assert.equal(b12.nodeResults.anaemia_control_benefit.state, '+');
+
+  const epo = runQualitativeInference({ drugIds: ['erythropoietin_beta'], context, calculationMode: 'primary' });
+  assert.equal(epo.nodeResults.epo_receptor.state, '+');
+  assert.equal(epo.nodeResults.erythroid_activity.state, '+');
+  assert.equal(epo.nodeResults.anaemia_control_benefit.state, '+');
+  assert.equal(epo.activeNodeIds.includes('endogenous_erythropoietin'), false);
+  assert.equal(epo.activeNodeIds.includes('bp'), false);
+  assert.equal(epo.activeNodeIds.includes('thrombosis_risk'), false);
+
+  const rox = runQualitativeInference({ drugIds: ['roxadustat'], context, calculationMode: 'primary' });
+  assert.equal(rox.nodeResults.hif_prolyl_hydroxylase.state, '−');
+  assert.equal(rox.nodeResults.hif_alpha.state, '+');
+  assert.equal(rox.nodeResults.endogenous_erythropoietin.state, '+');
+  assert.equal(rox.nodeResults.epo_receptor.state, '+');
+  assert.equal(rox.nodeResults.anaemia_control_benefit.state, '+');
+  assert.equal(rox.activeNodeIds.includes('bp'), false);
+});
+
+test('Nutrition-blood library: chelator, G-CSF, TPO agonist, anagrelide, phytomenadione, calcitriol and nintedanib keep partitioned paths', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const dfo = runQualitativeInference({ drugIds: ['desferrioxamine'], context, calculationMode: 'primary' });
+  assert.equal(dfo.nodeResults.iron_chelation.state, '+');
+  assert.equal(dfo.nodeResults.iron_tissue_burden.state, '−');
+  assert.equal(dfo.nodeResults.iron_overload_control_benefit.state, '+');
+  assert.equal(dfo.activeNodeIds.includes('iron_availability'), false);
+  assert.equal(dfo.activeNodeIds.includes('erythroid_activity'), false);
+
+  const fil = runQualitativeInference({ drugIds: ['filgrastim'], context, calculationMode: 'primary' });
+  assert.equal(fil.nodeResults.gcsf_receptor.state, '+');
+  assert.equal(fil.nodeResults.neutrophil_production.state, '+');
+  assert.equal(fil.nodeResults.neutrophil_recovery_benefit.state, '+');
+  assert.equal(fil.activeNodeIds.includes('marrow_function'), false);
+  assert.equal(fil.activeNodeIds.includes('myelosuppression_risk'), false);
+
+  const elt = runQualitativeInference({ drugIds: ['eltrombopag'], context, calculationMode: 'primary' });
+  assert.equal(elt.nodeResults.tpo_receptor.state, '+');
+  assert.equal(elt.nodeResults.platelet_production.state, '+');
+  assert.equal(elt.nodeResults.thrombocytopenia_control_benefit.state, '+');
+  assert.equal(elt.activeNodeIds.includes('platelet_function'), false);
+  assert.equal(elt.activeNodeIds.includes('thrombocytosis_control_benefit'), false);
+
+  const ana = runQualitativeInference({ drugIds: ['anagrelide'], context, calculationMode: 'primary' });
+  assert.equal(ana.nodeResults.megakaryocyte_maturation.state, '−');
+  assert.equal(ana.nodeResults.thrombocytosis_drive.state, '−');
+  assert.equal(ana.nodeResults.thrombocytosis_control_benefit.state, '+');
+  assert.equal(ana.activeNodeIds.includes('platelet_production'), false);
+  assert.equal(ana.activeNodeIds.includes('platelet_function'), false);
+
+  const phy = runQualitativeInference({ drugIds: ['phytomenadione'], context, calculationMode: 'primary' });
+  assert.equal(phy.nodeResults.vitamin_k_factors.state, '+');
+  assert.equal(phy.nodeResults.fibrin_clot.state, '+');
+  assert.equal(phy.nodeResults.bleeding_risk.state, '−');
+  assert.equal(phy.nodeResults.vitamin_k_clotting_benefit.state, '+');
+  assert.equal(phy.activeNodeIds.includes('vkor'), false);
+
+  const cal = runQualitativeInference({ drugIds: ['calcitriol'], context, calculationMode: 'primary' });
+  assert.equal(cal.nodeResults.vitamin_d_receptor.state, '+');
+  assert.equal(cal.nodeResults.intestinal_calcium_absorption.state, '+');
+  assert.equal(cal.nodeResults.serum_calcium.state, '+');
+  assert.equal(cal.nodeResults.hypercalcemia_risk.state, '+');
+  assert.equal(cal.activeNodeIds.includes('vitamin_d_receptor_skin'), false);
+  assert.equal(cal.activeNodeIds.includes('pth'), false);
+  assert.equal(cal.activeNodeIds.includes('bp'), false);
+
+  const nin = runQualitativeInference({ drugIds: ['nintedanib_ofev'], context, calculationMode: 'primary' });
+  assert.equal(nin.nodeResults.lung_fibroblast_rtk.state, '−');
+  assert.equal(nin.nodeResults.lung_fibroblast_activity.state, '−');
+  assert.equal(nin.nodeResults.pulmonary_fibrosis_drive.state, '−');
+  assert.equal(nin.nodeResults.pulmonary_fibrosis_control_benefit.state, '+');
+  assert.equal(nin.activeNodeIds.includes('vegf'), false);
+  assert.equal(nin.activeNodeIds.includes('vegf_receptor'), false);
+  assert.equal(nin.activeNodeIds.includes('bp'), false);
+});
+
+test('Nutrition-blood library: earlier drugs stay unchanged and left-out items are absent', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const war = runQualitativeInference({ drugIds: ['warfarin'], context, calculationMode: 'primary' });
+  assert.equal(war.nodeResults.vkor.state, '−');
+  assert.equal(war.nodeResults.vitamin_k_factors.state, '−');
+  assert.equal(war.nodeResults.bleeding_risk.state, '+');
+  assert.equal(DRUG_MAP['warfarin']?.actions.length, 1);
+
+  const ca = runQualitativeInference({ drugIds: ['calcium_gluconate'], context, calculationMode: 'primary' });
+  assert.equal(ca.nodeResults.serum_calcium.state, '+');
+  assert.equal(ca.activeNodeIds.includes('vitamin_d_receptor'), false);
+  assert.equal(DRUG_MAP['calcium_gluconate']?.actions.length, 1);
+
+  const calp = runQualitativeInference({ drugIds: ['calcipotriol'], context, calculationMode: 'primary' });
+  assert.equal(calp.nodeResults.vitamin_d_receptor_skin.state, '+');
+  assert.equal(calp.activeNodeIds.includes('vitamin_d_receptor'), false);
+  assert.equal(calp.activeNodeIds.includes('serum_calcium'), false);
+  assert.equal(DRUG_MAP['calcipotriol']?.actions.length, 1);
+
+  const mtx = runQualitativeInference({ drugIds: ['methotrexate'], context, calculationMode: 'primary' });
+  assert.equal(mtx.nodeResults.dihydrofolate_reductase.state, '−');
+  assert.equal(mtx.activeNodeIds.includes('folate_erythroid_support'), false);
+  assert.equal(DRUG_MAP['methotrexate']?.actions.length, 1);
+
+  const nacl = runQualitativeInference({ drugIds: ['sodium_chloride'], context, calculationMode: 'primary' });
+  assert.equal(nacl.nodeResults.extracellular_sodium_load.state, '+');
+  assert.equal(DRUG_MAP['sodium_chloride']?.actions.length, 1);
+
+  const alb = runQualitativeInference({ drugIds: ['albumin'], context, calculationMode: 'primary' });
+  assert.equal(alb.nodeResults.plasma_oncotic_pressure.state, '+');
+  assert.equal(DRUG_MAP['albumin']?.actions.length, 1);
+
+  assert.equal(DRUG_MAP['ferric_saccharate'], undefined);
+  assert.equal(DRUG_MAP['cholecalciferol'], undefined);
+  assert.equal(DRUG_MAP['multivitamin'], undefined);
+  assert.equal(DRUG_MAP['intralipid'], undefined);
+  assert.equal(DRUG_MAP['aminoleban'], undefined);
+  assert.equal(DRUG_MAP['sodium_benzoate'], undefined);
+  assert.equal(DRUG_MAP['pirfenidone'], undefined);
+  assert.equal(DRUG_MAP['thiamine'], undefined);
+});
+
 
 
 
