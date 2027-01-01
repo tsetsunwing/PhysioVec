@@ -4692,6 +4692,81 @@ test('Bone-rheum library: topical diclofenac and methyl salicylate stay local; i
   assert.equal(ibu.nodeResults.cox_kidney.state, '−');
 });
 
+test('Allergy-immune library: chlorpheniramine lowers allergy drive and raises sedation; loratadine stays peripheral', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const cpm = runQualitativeInference({ drugIds: ['chlorpheniramine'], context, calculationMode: 'primary' });
+  assert.equal(cpm.nodeResults.h1_peripheral.state, '−');
+  assert.equal(cpm.nodeResults.allergic_symptom_drive.state, '−');
+  assert.equal(cpm.nodeResults.allergy_control_benefit.state, '+');
+  assert.equal(cpm.nodeResults.h1_cns.state, '−');
+  assert.equal(cpm.nodeResults.alertness.state, '−');
+  assert.equal(cpm.nodeResults.sedation_risk.state, '+');
+  assert.equal(cpm.activeNodeIds.includes('bp'), false);
+
+  const lor = runQualitativeInference({ drugIds: ['loratadine'], context, calculationMode: 'primary' });
+  assert.equal(lor.nodeResults.h1_peripheral.state, '−');
+  assert.equal(lor.nodeResults.allergy_control_benefit.state, '+');
+  assert.equal(lor.activeNodeIds.includes('h1_cns'), false);
+  assert.equal(lor.activeNodeIds.includes('sedation_risk'), false);
+  assert.equal(lor.activeNodeIds.includes('bp'), false);
+
+  const adr = runQualitativeInference({ drugIds: ['adrenaline'], context, calculationMode: 'primary' });
+  assert.equal(adr.activeNodeIds.includes('h1_peripheral'), false);
+  assert.equal(adr.activeNodeIds.includes('allergic_symptom_drive'), false);
+  assert.equal(adr.nodeResults.alpha1_vascular.state, '+');
+  assert.equal(adr.nodeResults.beta2_airway.state, '+');
+});
+
+test('Allergy-immune library: cyclosporin A lowers adaptive immunity without blood pressure; azathioprine and mycophenolate raise myelosuppression risk', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const csa = runQualitativeInference({ drugIds: ['cyclosporin_a'], context, calculationMode: 'primary' });
+  assert.equal(csa.nodeResults.calcineurin.state, '−');
+  assert.equal(csa.nodeResults.interleukin_2.state, '−');
+  assert.equal(csa.nodeResults.adaptive_immune_activity.state, '−');
+  assert.equal(csa.nodeResults.immune_control_benefit.state, '+');
+  assert.equal(csa.nodeResults.infection_risk.state, '+');
+  assert.equal(csa.activeNodeIds.includes('marrow_function'), false);
+  assert.equal(csa.activeNodeIds.includes('bp'), false);
+  assert.equal(csa.activeNodeIds.includes('gfr'), false);
+
+  const aza = runQualitativeInference({ drugIds: ['azathioprine'], context, calculationMode: 'primary' });
+  assert.equal(aza.nodeResults.lymphocyte_purine_synthesis.state, '−');
+  assert.equal(aza.nodeResults.adaptive_immune_activity.state, '−');
+  assert.equal(aza.nodeResults.infection_risk.state, '+');
+  assert.equal(aza.nodeResults.marrow_function.state, '−');
+  assert.equal(aza.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(aza.activeNodeIds.includes('dihydrofolate_reductase'), false);
+
+  const mmf = runQualitativeInference({ drugIds: ['mycophenolate'], context, calculationMode: 'primary' });
+  assert.equal(mmf.nodeResults.impdh.state, '−');
+  assert.equal(mmf.nodeResults.adaptive_immune_activity.state, '−');
+  assert.equal(mmf.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(mmf.activeNodeIds.includes('calcineurin'), false);
+
+  const mtx = runQualitativeInference({ drugIds: ['methotrexate'], context, calculationMode: 'primary' });
+  assert.equal(mtx.activeNodeIds.includes('adaptive_immune_activity'), false);
+  assert.equal(mtx.nodeResults.myelosuppression_risk.state, '+');
+
+  const pred = runQualitativeInference({ drugIds: ['prednisolone'], context, calculationMode: 'primary' });
+  assert.equal(pred.activeNodeIds.includes('adaptive_immune_activity'), false);
+  assert.equal(pred.activeNodeIds.includes('allergic_symptom_drive'), false);
+});
+
+test('Allergy-immune library: normal immunoglobulin raises IgG and lowers infection risk; specific immunoglobulins are absent', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const igg = runQualitativeInference({ drugIds: ['normal_immunoglobulin'], context, calculationMode: 'primary' });
+  assert.equal(igg.nodeResults.circulating_igg.state, '+');
+  assert.equal(igg.nodeResults.humoral_immune_defence.state, '+');
+  assert.equal(igg.nodeResults.antibody_replacement_benefit.state, '+');
+  assert.equal(igg.nodeResults.infection_risk.state, '−');
+  assert.equal(igg.activeNodeIds.includes('adaptive_immune_activity'), false);
+  assert.equal(igg.activeNodeIds.includes('bp'), false);
+
+  assert.equal(DRUG_MAP['anti_d_immunoglobulin'], undefined);
+  assert.equal(DRUG_MAP['hepatitis_b_immunoglobulin'], undefined);
+  assert.equal(DRUG_MAP['adrenaline']?.actions.some((a) => a.targetNodeId === 'h1_peripheral'), false);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
