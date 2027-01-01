@@ -5122,6 +5122,163 @@ test('Eye-ENT library: nasal and anti-VEGF representatives; earlier drugs stay u
   assert.equal(DRUG_MAP['hypromellose'], undefined);
 });
 
+test('Skin-topical library: topical steroids, calcineurin inhibitor and IL-17 antibody lower skin inflammation without glucose or systemic immunity', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const hc = runQualitativeInference({ drugIds: ['hydrocortisone_topical'], context, calculationMode: 'primary' });
+  assert.equal(hc.nodeResults.glucocorticoid_receptor_skin.state, '+');
+  assert.equal(hc.nodeResults.skin_inflammation.state, '−');
+  assert.equal(hc.nodeResults.eczema_control_benefit.state, '+');
+  assert.equal(hc.nodeResults.psoriasis_control_benefit.state, '+');
+  assert.equal(hc.activeNodeIds.includes('glucocorticoid_receptor'), false);
+  assert.equal(hc.activeNodeIds.includes('glucocorticoid_receptor_nasal'), false);
+  assert.equal(hc.activeNodeIds.includes('blood_glucose'), false);
+  assert.equal(hc.activeNodeIds.includes('hyperglycemia_risk'), false);
+  assert.equal(hc.activeNodeIds.includes('bowel_inflammation'), false);
+  assert.equal(hc.activeNodeIds.includes('bp'), false);
+
+  const mom = runQualitativeInference({ drugIds: ['mometasone_topical'], context, calculationMode: 'primary' });
+  assert.equal(mom.nodeResults.glucocorticoid_receptor_skin.state, '+');
+  assert.equal(mom.nodeResults.eczema_control_benefit.state, '+');
+  assert.equal(mom.activeNodeIds.includes('glucocorticoid_receptor'), false);
+  assert.equal(mom.activeNodeIds.includes('glucocorticoid_receptor_nasal'), false);
+  assert.equal(mom.activeNodeIds.includes('blood_glucose'), false);
+
+  const tac = runQualitativeInference({ drugIds: ['tacrolimus_topical'], context, calculationMode: 'primary' });
+  assert.equal(tac.nodeResults.calcineurin_skin.state, '−');
+  assert.equal(tac.nodeResults.skin_inflammation.state, '−');
+  assert.equal(tac.nodeResults.eczema_control_benefit.state, '+');
+  assert.equal(tac.activeNodeIds.includes('calcineurin'), false);
+  assert.equal(tac.activeNodeIds.includes('adaptive_immune_activity'), false);
+  assert.equal(tac.activeNodeIds.includes('bp'), false);
+
+  const sec = runQualitativeInference({ drugIds: ['secukinumab'], context, calculationMode: 'primary' });
+  assert.equal(sec.nodeResults.interleukin_17.state, '−');
+  assert.equal(sec.nodeResults.il17_receptor.state, '−');
+  assert.equal(sec.nodeResults.skin_inflammation.state, '−');
+  assert.equal(sec.nodeResults.psoriasis_control_benefit.state, '+');
+  assert.equal(sec.activeNodeIds.includes('adaptive_immune_activity'), false);
+  assert.equal(sec.activeNodeIds.includes('bp'), false);
+});
+
+test('Skin-topical library: calcipotriol and retinoids stay local; ocular and rectal items avoid systemic signs', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const cal = runQualitativeInference({ drugIds: ['calcipotriol'], context, calculationMode: 'primary' });
+  assert.equal(cal.nodeResults.vitamin_d_receptor_skin.state, '+');
+  assert.equal(cal.nodeResults.keratinocyte_proliferation.state, '−');
+  assert.equal(cal.nodeResults.psoriasis_control_benefit.state, '+');
+  assert.equal(cal.activeNodeIds.includes('serum_calcium'), false);
+  assert.equal(cal.activeNodeIds.includes('skin_inflammation'), false);
+  assert.equal(cal.activeNodeIds.includes('bp'), false);
+
+  const ada = runQualitativeInference({ drugIds: ['adapalene'], context, calculationMode: 'primary' });
+  assert.equal(ada.nodeResults.retinoid_receptor.state, '+');
+  assert.equal(ada.nodeResults.follicular_hyperkeratinisation.state, '−');
+  assert.equal(ada.nodeResults.sebaceous_gland_activity.state, '−');
+  assert.equal(ada.nodeResults.acne_control_benefit.state, '+');
+  assert.equal(ada.activeNodeIds.includes('keratinocyte_proliferation'), false);
+  assert.equal(ada.activeNodeIds.includes('bp'), false);
+
+  const iso = runQualitativeInference({ drugIds: ['isotretinoin'], context, calculationMode: 'primary' });
+  assert.equal(iso.nodeResults.retinoid_receptor.state, '+');
+  assert.equal(iso.nodeResults.acne_control_benefit.state, '+');
+  assert.equal(iso.activeNodeIds.includes('bp'), false);
+
+  const predEye = runQualitativeInference({ drugIds: ['prednisolone_eye'], context, calculationMode: 'primary' });
+  assert.equal(predEye.nodeResults.glucocorticoid_receptor_ocular.state, '+');
+  assert.equal(predEye.nodeResults.ocular_inflammation.state, '−');
+  assert.equal(predEye.nodeResults.ocular_inflammation_control_benefit.state, '+');
+  assert.equal(predEye.activeNodeIds.includes('glucocorticoid_receptor'), false);
+  assert.equal(predEye.activeNodeIds.includes('glucocorticoid_receptor_skin'), false);
+  assert.equal(predEye.activeNodeIds.includes('blood_glucose'), false);
+  assert.equal(predEye.activeNodeIds.includes('intraocular_pressure'), false);
+  assert.equal(predEye.activeNodeIds.includes('bp'), false);
+
+  const olo = runQualitativeInference({ drugIds: ['olopatadine'], context, calculationMode: 'primary' });
+  assert.equal(olo.nodeResults.h1_ocular.state, '−');
+  assert.equal(olo.nodeResults.ocular_inflammation.state, '−');
+  assert.equal(olo.nodeResults.ocular_inflammation_control_benefit.state, '+');
+  assert.equal(olo.activeNodeIds.includes('h1_peripheral'), false);
+  assert.equal(olo.activeNodeIds.includes('h1_cns'), false);
+  assert.equal(olo.activeNodeIds.includes('allergic_symptom_drive'), false);
+  assert.equal(olo.activeNodeIds.includes('sedation_risk'), false);
+
+  const gtnR = runQualitativeInference({ drugIds: ['glyceryl_trinitrate_rectal'], context, calculationMode: 'primary' });
+  assert.equal(gtnR.nodeResults.nitrate_bioactivation_anal.state, '+');
+  assert.equal(gtnR.nodeResults.anal_sphincter_tone.state, '−');
+  assert.equal(gtnR.nodeResults.anal_fissure_relief_benefit.state, '+');
+  assert.equal(gtnR.activeNodeIds.includes('nitrate_bioactivation'), false);
+  assert.equal(gtnR.activeNodeIds.includes('nitric_oxide'), false);
+  assert.equal(gtnR.activeNodeIds.includes('venous_tone'), false);
+  assert.equal(gtnR.activeNodeIds.includes('bp'), false);
+
+  const mep = runQualitativeInference({ drugIds: ['mepyramine'], context, calculationMode: 'primary' });
+  assert.equal(mep.nodeResults.h1_peripheral.state, '−');
+  assert.equal(mep.nodeResults.allergic_symptom_drive.state, '−');
+  assert.equal(mep.nodeResults.allergy_control_benefit.state, '+');
+  assert.equal(mep.activeNodeIds.includes('h1_cns'), false);
+  assert.equal(mep.activeNodeIds.includes('h1_ocular'), false);
+  assert.equal(mep.activeNodeIds.includes('sedation_risk'), false);
+});
+
+test('Skin-topical library: earlier drugs stay unchanged and left-out items are absent', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const pred = runQualitativeInference({ drugIds: ['prednisolone'], context, calculationMode: 'primary' });
+  assert.equal(pred.nodeResults.glucocorticoid_receptor.state, '+');
+  assert.equal(pred.activeNodeIds.includes('glucocorticoid_receptor_skin'), false);
+  assert.equal(pred.activeNodeIds.includes('glucocorticoid_receptor_ocular'), false);
+  assert.equal(DRUG_MAP['prednisolone']?.actions.length, 1);
+
+  const momN = runQualitativeInference({ drugIds: ['mometasone_nasal'], context, calculationMode: 'primary' });
+  assert.equal(momN.nodeResults.glucocorticoid_receptor_nasal.state, '+');
+  assert.equal(momN.activeNodeIds.includes('glucocorticoid_receptor_skin'), false);
+  assert.equal(DRUG_MAP['mometasone_nasal']?.actions.length, 1);
+
+  const gtn = runQualitativeInference({ drugIds: ['glyceryl_trinitrate'], context, calculationMode: 'primary' });
+  assert.equal(gtn.nodeResults.nitrate_bioactivation.state, '+');
+  assert.equal(gtn.activeNodeIds.includes('nitrate_bioactivation_anal'), false);
+  assert.equal(gtn.activeNodeIds.includes('anal_sphincter_tone'), false);
+  assert.equal(DRUG_MAP['glyceryl_trinitrate']?.actions.length, 1);
+
+  const csa = runQualitativeInference({ drugIds: ['cyclosporin_a'], context, calculationMode: 'primary' });
+  assert.equal(csa.nodeResults.calcineurin.state, '−');
+  assert.equal(csa.activeNodeIds.includes('calcineurin_skin'), false);
+  assert.equal(csa.activeNodeIds.includes('skin_inflammation'), false);
+  assert.equal(DRUG_MAP['cyclosporin_a']?.actions.length, 1);
+
+  const dcf = runQualitativeInference({ drugIds: ['diclofenac_topical'], context, calculationMode: 'primary' });
+  assert.equal(dcf.nodeResults.cox_soft_tissue.state, '−');
+  assert.equal(dcf.activeNodeIds.includes('skin_inflammation'), false);
+  assert.equal(DRUG_MAP['diclofenac_topical']?.actions.length, 1);
+
+  const msc = runQualitativeInference({ drugIds: ['methyl_salicylate_compound_topical'], context, calculationMode: 'primary' });
+  assert.equal(msc.nodeResults.cox_soft_tissue.state, '−');
+  assert.equal(DRUG_MAP['methyl_salicylate_compound_topical']?.actions.length, 1);
+
+  const lig = runQualitativeInference({ drugIds: ['lignocaine'], context, calculationMode: 'primary' });
+  assert.equal(lig.nodeResults.nav_peripheral.state, '−');
+  assert.equal(DRUG_MAP['lignocaine']?.actions.length, 1);
+  assert.equal(DRUG_MAP['lignocaine_topical'], undefined);
+
+  const cpm = runQualitativeInference({ drugIds: ['chlorpheniramine'], context, calculationMode: 'primary' });
+  assert.equal(cpm.nodeResults.h1_peripheral.state, '−');
+  assert.equal(cpm.activeNodeIds.includes('h1_ocular'), false);
+  assert.equal(DRUG_MAP['chlorpheniramine']?.actions.length, 2);
+
+  const acv = runQualitativeInference({ drugIds: ['acyclovir'], context, calculationMode: 'primary' });
+  assert.equal(acv.activeNodeIds.includes('skin_inflammation'), false);
+  assert.equal(DRUG_MAP['acyclovir']?.actions.length, 1);
+  assert.equal(DRUG_MAP['acyclovir_topical'], undefined);
+
+  assert.equal(DRUG_MAP['aqueous_cream'], undefined);
+  assert.equal(DRUG_MAP['mupirocin_topical'], undefined);
+  assert.equal(DRUG_MAP['clotrimazole_topical'], undefined);
+  assert.equal(DRUG_MAP['heparinoid'], undefined);
+  assert.equal(DRUG_MAP['calamine'], undefined);
+  assert.equal(DRUG_MAP['povidone_iodine'], undefined);
+  assert.equal(DRUG_MAP['benzoyl_peroxide'], undefined);
+  assert.equal(DRUG_MAP['clindamycin_topical'], undefined);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });

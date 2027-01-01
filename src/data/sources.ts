@@ -295,6 +295,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊眼耳鼻喉類別整理之定性機制初稿。只保存引擎可表達之標的、局部生理與效益方向，未逐條人手核對，介面維持「未核對」。不把視力、視野、聽力或製劑暴露寫入圖譜。',
   },
   {
+    id: 'src-curated-skin-library',
+    database: 'Curated Literature',
+    title: 'Skin and Topical Library Batch: Topical Glucocorticoids, Eczema and Psoriasis, Acne Retinoids, Ocular Anti-inflammatory Preparations & Rectal Nitrate',
+    version: 'PhysioVec Library batch 3 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊皮膚及局部類別整理之定性機制初稿。只保存引擎可表達之標的、局部生理與效益方向，未逐條人手核對，介面維持「未核對」。不把皮膚部位、製劑、暴露面積、斑塊評分或吸收程度寫入圖譜。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
