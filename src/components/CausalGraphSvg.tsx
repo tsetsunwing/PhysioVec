@@ -109,16 +109,15 @@ function edgeAppearance(edge: CausalEdge, prefix: string) {
 }
 
 /**
- * Top-right reserved status badge (+, 0, −, ?, +* / −* for a limited change, or +↩ / −↩ for reversal).
+ * Top-right reserved status badge (+, 0, −, ?, +* / −* for a limited change).
  */
 function renderTopRightStatus(
   state: QualitativeState,
   boxRightX: number,
   topY: number,
   limitedChange = false,
-  reversedChange = false,
 ) {
-  const symbol = formatResultSymbol(state, limitedChange, reversedChange);
+  const symbol = formatResultSymbol(state, limitedChange);
   const badgeWidth = symbol.length > 2 ? 34 : symbol.length > 1 ? 28 : 22;
   const badgeHeight = 22;
   const bx = boxRightX - BOX_PADDING - badgeWidth;
@@ -488,7 +487,6 @@ export function CausalGraphSvg({
             const result = inference.nodeResults[node.id];
             const state: QualitativeState = result?.state ?? '0';
             const limitedChange = Boolean(result?.limitedChange);
-            const reversedChange = Boolean(result?.reversedChange);
             const isDrug = node.nodeClass === 'drug';
             const classMeta = TARGET_CLASS_COLORS[node.nodeClass];
             const isSelected = interactive && selection?.type === 'node' && selection.id === node.id;
@@ -633,7 +631,7 @@ export function CausalGraphSvg({
                 />
 
                 {/* Reserved TOP-RIGHT status (+, 0, −, or ?) */}
-                {renderTopRightStatus(state, box.x + box.width, box.y + 8, limitedChange, reversedChange)}
+                {renderTopRightStatus(state, box.x + box.width, box.y + 8, limitedChange)}
 
                 {/* Row 1: Full name (14px / 600 — NEVER truncated!) */}
                 <text
@@ -886,7 +884,6 @@ export function CausalGraphSvg({
                 const res = inference.nodeResults[m.nodeId];
                 const state: QualitativeState = res?.state ?? '0';
                 const limitedChange = Boolean(res?.limitedChange);
-                const reversedChange = Boolean(res?.reversedChange);
                 const isMemberSelected =
                   interactive && selection?.type === 'node' && selection.id === m.nodeId;
                 const my = box.y + m.yOffset;
@@ -935,7 +932,7 @@ export function CausalGraphSvg({
                       />
                     )}
                     {/* Tissue section top-right status (+, 0, −, or ?) */}
-                    {renderTopRightStatus(state, box.x + box.width, my + 8, limitedChange, reversedChange)}
+                    {renderTopRightStatus(state, box.x + box.width, my + 8, limitedChange)}
 
                     <text
                       x={box.x + BOX_PADDING}

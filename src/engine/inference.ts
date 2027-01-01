@@ -71,8 +71,6 @@ export function createDrugActionEdges(
       drugId: drug.id,
       drugAbbreviation: drug.abbreviation,
       condition: action.contextCondition,
-      reversesOpposingDrugEffect: action.reversesOpposingDrugEffect,
-      reversalDirection: action.reversalDirection,
       uncertaintyNoteZh: action.uncertaintyNoteZh,
     };
   });
@@ -222,8 +220,8 @@ function resolveNodeState(
   insufficientTaintedNodes: Set<string>,
   unconvergedLimitReached = false,
   maxFeedbackIterUsed?: number,
-): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[]; reversedChange: boolean } {
-  const resolved = resolveNodeStateCore(
+): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[] } {
+  return resolveNodeStateCore(
     node,
     contributions,
     edgesById,
@@ -237,7 +235,6 @@ function resolveNodeState(
     unconvergedLimitReached,
     maxFeedbackIterUsed,
   );
-  return { ...resolved, reversedChange: Boolean(resolved.reversedChange) };
 }
 
 function resolveNodeStateCore(
@@ -253,18 +250,18 @@ function resolveNodeStateCore(
   insufficientTaintedNodes: Set<string>,
   unconvergedLimitReached = false,
   maxFeedbackIterUsed?: number,
-): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[]; reversedChange?: boolean } {
+): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[] } {
   const uncertaintyReasonsZh: string[] = [];
 
   if (hasOscillation) {
     const reason = '回饋循環於迭代停止條件內出現正負震盪（混合反應），停止並標示 ?。';
-    return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason], reversedChange: false };
+    return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
   }
 
   if (unconvergedLimitReached) {
     const capText = maxFeedbackIterUsed ? `（${maxFeedbackIterUsed} 次）` : '';
     const reason = `回饋計算達最大迭代上限${capText}仍未收斂，停止並將受影響結果標示為 ?。`;
-    return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason], reversedChange: false };
+    return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
   }
 
   const active = contributions.filter(
@@ -395,28 +392,51 @@ function resolveNodeStateCore(
     (c) => c.reasonZh || `上游 ${c.fromNodeLabel} 狀態或關係為混合反應（?）。`,
   );
 
-  // === Special rule 3b: Declared selected-drug reversal keeps the reversing direction ===
-  if (pos.length > 0 && neg.length > 0 && explicitUndet.length === 0) {
-    const reversing = nonZero.filter(
-      (c) => c.isReversingAction && (c.impliedEffect === '+' || c.impliedEffect === '−'),
-    );
-    if (reversing.length > 0) {
-      const reversingEffects = new Set(reversing.map((c) => c.impliedEffect));
-      if (reversingEffects.size === 1) {
-        const revDir = reversing[0].impliedEffect as '+' | '−';
-        const opposite = revDir === '+' ? neg : pos;
-        if (opposite.length > 0) {
-          const reverserLabels = reversing.map((c) => c.drugAbbreviation ?? c.fromNodeLabel).join('、');
-          const reversedLabels = opposite.map((c) => c.fromNodeLabel).join('、');
-          return {
-            state: revDir,
-            reasonZh: `已選藥物出現相反輸入，但資料標明 ${reverserLabels} 可逆轉同時選取之對立作用（${reversedLabels}）。合計方向依逆轉作用為 ${revDir}，並標示為逆轉，而非混合反應 ?。此模型不輸入劑量，亦不把逆轉假設為互相抵消至 0。`,
-            uncertaintyReasonsZh: [],
-            reversedChange: true,
-          };
-        }
-      }
+  // === Pathway rule: neutralization of a raised exogenous pool ===
+  const neutralizing = active.filter((c) => edgesById[c.edgeId]?.neutralizesRaisedPool);
+  if (neutralizing.length > 0 && explicitUndet.length === 0) {
+    const neutralizingIds = new Set(neutralizing.map((c) => c.edgeId));
+    const neutralizeDown = neutralizing.filter((c) => c.impliedEffect === '−');
+    const otherPos = pos.filter((c) => !neutralizingIds.has(c.edgeId));
+    const otherNeg = neg.filter((c) => !neutralizingIds.has(c.edgeId));
+    if (neutralizeDown.length > 0 && otherPos.length > 0 && otherNeg.length === 0) {
+      return {
+        state: '0',
+        reasonZh: `已升高之池被中和路徑（${neutralizeDown.map((c) => c.fromNodeLabel).join('、')}）拉回基線，合計為 0。此結果由路徑推導，不是混合反應 ?。`,
+        uncertaintyReasonsZh: [],
+      };
     }
+    if (neutralizeDown.length > 0 && otherPos.length === 0 && otherNeg.length === 0) {
+      return {
+        state: '0',
+        reasonZh: `中和路徑（${neutralizeDown.map((c) => c.fromNodeLabel).join('、')}）出現，但目標池未被其他輸入升高，故不把此池推至基線以下。`,
+        uncertaintyReasonsZh: [],
+      };
+    }
+  }
+
+  // === Pathway rule: exogenous replacement can restore a pool whose recycling enzyme is reduced ===
+  const enzymeDown = active.filter(
+    (c) => edgesById[c.edgeId]?.reactionRole === 'enzyme' && c.impliedEffect === '−',
+  );
+  const replacementUp = active.filter(
+    (c) =>
+      Boolean(c.drugId) &&
+      edgesById[c.edgeId]?.rawActionType === 'REPLACEMENT' &&
+      c.impliedEffect === '+',
+  );
+  const directDrugNeg = neg.filter((c) => Boolean(c.drugId));
+  if (
+    enzymeDown.length > 0 &&
+    replacementUp.length > 0 &&
+    directDrugNeg.length === 0 &&
+    explicitUndet.length === 0
+  ) {
+    return {
+      state: '+',
+      reasonZh: `循環酶輸入下降（${enzymeDown.map((c) => c.fromNodeLabel).join('、')}），但外源補充（${replacementUp.map((c) => c.drugAbbreviation ?? c.fromNodeLabel).join('、')}）直接提高此池。合計方向依補充作用為 +，不是混合反應 ?。`,
+      uncertaintyReasonsZh: [],
+    };
   }
 
   // === Special rule 4: Opposing inputs (with or without additional undetermined/insufficient inputs) ===
@@ -524,19 +544,18 @@ function resolveNodeStateCore(
 }
 
 function applyMagnitudeLimit(
-  resolved: { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[]; reversedChange?: boolean },
+  resolved: { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[] },
   contributions: InputContribution[],
-): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[]; limitedChange: boolean; reversedChange: boolean } {
-  const reversedChange = Boolean(resolved.reversedChange);
+): { state: QualitativeState; reasonZh: string; uncertaintyReasonsZh: string[]; limitedChange: boolean } {
   if (resolved.state !== '+' && resolved.state !== '−') {
-    return { ...resolved, limitedChange: false, reversedChange };
+    return { ...resolved, limitedChange: false };
   }
 
   const limitContribs = contributions.filter((c) => c.limitsMagnitude && c.conditionMet);
   const activeLimiters = limitContribs.filter((c) => c.fromState === '+');
   const uncertainLimiters = limitContribs.filter((c) => c.fromState === 'undetermined');
   if (activeLimiters.length === 0 && uncertainLimiters.length === 0) {
-    return { ...resolved, limitedChange: false, reversedChange };
+    return { ...resolved, limitedChange: false };
   }
 
   let reasonZh = resolved.reasonZh;
@@ -555,7 +574,6 @@ function applyMagnitudeLimit(
     reasonZh,
     uncertaintyReasonsZh,
     limitedChange: activeLimiters.length > 0,
-    reversedChange,
   };
 }
 
@@ -815,23 +833,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
         externalEvidenceStatus: edge.externalEvidence?.status ?? 'pending',
         conditionMet: cond.met,
         limitsMagnitude: Boolean(edge.limitsMagnitude),
-        isReversingAction: Boolean(edge.reversesOpposingDrugEffect),
-        reversalDirection: edge.reversalDirection,
       });
-    }
-
-    for (const contribution of results) {
-      if (!contribution.isReversingAction || contribution.impliedEffect !== 'undetermined') continue;
-      if (!contribution.reversalDirection || contribution.reversalDirection === 'undetermined') continue;
-      const hasOtherDeterminedInput = results.some(
-        (other) =>
-          other.edgeId !== contribution.edgeId &&
-          (other.impliedEffect === '+' || other.impliedEffect === '−'),
-      );
-      if (!hasOtherDeterminedInput) continue;
-      contribution.impliedEffect = contribution.reversalDirection === 'promote' ? '+' : '−';
-      contribution.edgeDirection = contribution.reversalDirection;
-      contribution.reasonZh = `${contribution.fromNodeLabel} 在出現對立輸入時依逆轉方向作用（方向：${contribution.impliedEffect}）。`;
     }
 
     return results;
@@ -1102,7 +1104,6 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
       state: isDrug ? '0' : resolved.state,
       feedforwardState: isDrug ? '0' : (feedforwardStates[node.id] ?? '0'),
       limitedChange: isDrug ? false : Boolean('limitedChange' in resolved && resolved.limitedChange),
-      reversedChange: isDrug ? false : Boolean('reversedChange' in resolved && resolved.reversedChange),
       isDirectTarget: targetedByDrugs.length > 0,
       targetedByDrugs,
       contextShiftZh: getContextNote(node, context),

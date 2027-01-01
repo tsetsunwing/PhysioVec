@@ -59,16 +59,14 @@ export function formatStateSymbol(state: QualitativeState): string {
   return state === 'undetermined' ? '?' : state;
 }
 
-/** Directional symbol, with '*' for a limited change and '↩' when a reversal rule kept a direction. */
+/** Directional symbol, with '*' for a limited change. */
 export function formatResultSymbol(
   state: QualitativeState,
   limitedChange = false,
-  reversedChange = false,
 ): string {
   const symbol = formatStateSymbol(state);
   let display = symbol;
   if (limitedChange && (state === '+' || state === '−')) display = `${display}*`;
-  if (reversedChange && (state === '+' || state === '−')) display = `${display}↩`;
   return display;
 }
 

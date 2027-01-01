@@ -194,15 +194,10 @@ export interface CausalEdge {
    */
   limitsMagnitude?: boolean;
   /**
-   * When true, this action can reverse an opposing input from another selected drug.
-   * The partner drug is not named; the engine detects opposition from the current selection.
+   * When true, this edge clears a raised exogenous pool back toward baseline.
+   * An unraised pool is not pushed below baseline. No partner drug is named.
    */
-  reversesOpposingDrugEffect?: boolean;
-  /**
-   * Direction used when this reversing action meets an opposing input.
-   * Required when the default direction is undetermined.
-   */
-  reversalDirection?: EdgeDirection;
+  neutralizesRaisedPool?: boolean;
 }
 
 export interface DrugTargetAction {
@@ -228,10 +223,6 @@ export interface DrugTargetAction {
   uncertaintyNoteZh?: string;
   /** If target only applies cleanly under certain context, mark here. */
   contextCondition?: CausalEdge['condition'];
-  /** When true, this action can reverse an opposing effect from another selected drug. */
-  reversesOpposingDrugEffect?: boolean;
-  /** Direction used when the reversing action meets an opposing input. */
-  reversalDirection?: EdgeDirection;
 }
 
 export interface DrugDefinition {
@@ -273,9 +264,6 @@ export interface InputContribution {
   conditionMet: boolean;
   /** True when this input limits magnitude rather than contributing a direction. */
   limitsMagnitude?: boolean;
-  /** True when this contribution is a reversing action. */
-  isReversingAction?: boolean;
-  reversalDirection?: EdgeDirection;
 }
 
 export interface DerivedNodeResult {
@@ -288,11 +276,6 @@ export interface DerivedNodeResult {
    * marks the change as smaller. Distinct from mixed '?'.
    */
   limitedChange?: boolean;
-  /**
-   * True when opposing selected-drug inputs were resolved by a data-declared reversal
-   * rather than marked as mixed '?'.
-   */
-  reversedChange?: boolean;
   isDirectTarget: boolean;
   targetedByDrugs: string[];
   /** Context starting-point adjustment description (never a numeric value). */
