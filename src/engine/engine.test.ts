@@ -4054,6 +4054,43 @@ test('Coagulation library: aspirin and clopidogrel lower platelet function; tran
   assert.equal(txa.nodeResults.bleeding_risk.state, '−');
 });
 
+
+test('Respiratory library: ipratropium and theophylline lower airway tone; montelukast antagonises CysLT1', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'present' as const };
+  const ipr = runQualitativeInference({ drugIds: ['ipratropium'], context, calculationMode: 'primary' });
+  assert.equal(ipr.nodeResults.m3_airway.state, '−');
+  assert.equal(ipr.nodeResults.airway_tone.state, '−');
+  assert.equal(ipr.nodeResults.bronchospasm_risk.state, '−');
+
+  const theo = runQualitativeInference({ drugIds: ['theophylline'], context, calculationMode: 'primary' });
+  assert.equal(theo.nodeResults.pde_airway.state, '−');
+  assert.equal(theo.nodeResults.airway_tone.state, '−');
+
+  const mon = runQualitativeInference({ drugIds: ['montelukast'], context, calculationMode: 'primary' });
+  assert.equal(mon.nodeResults.cyslt1.state, '−');
+  assert.equal(mon.nodeResults.airway_tone.state, '−');
+});
+
+test('Respiratory library: acetylcysteine lowers mucus viscosity; codeine lowers cough reflex; caffeine raises respiratory drive', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const nac = runQualitativeInference({ drugIds: ['acetylcysteine'], context, calculationMode: 'primary' });
+  assert.equal(nac.nodeResults.airway_mucus_viscosity.state, '−');
+  assert.equal(nac.nodeResults.mucus_clearance_benefit.state, '+');
+
+  const cod = runQualitativeInference({ drugIds: ['codeine_phosphate'], context, calculationMode: 'primary' });
+  assert.equal(cod.nodeResults.mu_opioid_cough.state, '+');
+  assert.equal(cod.nodeResults.cough_reflex.state, '−');
+  assert.equal(cod.nodeResults.cough_suppression_benefit.state, '+');
+
+  const caf = runQualitativeInference({ drugIds: ['caffeine'], context, calculationMode: 'primary' });
+  assert.equal(caf.nodeResults.respiratory_drive.state, '+');
+  assert.equal(caf.nodeResults.apnoea_benefit.state, '+');
+
+  const ber = runQualitativeInference({ drugIds: ['beractant'], context, calculationMode: 'primary' });
+  assert.equal(ber.nodeResults.alveolar_surface_tension.state, '−');
+  assert.equal(ber.nodeResults.neonatal_rds_benefit.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');

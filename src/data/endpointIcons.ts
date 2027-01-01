@@ -258,6 +258,44 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/activity',
     rationaleZh: '代表局部靜脈硬化效益標記。',
   },
+
+  mucus_clearance_benefit: {
+    endpointId: 'mucus_clearance_benefit',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: '代表氣道黏液清除效益標記。',
+  },
+  cough_suppression_benefit: {
+    endpointId: 'cough_suppression_benefit',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: '代表鎮咳效益標記。',
+  },
+  neonatal_rds_benefit: {
+    endpointId: 'neonatal_rds_benefit',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: '代表新生兒呼吸窘迫相關效益標記。',
+  },
+
+  apnoea_benefit: {
+    endpointId: 'apnoea_benefit',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: '代表中樞呼吸驅動相關效益標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {
