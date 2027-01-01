@@ -4895,6 +4895,102 @@ test('Anti-infective library: antiprotozoals and anthelmintics lower pathogen vi
   assert.equal(DRUG_MAP['clotrimazole_vaginal']?.actions.some((a) => a.targetNodeId === 'fungal_ergosterol'), false);
 });
 
+test('Oncology library: cyclophosphamide, fluorouracil and doxorubicin lower tumour viability and raise myelosuppression without blood pressure', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ctx = runQualitativeInference({ drugIds: ['cyclophosphamide'], context, calculationMode: 'primary' });
+  assert.equal(ctx.nodeResults.dna_alkylation.state, '+');
+  assert.equal(ctx.nodeResults.tumour_dna_synthesis.state, '−');
+  assert.equal(ctx.nodeResults.tumour_cell_division.state, '−');
+  assert.equal(ctx.nodeResults.tumour_cell_viability.state, '−');
+  assert.equal(ctx.nodeResults.cytotoxic_tumour_control_benefit.state, '+');
+  assert.equal(ctx.nodeResults.marrow_function.state, '−');
+  assert.equal(ctx.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(ctx.activeNodeIds.includes('bp'), false);
+  assert.equal(ctx.activeNodeIds.includes('dihydrofolate_reductase'), false);
+
+  const fu = runQualitativeInference({ drugIds: ['fluorouracil'], context, calculationMode: 'primary' });
+  assert.equal(fu.nodeResults.thymidylate_synthase.state, '−');
+  assert.equal(fu.nodeResults.tumour_dna_synthesis.state, '−');
+  assert.equal(fu.nodeResults.tumour_cell_viability.state, '−');
+  assert.equal(fu.nodeResults.cytotoxic_tumour_control_benefit.state, '+');
+  assert.equal(fu.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(fu.activeNodeIds.includes('dna_alkylation'), false);
+  assert.equal(fu.activeNodeIds.includes('bp'), false);
+
+  const dxr = runQualitativeInference({ drugIds: ['doxorubicin'], context, calculationMode: 'primary' });
+  assert.equal(dxr.nodeResults.topoisomerase_ii.state, '−');
+  assert.equal(dxr.nodeResults.tumour_cell_division.state, '−');
+  assert.equal(dxr.nodeResults.tumour_cell_viability.state, '−');
+  assert.equal(dxr.nodeResults.cytotoxic_tumour_control_benefit.state, '+');
+  assert.equal(dxr.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(dxr.activeNodeIds.includes('lvef'), false);
+  assert.equal(dxr.activeNodeIds.includes('contractility'), false);
+  assert.equal(dxr.activeNodeIds.includes('bp'), false);
+});
+
+test('Oncology library: tamoxifen, letrozole and bicalutamide lower hormone-dependent tumour drive; earlier drugs stay unchanged', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const tam = runQualitativeInference({ drugIds: ['tamoxifen'], context, calculationMode: 'primary' });
+  assert.equal(tam.nodeResults.tumour_oestrogen_receptor.state, '−');
+  assert.equal(tam.nodeResults.tumour_er_signalling.state, '−');
+  assert.equal(tam.nodeResults.oestrogen_dependent_tumour_drive.state, '−');
+  assert.equal(tam.nodeResults.oestrogen_dependent_tumour_control_benefit.state, '+');
+  assert.equal(tam.activeNodeIds.includes('estrogen_receptor'), false);
+  assert.equal(tam.activeNodeIds.includes('oestrogen_activity'), false);
+  assert.equal(tam.activeNodeIds.includes('thrombosis_risk'), false);
+  assert.equal(tam.activeNodeIds.includes('marrow_function'), false);
+  assert.equal(tam.activeNodeIds.includes('bp'), false);
+
+  const ltz = runQualitativeInference({ drugIds: ['letrozole'], context, calculationMode: 'primary' });
+  assert.equal(ltz.nodeResults.aromatase.state, '−');
+  assert.equal(ltz.nodeResults.breast_tissue_oestrogen.state, '−');
+  assert.equal(ltz.nodeResults.tumour_er_signalling.state, '−');
+  assert.equal(ltz.nodeResults.oestrogen_dependent_tumour_control_benefit.state, '+');
+  assert.equal(ltz.activeNodeIds.includes('tumour_oestrogen_receptor'), false);
+  assert.equal(ltz.activeNodeIds.includes('oestrogen_activity'), false);
+  assert.equal(ltz.activeNodeIds.includes('bp'), false);
+
+  const bic = runQualitativeInference({ drugIds: ['bicalutamide'], context, calculationMode: 'primary' });
+  assert.equal(bic.nodeResults.androgen_receptor.state, '−');
+  assert.equal(bic.nodeResults.androgen_receptor_signalling.state, '−');
+  assert.equal(bic.nodeResults.androgen_dependent_tumour_drive.state, '−');
+  assert.equal(bic.nodeResults.androgen_dependent_tumour_control_benefit.state, '+');
+  assert.equal(bic.activeNodeIds.includes('dihydrotestosterone'), false);
+  assert.equal(bic.activeNodeIds.includes('prostate_volume'), false);
+  assert.equal(bic.activeNodeIds.includes('bp'), false);
+
+  const mtx = runQualitativeInference({ drugIds: ['methotrexate'], context, calculationMode: 'primary' });
+  assert.equal(mtx.nodeResults.dihydrofolate_reductase.state, '−');
+  assert.equal(mtx.nodeResults.joint_inflammation.state, '−');
+  assert.equal(mtx.nodeResults.rheumatic_control_benefit.state, '+');
+  assert.equal(mtx.nodeResults.marrow_function.state, '−');
+  assert.equal(mtx.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(mtx.activeNodeIds.includes('tumour_cell_viability'), false);
+  assert.equal(mtx.activeNodeIds.includes('thymidylate_synthase'), false);
+  assert.equal(DRUG_MAP['methotrexate']?.actions.length, 1);
+  assert.equal(DRUG_MAP['methotrexate']?.actions[0]?.targetNodeId, 'dihydrofolate_reductase');
+
+  const ee = runQualitativeInference({ drugIds: ['ethinyloestradiol'], context, calculationMode: 'primary' });
+  assert.equal(ee.nodeResults.estrogen_receptor.state, '+');
+  assert.equal(ee.nodeResults.thrombosis_risk.state, '+');
+  assert.equal(ee.activeNodeIds.includes('tumour_oestrogen_receptor'), false);
+  assert.equal(ee.activeNodeIds.includes('oestrogen_dependent_tumour_drive'), false);
+
+  const mpa = runQualitativeInference({ drugIds: ['medroxyprogesterone_acetate'], context, calculationMode: 'primary' });
+  assert.equal(mpa.nodeResults.progesterone_receptor.state, '+');
+  assert.equal(mpa.nodeResults.ovulation_drive.state, '−');
+  assert.equal(mpa.activeNodeIds.includes('oestrogen_dependent_tumour_drive'), false);
+  assert.equal(DRUG_MAP['medroxyprogesterone_acetate']?.actions.length, 1);
+
+  const fin = runQualitativeInference({ drugIds: ['finasteride'], context, calculationMode: 'primary' });
+  assert.equal(fin.nodeResults.srd5a.state, '−');
+  assert.equal(fin.nodeResults.prostate_volume.state, '−');
+  assert.equal(fin.activeNodeIds.includes('androgen_receptor'), false);
+
+  assert.equal(DRUG_MAP['goserelin'], undefined);
+  assert.equal(DRUG_MAP['methotrexate_oncology'], undefined);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });

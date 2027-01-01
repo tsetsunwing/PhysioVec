@@ -271,6 +271,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊抗感染類別整理之定性機制初稿。只保存病原體標的與感染控制方向，未逐條人手核對，介面維持「未核對」。不把體溫、白細胞或其他宿主徵狀寫入圖譜。',
   },
   {
+    id: 'src-curated-oncology-library',
+    database: 'Curated Literature',
+    title: 'Oncology Library Batch: Cytotoxic Drugs & Sex Hormones and Hormone Antagonists in Malignant Disease',
+    version: 'PhysioVec Library batch 3 (unverified)',
+    species: 'Homo sapiens tumour-cell and hormone-signalling targets',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊腫瘤類別整理之定性機制初稿。只保存標的、腫瘤細胞過程與控制效益方向，未逐條人手核對，介面維持「未核對」。不把腫瘤負荷、存活期或週期時序寫入圖譜。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
