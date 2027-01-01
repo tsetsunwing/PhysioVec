@@ -3900,6 +3900,52 @@ test('Preserves internal reviewStatus, keeps direct actions visible under mixed 
   assert.equal(expGlucNode.hasUnverifiedInputDependency, true);
 });
 
+test('Cardiovascular library: prazosin lowers vascular tone and blood pressure; GTN lowers preload; ivabradine lowers heart rate', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const prz = runQualitativeInference({ drugIds: ['prazosin'], context, calculationMode: 'primary' });
+  assert.equal(prz.nodeResults.alpha1_vascular.state, '−');
+  assert.equal(prz.nodeResults.vascular_tone.state, '−');
+  assert.equal(prz.nodeResults.bp.state, '−');
+
+  const clo = runQualitativeInference({ drugIds: ['clonidine'], context, calculationMode: 'primary' });
+  assert.equal(clo.nodeResults.alpha2_cns.state, '+');
+  assert.equal(clo.nodeResults.sympathetic_tone.state, '−');
+  assert.equal(clo.nodeResults.hr.state, '−');
+  assert.equal(clo.nodeResults.bp.state, '−');
+
+  const gtn = runQualitativeInference({ drugIds: ['glyceryl_trinitrate'], context, calculationMode: 'primary' });
+  assert.equal(gtn.nodeResults.nitric_oxide.state, '+');
+  assert.equal(gtn.nodeResults.cgmp.state, '+');
+  assert.equal(gtn.nodeResults.venous_tone.state, '−');
+  assert.equal(gtn.nodeResults.preload.state, '−');
+  assert.equal(gtn.nodeResults.myocardial_ischemia_risk.state, '−');
+
+  const iva = runQualitativeInference({ drugIds: ['ivabradine'], context, calculationMode: 'primary' });
+  assert.equal(iva.nodeResults.hcn_sa.state, '−');
+  assert.equal(iva.nodeResults.hr.state, '−');
+  assert.equal(iva.nodeResults.contractility?.state ?? '0', '0');
+});
+
+test('Cardiovascular library: digoxin raises contractility; amiodarone prolongs QT; alteplase raises bleeding risk', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const dig = runQualitativeInference({ drugIds: ['digoxin'], context, calculationMode: 'primary' });
+  assert.equal(dig.nodeResults.nak_atpase_cardiac.state, '−');
+  assert.equal(dig.nodeResults.contractility.state, '+');
+  assert.equal(dig.nodeResults.hr.state, '−');
+  assert.equal(dig.nodeResults.digoxin_toxicity_risk.state, '+');
+
+  const ami = runQualitativeInference({ drugIds: ['amiodarone'], context, calculationMode: 'primary' });
+  assert.equal(ami.nodeResults.ikr_cardiac.state, '−');
+  assert.equal(ami.nodeResults.qt_interval.state, '+');
+  assert.equal(ami.nodeResults.qt_prolongation_risk.state, '+');
+
+  const alt = runQualitativeInference({ drugIds: ['alteplase'], context, calculationMode: 'primary' });
+  assert.equal(alt.nodeResults.plasmin.state, '+');
+  assert.equal(alt.nodeResults.fibrin_clot.state, '−');
+  assert.equal(alt.nodeResults.reperfusion_benefit.state, '+');
+  assert.equal(alt.nodeResults.bleeding_risk.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');

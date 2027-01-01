@@ -91,6 +91,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '涵蓋非選擇性 β 阻斷劑阻斷氣道 β2 並於哮喘情境提升支氣管痙攣風險之定性路徑，以及 ACE 紅線 degrade Bradykinin 之乾咳路徑。',
   },
   {
+    id: 'src-curated-cv-library',
+    database: 'Curated Literature',
+    title: 'Cardiovascular Library Batch: Antihypertensive, Antianginal, Antiarrhythmic, Inotrope & Fibrinolytic Classes',
+    version: 'PhysioVec Library batch 1 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊心血管類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
