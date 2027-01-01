@@ -614,6 +614,42 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/activity',
     rationaleZh: '代表認知效益標記。',
   },
+  seizure_control_benefit: {
+    endpointId: 'seizure_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表癲癇發作控制效益標記。',
+  },
+  parkinsonism_control_benefit: {
+    endpointId: 'parkinsonism_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表柏金遜症狀控制效益標記。',
+  },
+  myasthenia_control_benefit: {
+    endpointId: 'myasthenia_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表重症肌無力控制效益標記。',
+  },
+  spasticity_control_benefit: {
+    endpointId: 'spasticity_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表痙攣控制效益標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {
