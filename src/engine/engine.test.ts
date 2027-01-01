@@ -3946,6 +3946,268 @@ test('Cardiovascular library: digoxin raises contractility; amiodarone prolongs 
   assert.equal(alt.nodeResults.bleeding_risk.state, '+');
 });
 
+
+test('Diuretic-renal library: bumetanide raises natriuresis and lowers volume; indapamide lowers serum potassium; amiloride raises serum potassium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const bum = runQualitativeInference({ drugIds: ['bumetanide'], context, calculationMode: 'primary' });
+  assert.equal(bum.nodeResults.nkcc2.state, '−');
+  assert.equal(bum.nodeResults.natriuresis.state, '+');
+  assert.equal(bum.nodeResults.ecfv.state, '−');
+  assert.equal(bum.nodeResults.volume_depletion_risk.state, '+');
+
+  const ind = runQualitativeInference({ drugIds: ['indapamide'], context, calculationMode: 'primary' });
+  assert.equal(ind.nodeResults.ncc.state, '−');
+  assert.equal(ind.nodeResults.natriuresis.state, '+');
+  assert.equal(ind.nodeResults.serum_k.state, '−');
+  assert.equal(ind.nodeResults.hypokalemia_risk.state, '+');
+
+  const ami = runQualitativeInference({ drugIds: ['amiloride'], context, calculationMode: 'primary' });
+  assert.equal(ami.nodeResults.enac.state, '−');
+  assert.equal(ami.nodeResults.natriuresis.state, '+');
+  assert.equal(ami.nodeResults.serum_k.state, '+');
+  assert.equal(ami.nodeResults.hyperkalemia_risk.state, '+');
+});
+
+test('Diuretic-renal library: eplerenone raises serum potassium; mannitol raises urine output with undetermined volume', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const epl = runQualitativeInference({ drugIds: ['eplerenone'], context, calculationMode: 'primary' });
+  assert.equal(epl.nodeResults.mr.state, '−');
+  assert.equal(epl.nodeResults.serum_k.state, '+');
+  assert.equal(epl.nodeResults.natriuresis.state, '+');
+
+  const man = runQualitativeInference({ drugIds: ['mannitol'], context, calculationMode: 'primary' });
+  assert.equal(man.nodeResults.plasma_osmolality.state, '+');
+  assert.equal(man.nodeResults.tubular_osmotic_load.state, '+');
+  assert.equal(man.nodeResults.urine_output.state, '+');
+  assert.equal(man.nodeResults.ecfv.state, 'undetermined');
+});
+
+
+test('Lipid library: atorvastatin and ezetimibe lower LDL-C; gemfibrozil lowers triglyceride', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ato = runQualitativeInference({ drugIds: ['atorvastatin'], context, calculationMode: 'primary' });
+  assert.equal(ato.nodeResults.hmgcr.state, '−');
+  assert.equal(ato.nodeResults.hepatic_cholesterol_synthesis.state, '−');
+  assert.equal(ato.nodeResults.ldl_c.state, '−');
+  assert.equal(ato.nodeResults.ldl_lowering_benefit.state, '+');
+  assert.equal(ato.nodeResults.myopathy_risk.state, '+');
+
+  const eze = runQualitativeInference({ drugIds: ['ezetimibe'], context, calculationMode: 'primary' });
+  assert.equal(eze.nodeResults.npc1l1.state, '−');
+  assert.equal(eze.nodeResults.intestinal_cholesterol_absorption.state, '−');
+  assert.equal(eze.nodeResults.ldl_c.state, '−');
+
+  const gem = runQualitativeInference({ drugIds: ['gemfibrozil'], context, calculationMode: 'primary' });
+  assert.equal(gem.nodeResults.ppar_alpha.state, '+');
+  assert.equal(gem.nodeResults.triglyceride.state, '−');
+});
+
+test('Lipid library: alirocumab raises LDL receptor activity; cholestyramine lowers LDL-C', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ali = runQualitativeInference({ drugIds: ['alirocumab'], context, calculationMode: 'primary' });
+  assert.equal(ali.nodeResults.pcsk9.state, '−');
+  assert.equal(ali.nodeResults.ldl_receptor.state, '+');
+  assert.equal(ali.nodeResults.ldl_c.state, '−');
+
+  const cho = runQualitativeInference({ drugIds: ['cholestyramine'], context, calculationMode: 'primary' });
+  assert.equal(cho.nodeResults.intestinal_bile_acid.state, '−');
+  assert.equal(cho.nodeResults.ldl_c.state, '−');
+  assert.equal(cho.nodeResults.ldl_lowering_benefit.state, '+');
+});
+
+
+test('Coagulation library: warfarin and apixaban lower fibrin clot and raise bleeding risk; heparin raises antithrombin activity', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const war = runQualitativeInference({ drugIds: ['warfarin'], context, calculationMode: 'primary' });
+  assert.equal(war.nodeResults.vkor.state, '−');
+  assert.equal(war.nodeResults.vitamin_k_factors.state, '−');
+  assert.equal(war.nodeResults.fibrin_clot.state, '−');
+  assert.equal(war.nodeResults.bleeding_risk.state, '+');
+  assert.equal(war.nodeResults.thrombosis_risk.state, '−');
+
+  const api = runQualitativeInference({ drugIds: ['apixaban'], context, calculationMode: 'primary' });
+  assert.equal(api.nodeResults.factor_xa.state, '−');
+  assert.equal(api.nodeResults.thrombin.state, '−');
+  assert.equal(api.nodeResults.bleeding_risk.state, '+');
+
+  const hep = runQualitativeInference({ drugIds: ['heparin'], context, calculationMode: 'primary' });
+  assert.equal(hep.nodeResults.antithrombin.state, '+');
+  assert.equal(hep.nodeResults.thrombin.state, '−');
+  assert.equal(hep.nodeResults.fibrin_clot.state, '−');
+});
+
+test('Coagulation library: aspirin and clopidogrel lower platelet function; tranexamic acid lowers bleeding risk', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const asa = runQualitativeInference({ drugIds: ['aspirin'], context, calculationMode: 'primary' });
+  assert.equal(asa.nodeResults.cox_platelet.state, '−');
+  assert.equal(asa.nodeResults.platelet_function.state, '−');
+  assert.equal(asa.nodeResults.bleeding_risk.state, '+');
+
+  const clo = runQualitativeInference({ drugIds: ['clopidogrel'], context, calculationMode: 'primary' });
+  assert.equal(clo.nodeResults.p2y12.state, '−');
+  assert.equal(clo.nodeResults.platelet_function.state, '−');
+
+  const txa = runQualitativeInference({ drugIds: ['tranexamic_acid'], context, calculationMode: 'primary' });
+  assert.equal(txa.nodeResults.plasminogen_activator.state, '−');
+  assert.equal(txa.nodeResults.plasmin.state, '−');
+  assert.equal(txa.nodeResults.fibrin_clot.state, '+');
+  assert.equal(txa.nodeResults.bleeding_risk.state, '−');
+});
+
+
+test('Respiratory library: ipratropium and theophylline lower airway tone; montelukast antagonises CysLT1', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'present' as const };
+  const ipr = runQualitativeInference({ drugIds: ['ipratropium'], context, calculationMode: 'primary' });
+  assert.equal(ipr.nodeResults.m3_airway.state, '−');
+  assert.equal(ipr.nodeResults.airway_tone.state, '−');
+  assert.equal(ipr.nodeResults.bronchospasm_risk.state, '−');
+
+  const theo = runQualitativeInference({ drugIds: ['theophylline'], context, calculationMode: 'primary' });
+  assert.equal(theo.nodeResults.pde_airway.state, '−');
+  assert.equal(theo.nodeResults.airway_tone.state, '−');
+
+  const mon = runQualitativeInference({ drugIds: ['montelukast'], context, calculationMode: 'primary' });
+  assert.equal(mon.nodeResults.cyslt1.state, '−');
+  assert.equal(mon.nodeResults.airway_tone.state, '−');
+});
+
+test('Respiratory library: acetylcysteine lowers mucus viscosity; codeine lowers cough reflex; caffeine raises respiratory drive', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const nac = runQualitativeInference({ drugIds: ['acetylcysteine'], context, calculationMode: 'primary' });
+  assert.equal(nac.nodeResults.airway_mucus_viscosity.state, '−');
+  assert.equal(nac.nodeResults.mucus_clearance_benefit.state, '+');
+
+  const cod = runQualitativeInference({ drugIds: ['codeine_phosphate'], context, calculationMode: 'primary' });
+  assert.equal(cod.nodeResults.mu_opioid_cough.state, '+');
+  assert.equal(cod.nodeResults.cough_reflex.state, '−');
+  assert.equal(cod.nodeResults.cough_suppression_benefit.state, '+');
+
+  const caf = runQualitativeInference({ drugIds: ['caffeine'], context, calculationMode: 'primary' });
+  assert.equal(caf.nodeResults.respiratory_drive.state, '+');
+  assert.equal(caf.nodeResults.apnoea_benefit.state, '+');
+
+  const ber = runQualitativeInference({ drugIds: ['beractant'], context, calculationMode: 'primary' });
+  assert.equal(ber.nodeResults.alveolar_surface_tension.state, '−');
+  assert.equal(ber.nodeResults.neonatal_rds_benefit.state, '+');
+});
+
+
+test('Endocrine-diabetes library: insulin and gliclazide lower glucose; empagliflozin increases natriuresis; glucagon raises glucose', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, diabetes: 'present' as const };
+  const ins = runQualitativeInference({ drugIds: ['insulin_neutral_human'], context, calculationMode: 'primary' });
+  assert.equal(ins.nodeResults.insulin_receptor.state, '+');
+  assert.equal(ins.nodeResults.blood_glucose.state, '−');
+  assert.equal(ins.nodeResults.serum_k.state, '−');
+  assert.equal(ins.nodeResults.hypoglycemia_risk.state, '+');
+
+  const glz = runQualitativeInference({ drugIds: ['gliclazide'], context, calculationMode: 'primary' });
+  assert.equal(glz.nodeResults.katp_beta_cell.state, '−');
+  assert.equal(glz.nodeResults.insulin_secretion.state, '+');
+  assert.equal(glz.nodeResults.blood_glucose.state, '−');
+
+  const empa = runQualitativeInference({ drugIds: ['empagliflozin'], context, calculationMode: 'primary' });
+  assert.equal(empa.nodeResults.sglt2.state, '−');
+  assert.equal(empa.nodeResults.blood_glucose.state, '−');
+  assert.equal(empa.nodeResults.natriuresis.state, '+');
+
+  const glu = runQualitativeInference({ drugIds: ['glucagon'], context, calculationMode: 'primary' });
+  assert.equal(glu.nodeResults.glucagon_receptor.state, '+');
+  assert.equal(glu.nodeResults.blood_glucose.state, '+');
+  assert.equal(glu.nodeResults.hyperglycemia_risk.state, '+');
+});
+
+test('Endocrine-diabetes library: thyroxine raises heart rate; carbimazole lowers thyroid hormone; desmopressin lowers serum sodium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const t4 = runQualitativeInference({ drugIds: ['thyroxine'], context, calculationMode: 'primary' });
+  assert.equal(t4.nodeResults.circulating_thyroid_hormone.state, '+');
+  assert.equal(t4.nodeResults.hr.state, '+');
+
+  const carb = runQualitativeInference({ drugIds: ['carbimazole'], context, calculationMode: 'primary' });
+  assert.equal(carb.nodeResults.thyroid_peroxidase.state, '−');
+  assert.equal(carb.nodeResults.circulating_thyroid_hormone.state, '−');
+  assert.equal(carb.nodeResults.hr.state, '−');
+
+  const pred = runQualitativeInference({ drugIds: ['prednisolone'], context, calculationMode: 'primary' });
+  assert.equal(pred.nodeResults.glucocorticoid_receptor.state, '+');
+  assert.equal(pred.nodeResults.blood_glucose.state, '+');
+
+  const flu = runQualitativeInference({ drugIds: ['fludrocortisone'], context, calculationMode: 'primary' });
+  assert.equal(flu.nodeResults.mr.state, '+');
+  assert.equal(flu.nodeResults.serum_k.state, '−');
+
+  const dda = runQualitativeInference({ drugIds: ['desmopressin'], context, calculationMode: 'primary' });
+  assert.equal(dda.nodeResults.v2_receptor.state, '+');
+  assert.equal(dda.nodeResults.urine_output.state, '−');
+  assert.equal(dda.nodeResults.serum_na.state, '−');
+  assert.equal(dda.nodeResults.hyponatremia_risk.state, '+');
+
+  const cab = runQualitativeInference({ drugIds: ['cabergoline'], context, calculationMode: 'primary' });
+  assert.equal(cab.nodeResults.d2_pituitary.state, '+');
+  assert.equal(cab.nodeResults.prolactin.state, '−');
+  assert.equal(cab.nodeResults.prolactin_suppression_benefit.state, '+');
+});
+
+
+test('Fluid-electrolyte library: sodium chloride raises volume and serum sodium; potassium chloride raises serum potassium; polystyrene sulphonate lowers serum potassium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const nacl = runQualitativeInference({ drugIds: ['sodium_chloride'], context, calculationMode: 'primary' });
+  assert.equal(nacl.nodeResults.extracellular_sodium_load.state, '+');
+  assert.equal(nacl.nodeResults.ecfv.state, '+');
+  assert.equal(nacl.nodeResults.serum_na.state, '+');
+  assert.equal(nacl.nodeResults.fluid_overload_risk.state, '+');
+
+  const kcl = runQualitativeInference({ drugIds: ['potassium_chloride'], context, calculationMode: 'primary' });
+  assert.equal(kcl.nodeResults.extracellular_potassium_load.state, '+');
+  assert.equal(kcl.nodeResults.serum_k.state, '+');
+  assert.equal(kcl.nodeResults.hyperkalemia_risk.state, '+');
+
+  const sps = runQualitativeInference({ drugIds: ['polystyrene_sulphonate'], context, calculationMode: 'primary' });
+  assert.equal(sps.nodeResults.intestinal_potassium_binding.state, '+');
+  assert.equal(sps.nodeResults.serum_k.state, '−');
+  assert.equal(sps.nodeResults.hypokalemia_risk.state, '+');
+});
+
+test('Fluid-electrolyte library: calcium gluconate raises serum calcium; cinacalcet lowers serum calcium; sevelamer lowers serum phosphate', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ca = runQualitativeInference({ drugIds: ['calcium_gluconate'], context, calculationMode: 'primary' });
+  assert.equal(ca.nodeResults.serum_calcium.state, '+');
+  assert.equal(ca.nodeResults.hypercalcemia_risk.state, '+');
+
+  const cina = runQualitativeInference({ drugIds: ['cinacalcet'], context, calculationMode: 'primary' });
+  assert.equal(cina.nodeResults.calcium_sensing_receptor.state, '+');
+  assert.equal(cina.nodeResults.pth.state, '−');
+  assert.equal(cina.nodeResults.serum_calcium.state, '−');
+
+  const sev = runQualitativeInference({ drugIds: ['sevelamer_carbonate'], context, calculationMode: 'primary' });
+  assert.equal(sev.nodeResults.intestinal_phosphate_binding.state, '+');
+  assert.equal(sev.nodeResults.serum_phosphate.state, '−');
+
+  const mg = runQualitativeInference({ drugIds: ['magnesium_sulphate'], context, calculationMode: 'primary' });
+  assert.equal(mg.nodeResults.serum_magnesium.state, '+');
+  assert.equal(mg.nodeResults.vascular_tone.state, '−');
+  assert.equal(mg.nodeResults.hypermagnesemia_risk.state, '+');
+});
+
+
+test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
+  const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
+  assert.equal(mav.nodeResults.cardiac_myosin.state, '−');
+  assert.equal(mav.nodeResults.lvef.state, '−');
+  assert.equal(mav.nodeResults.lvot_gradient.state, '−');
+  assert.equal(mav.nodeResults.hf_worsening_risk.state, '+');
+  assert.equal(mav.nodeResults.bp?.state ?? '0', '0');
+  assert.equal(mav.activeNodeIds.includes('bp'), false);
+  assert.equal(mav.activeNodeIds.includes('contractility'), false);
+
+  const sal = runQualitativeInference({ drugIds: ['salbutamol'], context, calculationMode: 'primary' });
+  assert.equal(sal.nodeResults.beta2_airway.state, '+');
+  assert.equal(sal.nodeResults.beta2_cardiac.state, '+');
+  assert.equal(sal.nodeResults.airway_tone.state, '−');
+  assert.equal(sal.nodeResults.hr.state, '+');
+  assert.equal(sal.nodeResults.tachycardia_risk.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');
