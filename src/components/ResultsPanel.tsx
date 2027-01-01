@@ -50,6 +50,7 @@ export function ResultsPanel({
     site: string;
     state: QualitativeState;
     limitedChange: boolean;
+    reversedChange: boolean;
     evidenceLabelZh: string | null;
     isInsufficient: boolean;
     hasContext: boolean;
@@ -62,6 +63,7 @@ export function ResultsPanel({
     site: string;
     state: QualitativeState;
     limitedChange: boolean;
+    reversedChange: boolean;
     evidenceLabelZh: string | null;
     isInsufficient: boolean;
     isPrimary: boolean;
@@ -88,6 +90,7 @@ export function ResultsPanel({
         site: def.site,
         state: res.state,
         limitedChange: Boolean(res.limitedChange),
+        reversedChange: Boolean(res.reversedChange),
         evidenceLabelZh,
         isInsufficient,
         hasContext: Boolean(res.contextShiftZh),
@@ -100,6 +103,7 @@ export function ResultsPanel({
         site: def.site,
         state: res.state,
         limitedChange: Boolean(res.limitedChange),
+        reversedChange: Boolean(res.reversedChange),
         evidenceLabelZh,
         isInsufficient,
         isPrimary: id === primaryEndpointId,
@@ -125,6 +129,7 @@ export function ResultsPanel({
       site: string;
       state: QualitativeState;
       limitedChange: boolean;
+      reversedChange: boolean;
       evidenceLabelZh: string | null;
       isInsufficient: boolean;
       isPrimary?: boolean;
@@ -132,7 +137,7 @@ export function ResultsPanel({
       status: NodeVisibilityReason;
     },
   ) => {
-    const displaySymbol = formatResultSymbol(row.state, row.limitedChange);
+    const displaySymbol = formatResultSymbol(row.state, row.limitedChange, row.reversedChange);
     const isVisible = row.status === 'visible';
     const isRowIsolated = isolatedSet.has(row.id);
     const isInspected = selection?.type === 'node' && selection.id === row.id;
@@ -246,19 +251,23 @@ export function ResultsPanel({
             aria-label={
               row.state === 'undetermined'
                 ? `Inspect ${row.name} (? — 未能判定，點擊查看原因)`
-                : row.limitedChange
-                  ? `Inspect ${row.name} (${displaySymbol} — 升幅受限，點擊查看原因)`
-                  : `Inspect ${row.name} (${row.state})`
+                : row.reversedChange
+                  ? `Inspect ${row.name} (${displaySymbol} — 逆轉，點擊查看原因)`
+                  : row.limitedChange
+                    ? `Inspect ${row.name} (${displaySymbol} — 升幅受限，點擊查看原因)`
+                    : `Inspect ${row.name} (${row.state})`
             }
             title={
               row.state === 'undetermined'
                 ? '未能判定（點擊檢視推導依據）'
-                : row.limitedChange
-                  ? `推導結果：${displaySymbol}（方向仍在，但升幅或降幅受限；點擊檢視推導依據）`
-                  : `推導結果：${row.state}（點擊檢視推導依據）`
+                : row.reversedChange
+                  ? `推導結果：${displaySymbol}（已選藥物逆轉，方向依逆轉作用保留；點擊檢視推導依據）`
+                  : row.limitedChange
+                    ? `推導結果：${displaySymbol}（方向仍在，但升幅或降幅受限；點擊檢視推導依據）`
+                    : `推導結果：${row.state}（點擊檢視推導依據）`
             }
             className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${
-              row.limitedChange ? 'min-w-[32px]' : ''
+              row.limitedChange || row.reversedChange ? 'min-w-[32px]' : ''
             } ${stateBadgeClass(
               row.state,
             )}`}

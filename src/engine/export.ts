@@ -54,6 +54,7 @@ export interface ExportBundle {
       state: string;
       feedforwardState: string;
       limitedChange: boolean;
+      reversedChange: boolean;
       reviewStatus: string;
       internalReviewStatus: string;
       hasUnverifiedEvidence: boolean;
@@ -72,6 +73,7 @@ export interface ExportBundle {
       state: string;
       feedforwardState: string;
       limitedChange: boolean;
+      reversedChange: boolean;
       reviewStatus: string;
       internalReviewStatus: string;
       hasUnverifiedEvidence: boolean;
@@ -194,6 +196,7 @@ export function buildExportBundle(
       state: res.state,
       feedforwardState: res.feedforwardState,
       limitedChange: Boolean(res.limitedChange),
+      reversedChange: Boolean(res.reversedChange),
       reviewStatus: def.reviewStatus,
       internalReviewStatus: def.reviewStatus,
       hasUnverifiedEvidence: res.hasUnverifiedEvidence,

@@ -193,6 +193,22 @@ export interface CausalEdge {
    * and marked as a limited change instead of becoming '?'.
    */
   limitsMagnitude?: boolean;
+  /**
+   * Optional selected-drug gate. The engine reads the current drug set; it does not
+   * hardcode specific drug identifiers.
+   */
+  selectedDrugCondition?: {
+    anySelectedDrugIds: string[];
+    unmetBehavior: 'inactive' | 'undetermined';
+    noteZh: string;
+    /** Direction used only when at least one listed drug is selected. */
+    directionWhenMet?: EdgeDirection;
+  };
+  /**
+   * Drug identifiers whose co-selection lets this action reverse an opposing input
+   * instead of collapsing the node to '?'.
+   */
+  reversesSelectedDrugIds?: string[];
 }
 
 export interface DrugTargetAction {
@@ -218,6 +234,10 @@ export interface DrugTargetAction {
   uncertaintyNoteZh?: string;
   /** If target only applies cleanly under certain context, mark here. */
   contextCondition?: CausalEdge['condition'];
+  /** If the action depends on other selected drugs, mark here. */
+  selectedDrugCondition?: CausalEdge['selectedDrugCondition'];
+  /** Co-selected drugs whose opposing effect this action can reverse. */
+  reversesSelectedDrugIds?: string[];
 }
 
 export interface DrugDefinition {
@@ -253,11 +273,15 @@ export interface InputContribution {
   impliedEffect: QualitativeState;
   reasonZh: string;
   drugAbbreviation?: string;
+  drugId?: string;
   reviewStatus: ReviewStatus;
   externalEvidenceStatus?: ExternalEvidenceStatus;
   conditionMet: boolean;
   /** True when this input limits magnitude rather than contributing a direction. */
   limitsMagnitude?: boolean;
+  /** True when this contribution is an active reversing action for a co-selected drug. */
+  isReversingAction?: boolean;
+  reversesSelectedDrugIds?: string[];
 }
 
 export interface DerivedNodeResult {
@@ -270,6 +294,11 @@ export interface DerivedNodeResult {
    * marks the change as smaller. Distinct from mixed '?'.
    */
   limitedChange?: boolean;
+  /**
+   * True when opposing selected-drug inputs were resolved by a data-declared reversal
+   * rather than marked as mixed '?'.
+   */
+  reversedChange?: boolean;
   isDirectTarget: boolean;
   targetedByDrugs: string[];
   /** Context starting-point adjustment description (never a numeric value). */

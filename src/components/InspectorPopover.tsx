@@ -106,7 +106,7 @@ export function InspectorPopover({
               <div className="mt-0.5 font-mono-tabular text-sm font-semibold text-[#2B2118]">
                 {isDrug
                   ? node.drugClass ?? drugDef?.drugClass ?? 'Medication'
-                  : formatResultSymbol(nodeResult.state, nodeResult.limitedChange)}
+                  : formatResultSymbol(nodeResult.state, nodeResult.limitedChange, nodeResult.reversedChange)}
               </div>
             </div>
             <div>
@@ -227,6 +227,15 @@ export function InspectorPopover({
               <div className="font-medium text-[#15803D]">升幅或降幅受限</div>
               <p className="mt-1 text-[#2B2118]">
                 方向仍保留，但有幅度限制輸入。此結果不是相反輸入衝突，因此不會標示為 ?。
+              </p>
+            </div>
+          )}
+
+          {!isDrug && nodeResult.reversedChange && (
+            <div className="rounded-[12px] border border-[#A9D9BB] bg-[#EAF7EF] p-2.5 leading-relaxed">
+              <div className="font-medium text-[#15803D]">已選藥物逆轉</div>
+              <p className="mt-1 text-[#2B2118]">
+                同時選取的藥物出現相反輸入，但資料標明其中一項可逆轉另一項。合計方向依逆轉作用保留，並標示為逆轉，因此不會標示為 ?。
               </p>
             </div>
           )}
@@ -432,6 +441,21 @@ export function InspectorPopover({
                 評估狀態：{CONDITION_STATUS_META[edgeResult.conditionStatus].labelZh}
               </div>
               <p className="text-[#6B5B4D]">{edge.condition.noteZh}</p>
+            </div>
+          )}
+
+          {edge.selectedDrugCondition && (
+            <div className="rounded-[12px] border border-[#EBE3D8] bg-[#F9F5F0] p-2.5 text-[11px] leading-relaxed space-y-1">
+              <div className="font-medium text-[#2B2118]">
+                已選藥物條件：同時選取 [{edge.selectedDrugCondition.anySelectedDrugIds.join(', ')}]
+              </div>
+              <div
+                className="font-medium"
+                style={{ color: CONDITION_STATUS_META[edgeResult.conditionStatus].color }}
+              >
+                評估狀態：{CONDITION_STATUS_META[edgeResult.conditionStatus].labelZh}
+              </div>
+              <p className="text-[#6B5B4D]">{edge.selectedDrugCondition.noteZh}</p>
             </div>
           )}
 

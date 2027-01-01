@@ -5307,6 +5307,9 @@ test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed respons
   assert.equal(formatResultSymbol('−', true), '−*');
   assert.equal(formatResultSymbol('+', false), '+');
   assert.equal(formatResultSymbol('undetermined', true), '?');
+  assert.equal(formatResultSymbol('+', false, true), '+↩');
+  assert.equal(formatResultSymbol('−', false, true), '−↩');
+  assert.equal(formatResultSymbol('undetermined', false, true), '?');
 });
 
 test('Node biological classification and clinical endpoint abbreviation validation', () => {
@@ -5691,6 +5694,211 @@ test('Magnitude-limit input keeps a directional rise and does not become mixed ?
     calculationMode: 'primary',
   });
   assert.equal(opposing.nodeResults.limit_target.state, 'undetermined');
+});
+
+test('Reversal: heparin alone raises antithrombin; protamine alone does not invent a reversal direction', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const hep = runQualitativeInference({ drugIds: ['heparin'], context, calculationMode: 'primary' });
+  assert.equal(hep.nodeResults.antithrombin.state, '+');
+  assert.equal(hep.nodeResults.antithrombin.reversedChange, false);
+  assert.equal(hep.nodeResults.thrombin.state, '−');
+  assert.equal(hep.nodeResults.fibrin_clot.state, '−');
+  assert.equal(hep.nodeResults.bleeding_risk.state, '+');
+
+  const prot = runQualitativeInference({ drugIds: ['protamine_sulphate'], context, calculationMode: 'primary' });
+  assert.equal(prot.nodeResults.antithrombin.state, 'undetermined');
+  assert.notEqual(prot.nodeResults.antithrombin.state, '−');
+  assert.notEqual(prot.nodeResults.antithrombin.state, '+');
+  assert.equal(prot.nodeResults.antithrombin.reversedChange, false);
+  assert.equal(prot.nodeResults.bleeding_risk.reversedChange ?? false, false);
+});
+
+test('Reversal: heparin plus protamine shows reversal instead of mixed ?', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const both = runQualitativeInference({
+    drugIds: ['heparin', 'protamine_sulphate'],
+    context,
+    calculationMode: 'primary',
+  });
+  assert.equal(both.nodeResults.antithrombin.state, '−');
+  assert.notEqual(both.nodeResults.antithrombin.state, 'undetermined');
+  assert.equal(both.nodeResults.antithrombin.reversedChange, true);
+  assert.equal(
+    formatResultSymbol(both.nodeResults.antithrombin.state, both.nodeResults.antithrombin.limitedChange, both.nodeResults.antithrombin.reversedChange),
+    '−↩',
+  );
+  assert.ok(both.nodeResults.antithrombin.reasonZh.includes('逆轉'));
+  assert.equal(both.nodeResults.thrombin.state, '+');
+  assert.equal(both.nodeResults.fibrin_clot.state, '+');
+  assert.equal(both.nodeResults.bleeding_risk.state, '−');
+});
+
+test('Reversal: warfarin alone lowers vitamin K factors; phytomenadione alone raises them', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const war = runQualitativeInference({ drugIds: ['warfarin'], context, calculationMode: 'primary' });
+  assert.equal(war.nodeResults.vkor.state, '−');
+  assert.equal(war.nodeResults.vitamin_k_factors.state, '−');
+  assert.equal(war.nodeResults.vitamin_k_factors.reversedChange, false);
+  assert.equal(war.nodeResults.bleeding_risk.state, '+');
+
+  const phy = runQualitativeInference({ drugIds: ['phytomenadione'], context, calculationMode: 'primary' });
+  assert.equal(phy.nodeResults.vitamin_k_factors.state, '+');
+  assert.equal(phy.nodeResults.vitamin_k_factors.reversedChange, false);
+  assert.equal(phy.nodeResults.fibrin_clot.state, '+');
+  assert.equal(phy.nodeResults.bleeding_risk.state, '−');
+});
+
+test('Reversal: warfarin plus phytomenadione shows reversal instead of mixed ?', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const both = runQualitativeInference({
+    drugIds: ['warfarin', 'phytomenadione'],
+    context,
+    calculationMode: 'primary',
+  });
+  assert.equal(both.nodeResults.vkor.state, '−');
+  assert.equal(both.nodeResults.vitamin_k_factors.state, '+');
+  assert.notEqual(both.nodeResults.vitamin_k_factors.state, 'undetermined');
+  assert.equal(both.nodeResults.vitamin_k_factors.reversedChange, true);
+  assert.equal(
+    formatResultSymbol(
+      both.nodeResults.vitamin_k_factors.state,
+      both.nodeResults.vitamin_k_factors.limitedChange,
+      both.nodeResults.vitamin_k_factors.reversedChange,
+    ),
+    '+↩',
+  );
+  assert.ok(both.nodeResults.vitamin_k_factors.reasonZh.includes('逆轉'));
+  assert.equal(both.nodeResults.fibrin_clot.state, '+');
+  assert.equal(both.nodeResults.bleeding_risk.state, '−');
+});
+
+test('Reversal rule is data-driven and does not reverse unrelated opposing drugs', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const };
+  const target: CausalNode = {
+    id: 'rev_target',
+    name: 'Reversal target',
+    abbreviation: 'RT',
+    nodeClass: 'variable',
+    site: 'Test',
+    systems: ['metabolic'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    kind: 'physiology',
+    descriptionZh: '測試用逆轉目標。',
+  };
+  const driverDrug: DrugDefinition = {
+    id: 'drug_rev_driver',
+    name: 'Driver Drug',
+    abbreviation: 'DRV',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: '測試驅動藥物',
+    systems: ['metabolic'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'rev_target',
+        direction: 'promote',
+        verb: 'modulate',
+        rawActionType: 'TEST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: '提高測試目標。',
+      },
+    ],
+  };
+  const reverserDrug: DrugDefinition = {
+    id: 'drug_rev_reverser',
+    name: 'Reverser Drug',
+    abbreviation: 'REV',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: '測試逆轉藥物',
+    systems: ['metabolic'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'rev_target',
+        direction: 'undetermined',
+        verb: 'modulate',
+        rawActionType: 'TEST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: '僅在同時選取驅動藥物時逆轉。',
+        selectedDrugCondition: {
+          anySelectedDrugIds: ['drug_rev_driver'],
+          unmetBehavior: 'undetermined',
+          noteZh: '未同時選取驅動藥物時不假設方向。',
+          directionWhenMet: 'inhibit',
+        },
+        reversesSelectedDrugIds: ['drug_rev_driver'],
+      },
+    ],
+  };
+  const unrelatedDrug: DrugDefinition = {
+    id: 'drug_rev_unrelated',
+    name: 'Unrelated Drug',
+    abbreviation: 'UNR',
+    drugClass: 'Test class',
+    drugClassZh: '測試類別',
+    descriptionZh: '測試無關相反藥物',
+    systems: ['metabolic'],
+    sourceId: 'src-primekg',
+    reviewStatus: 'verified',
+    actions: [
+      {
+        targetNodeId: 'rev_target',
+        direction: 'inhibit',
+        verb: 'modulate',
+        rawActionType: 'TEST',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-primekg',
+        reviewStatus: 'verified',
+        mechanismNoteZh: '降低測試目標。',
+      },
+    ],
+  };
+
+  const catalogs = {
+    drugsCatalog: {
+      [driverDrug.id]: driverDrug,
+      [reverserDrug.id]: reverserDrug,
+      [unrelatedDrug.id]: unrelatedDrug,
+    },
+    nodesCatalog: [target],
+    edgesCatalog: [] as CausalEdge[],
+  };
+
+  const reverserAlone = runQualitativeInference({
+    drugIds: [reverserDrug.id],
+    context,
+    calculationMode: 'primary',
+    ...catalogs,
+  });
+  assert.equal(reverserAlone.nodeResults.rev_target.state, 'undetermined');
+  assert.equal(reverserAlone.nodeResults.rev_target.reversedChange, false);
+
+  const reversed = runQualitativeInference({
+    drugIds: [driverDrug.id, reverserDrug.id],
+    context,
+    calculationMode: 'primary',
+    ...catalogs,
+  });
+  assert.equal(reversed.nodeResults.rev_target.state, '−');
+  assert.equal(reversed.nodeResults.rev_target.reversedChange, true);
+
+  const unrelated = runQualitativeInference({
+    drugIds: [driverDrug.id, unrelatedDrug.id],
+    context,
+    calculationMode: 'primary',
+    ...catalogs,
+  });
+  assert.equal(unrelated.nodeResults.rev_target.state, 'undetermined');
+  assert.equal(unrelated.nodeResults.rev_target.reversedChange, false);
 });
 
 

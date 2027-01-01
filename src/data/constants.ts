@@ -59,11 +59,17 @@ export function formatStateSymbol(state: QualitativeState): string {
   return state === 'undetermined' ? '?' : state;
 }
 
-/** Directional symbol, with '*' when a magnitude-limit input keeps the direction but marks a smaller change. */
-export function formatResultSymbol(state: QualitativeState, limitedChange = false): string {
+/** Directional symbol, with '*' for a limited change and '↩' when a reversal rule kept a direction. */
+export function formatResultSymbol(
+  state: QualitativeState,
+  limitedChange = false,
+  reversedChange = false,
+): string {
   const symbol = formatStateSymbol(state);
-  if (limitedChange && (state === '+' || state === '−')) return `${symbol}*`;
-  return symbol;
+  let display = symbol;
+  if (limitedChange && (state === '+' || state === '−')) display = `${display}*`;
+  if (reversedChange && (state === '+' || state === '−')) display = `${display}↩`;
+  return display;
 }
 
 export const TARGET_CLASS_COLORS: Record<
