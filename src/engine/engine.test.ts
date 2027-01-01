@@ -4594,6 +4594,104 @@ test('Uro-obgyn library: ethinyloestradiol raises thrombosis risk; progestogens 
   assert.equal(ocv.activeNodeIds.includes('thrombosis_risk'), false);
 });
 
+test('Bone-rheum library: alendronate and denosumab lower bone resorption; teriparatide raises bone formation without serum calcium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const aln = runQualitativeInference({ drugIds: ['alendronate'], context, calculationMode: 'primary' });
+  assert.equal(aln.nodeResults.fpps_osteoclast.state, '−');
+  assert.equal(aln.nodeResults.osteoclast_activity.state, '−');
+  assert.equal(aln.nodeResults.bone_resorption.state, '−');
+  assert.equal(aln.nodeResults.serum_calcium.state, '−');
+  assert.equal(aln.nodeResults.hypocalcemia_risk.state, '+');
+  assert.equal(aln.nodeResults.fracture_risk.state, '−');
+  assert.equal(aln.nodeResults.fracture_prevention_benefit.state, '+');
+  assert.equal(aln.activeNodeIds.includes('pth'), false);
+  assert.equal(aln.activeNodeIds.includes('bp'), false);
+
+  const dnm = runQualitativeInference({ drugIds: ['denosumab_prolia'], context, calculationMode: 'primary' });
+  assert.equal(dnm.nodeResults.rankl.state, '−');
+  assert.equal(dnm.nodeResults.osteoclast_activity.state, '−');
+  assert.equal(dnm.nodeResults.bone_resorption.state, '−');
+  assert.equal(dnm.nodeResults.hypocalcemia_risk.state, '+');
+  assert.equal(dnm.nodeResults.fracture_prevention_benefit.state, '+');
+  assert.equal(dnm.activeNodeIds.includes('fpps_osteoclast'), false);
+
+  const tptd = runQualitativeInference({ drugIds: ['teriparatide'], context, calculationMode: 'primary' });
+  assert.equal(tptd.nodeResults.pth1_receptor.state, '+');
+  assert.equal(tptd.nodeResults.bone_formation.state, '+');
+  assert.equal(tptd.nodeResults.fracture_risk.state, '−');
+  assert.equal(tptd.nodeResults.fracture_prevention_benefit.state, '+');
+  assert.equal(tptd.activeNodeIds.includes('pth'), false);
+  assert.equal(tptd.activeNodeIds.includes('serum_calcium'), false);
+  assert.equal(tptd.activeNodeIds.includes('bone_resorption'), false);
+
+  const ibu = runQualitativeInference({ drugIds: ['ibuprofen'], context, calculationMode: 'primary' });
+  assert.equal(ibu.activeNodeIds.includes('cox_joint'), false);
+  assert.equal(ibu.activeNodeIds.includes('joint_inflammation'), false);
+});
+
+test('Bone-rheum library: naproxen lowers joint inflammation without blood pressure; allopurinol lowers urate; methotrexate raises myelosuppression risk', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const npx = runQualitativeInference({ drugIds: ['naproxen'], context, calculationMode: 'primary' });
+  assert.equal(npx.nodeResults.cox_joint.state, '−');
+  assert.equal(npx.nodeResults.musculoskeletal_prostanoids.state, '−');
+  assert.equal(npx.nodeResults.joint_inflammation.state, '−');
+  assert.equal(npx.nodeResults.rheumatic_control_benefit.state, '+');
+  assert.equal(npx.nodeResults.gout_inflammation.state, '−');
+  assert.equal(npx.nodeResults.gout_control_benefit.state, '+');
+  assert.equal(npx.nodeResults.cox_kidney.state, '−');
+  assert.equal(npx.nodeResults.pge2.state, '−');
+  assert.equal(npx.nodeResults.aki_risk.state, '+');
+  assert.equal(npx.nodeResults.gi_bleeding_risk.state, '+');
+  assert.equal(npx.activeNodeIds.includes('bp'), false);
+  assert.equal(npx.activeNodeIds.includes('serum_urate'), false);
+
+  const allo = runQualitativeInference({ drugIds: ['allopurinol'], context, calculationMode: 'primary' });
+  assert.equal(allo.nodeResults.xanthine_oxidase.state, '−');
+  assert.equal(allo.nodeResults.serum_urate.state, '−');
+  assert.equal(allo.nodeResults.gout_inflammation.state, '−');
+  assert.equal(allo.nodeResults.gout_control_benefit.state, '+');
+  assert.equal(allo.activeNodeIds.includes('joint_inflammation'), false);
+  assert.equal(allo.activeNodeIds.includes('cox_joint'), false);
+
+  const mtx = runQualitativeInference({ drugIds: ['methotrexate'], context, calculationMode: 'primary' });
+  assert.equal(mtx.nodeResults.dihydrofolate_reductase.state, '−');
+  assert.equal(mtx.nodeResults.joint_inflammation.state, '−');
+  assert.equal(mtx.nodeResults.rheumatic_control_benefit.state, '+');
+  assert.equal(mtx.nodeResults.marrow_function.state, '−');
+  assert.equal(mtx.nodeResults.myelosuppression_risk.state, '+');
+  assert.equal(mtx.activeNodeIds.includes('gout_inflammation'), false);
+
+  const pred = runQualitativeInference({ drugIds: ['prednisolone'], context, calculationMode: 'primary' });
+  assert.equal(pred.nodeResults.glucocorticoid_receptor.state, '+');
+  assert.equal(pred.nodeResults.joint_inflammation.state, '−');
+  assert.equal(pred.nodeResults.rheumatic_control_benefit.state, '+');
+  assert.equal(pred.nodeResults.blood_glucose.state, '+');
+});
+
+test('Bone-rheum library: topical diclofenac and methyl salicylate stay local; ibuprofen does not gain soft-tissue actions', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const dcf = runQualitativeInference({ drugIds: ['diclofenac_topical'], context, calculationMode: 'primary' });
+  assert.equal(dcf.nodeResults.cox_soft_tissue.state, '−');
+  assert.equal(dcf.nodeResults.soft_tissue_prostanoids.state, '−');
+  assert.equal(dcf.nodeResults.soft_tissue_inflammation.state, '−');
+  assert.equal(dcf.nodeResults.soft_tissue_relief_benefit.state, '+');
+  assert.equal(dcf.activeNodeIds.includes('cox_kidney'), false);
+  assert.equal(dcf.activeNodeIds.includes('cox_gi'), false);
+  assert.equal(dcf.activeNodeIds.includes('cox_joint'), false);
+  assert.equal(dcf.activeNodeIds.includes('aki_risk'), false);
+  assert.equal(dcf.activeNodeIds.includes('bp'), false);
+
+  const msc = runQualitativeInference({ drugIds: ['methyl_salicylate_compound_topical'], context, calculationMode: 'primary' });
+  assert.equal(msc.nodeResults.cox_soft_tissue.state, '−');
+  assert.equal(msc.nodeResults.soft_tissue_relief_benefit.state, '+');
+  assert.equal(msc.activeNodeIds.includes('cox_kidney'), false);
+
+  const ibu = runQualitativeInference({ drugIds: ['ibuprofen'], context, calculationMode: 'primary' });
+  assert.equal(ibu.activeNodeIds.includes('cox_soft_tissue'), false);
+  assert.equal(ibu.activeNodeIds.includes('soft_tissue_inflammation'), false);
+  assert.equal(ibu.nodeResults.cox_kidney.state, '−');
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
