@@ -390,6 +390,18 @@ export const DATA_SOURCES: SourceReference[] = [
     notesZh:
       '依已上傳藥劑部簡報整理。簡報記載 omeprazole 可經抑制 CYP2C19 影響其他藥物；apixaban 主要由 CYP3A4 代謝，並為 P-gp 與 BCRP 底物，部分以原藥經尿排出。未逐條人手核對。不把西柚或食物效應寫入因果圖。',
   },
+  {
+    id: 'src-pathway-answer-intake',
+    database: 'Curated Literature',
+    title: 'Accepted pathway-answer intake chains for columns 2 to 5',
+    version: 'Project intake rejudge (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes; facts paraphrased, not copied as label text',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依已接受的途徑答案收件紀錄整理第 2 至第 5 欄節點與邊。假說鏈與 Others 作用點一併記入。只保存自身作用與共用途徑，不寫藥物配對。未逐條人手核對，介面維持「未核對」。',
+  },
 ];
 
 export const SOURCE_MAP = Object.fromEntries(DATA_SOURCES.map((s) => [s.id, s]));

@@ -2305,6 +2305,111 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     });
   });
 
+  // Separate a terminal horizontal that shares a stroke or crosses too close to a corner.
+  // Ports stay fixed; the long run moves and a short jog returns to the port.
+  const routeDefectCount = (paths: LayoutEdgePath[]): number => {
+    let defects = 0;
+    for (let i = 0; i < paths.length; i++) {
+      for (let j = i + 1; j < paths.length; j++) {
+        const ea = paths[i];
+        const eb = paths[j];
+        let shared = false;
+        for (let sa = 0; sa < ea.points.length - 1 && !shared; sa++) {
+          for (let sb = 0; sb < eb.points.length - 1; sb++) {
+            if (segmentsShareStroke(ea.points[sa], ea.points[sa + 1], eb.points[sb], eb.points[sb + 1])) {
+              shared = true;
+              break;
+            }
+          }
+        }
+        if (shared) defects += 1;
+      }
+    }
+    for (let i = 0; i < paths.length; i++) {
+      const epA = paths[i];
+      for (let sA = 0; sA < epA.points.length - 1; sA++) {
+        const a1 = epA.points[sA];
+        const a2 = epA.points[sA + 1];
+        if (Math.abs(a1.y - a2.y) >= 0.5) continue;
+        const hy = a1.y;
+        const minX = Math.min(a1.x, a2.x);
+        const maxX = Math.max(a1.x, a2.x);
+        for (let j = 0; j < paths.length; j++) {
+          if (i === j) continue;
+          const epB = paths[j];
+          for (let sB = 0; sB < epB.points.length - 1; sB++) {
+            const b1 = epB.points[sB];
+            const b2 = epB.points[sB + 1];
+            if (Math.abs(b1.x - b2.x) >= 0.5) continue;
+            const vx = b1.x;
+            const minY = Math.min(b1.y, b2.y);
+            const maxY = Math.max(b1.y, b2.y);
+            if (vx > minX + 1.5 && vx < maxX - 1.5 && hy > minY + 1.5 && hy < maxY - 1.5) {
+              const tooCloseToCorner =
+                vx - minX < 8 || maxX - vx < 8 || hy - minY < 8 || maxY - hy < 8;
+              const tooCloseToPorts =
+                Math.hypot(vx - epA.fromPort.x, hy - epA.fromPort.y) < 13 ||
+                Math.hypot(vx - epA.toPort.x, hy - epA.toPort.y) < 13 ||
+                Math.hypot(vx - epB.fromPort.x, hy - epB.fromPort.y) < 13 ||
+                Math.hypot(vx - epB.toPort.x, hy - epB.toPort.y) < 13;
+              const hitsBox = allBoxRects.some(
+                (b) =>
+                  vx >= b.x - 5 &&
+                  vx <= b.x + b.width + 5 &&
+                  hy >= b.y - 5 &&
+                  hy <= b.y + b.height + 5,
+              );
+              if (tooCloseToCorner || tooCloseToPorts || hitsBox) defects += 1;
+            }
+          }
+        }
+      }
+    }
+    return defects;
+  };
+
+  const jogTerminalHorizontal = (points: LayoutPoint[], dy: number): LayoutPoint[] | null => {
+    if (points.length < 3) return null;
+    const last = points[points.length - 1];
+    const corner = points[points.length - 2];
+    const before = points[points.length - 3];
+    if (Math.abs(corner.y - last.y) >= 0.5) return null;
+    if (Math.abs(before.x - corner.x) >= 0.5) return null;
+    const dir = last.x >= corner.x ? 1 : -1;
+    const jogX = last.x - dir * 18;
+    if (dir === 1 && jogX <= corner.x + 10) return null;
+    if (dir === -1 && jogX >= corner.x - 10) return null;
+    const next = points.slice(0, -2).map((pt) => ({ ...pt }));
+    next.push({ x: corner.x, y: corner.y + dy });
+    next.push({ x: jogX, y: corner.y + dy });
+    next.push({ x: jogX, y: last.y });
+    next.push({ x: last.x, y: last.y });
+    return simplifyCollinearPoints(next);
+  };
+
+  for (let pass = 0; pass < 6; pass++) {
+    const before = routeDefectCount(edgePaths);
+    if (before === 0) break;
+    let improved = false;
+    for (const ep of edgePaths) {
+      const original = ep.points.map((pt) => ({ ...pt }));
+      for (const dy of [8, -8, 12, -12, 16, -16, 6, -6]) {
+        const candidate = jogTerminalHorizontal(original, dy);
+        if (!candidate) continue;
+        if (pathHitsAnyOtherBox(candidate, allBoxRects, ep.fromBoxId, ep.toBoxId)) continue;
+        ep.points = candidate;
+        const after = routeDefectCount(edgePaths);
+        if (after < before) {
+          improved = true;
+          break;
+        }
+        ep.points = original;
+      }
+      if (improved) break;
+    }
+    if (!improved) break;
+  }
+
   // 9. Detect perpendicular crossings and place visible line bridges on horizontal wires
   //    Never place a bridge on a node, arrowhead, port, corner, or verb label!
   const cornerClearance = 8;

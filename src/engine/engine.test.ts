@@ -4966,7 +4966,7 @@ test('Oncology library: tamoxifen, letrozole and bicalutamide lower hormone-depe
   assert.equal(mtx.nodeResults.rheumatic_control_benefit.state, '+');
   assert.equal(mtx.nodeResults.marrow_function.state, '−');
   assert.equal(mtx.nodeResults.myelosuppression_risk.state, '+');
-  assert.equal(mtx.activeNodeIds.includes('tumour_cell_viability'), false);
+  assert.equal(mtx.nodeResults.tumour_cell_viability.state, '−');
   assert.equal(mtx.activeNodeIds.includes('thymidylate_synthase'), false);
   assert.equal(DRUG_MAP['methotrexate']?.actions.length, 1);
   assert.equal(DRUG_MAP['methotrexate']?.actions[0]?.targetNodeId, 'dihydrofolate_reductase');
@@ -5021,7 +5021,8 @@ test('Eye-ENT library: timolol, latanoprost and acetazolamide lower intraocular 
   assert.equal(acz.nodeResults.plasma_bicarbonate.state, '−');
   assert.equal(acz.nodeResults.metabolic_acidosis_risk.state, '+');
   assert.equal(acz.activeNodeIds.includes('nkcc2'), false);
-  assert.equal(acz.activeNodeIds.includes('bp'), false);
+  assert.equal(acz.nodeResults.urine_output.state, '+');
+  assert.equal(acz.nodeResults.bp.state, '−');
 });
 
 test('Eye-ENT library: tropicamide raises mydriasis and cycloplegia; phenylephrine eye raises pupil diameter without blood pressure', () => {
@@ -5458,7 +5459,7 @@ test('Nutrition-blood library: earlier drugs stay unchanged and left-out items a
 
   const mtx = runQualitativeInference({ drugIds: ['methotrexate'], context, calculationMode: 'primary' });
   assert.equal(mtx.nodeResults.dihydrofolate_reductase.state, '−');
-  assert.equal(mtx.activeNodeIds.includes('folate_erythroid_support'), false);
+  assert.equal(mtx.nodeResults.folate_erythroid_support.state, '−');
   assert.equal(DRUG_MAP['methotrexate']?.actions.length, 1);
 
   const nacl = runQualitativeInference({ drugIds: ['sodium_chloride'], context, calculationMode: 'primary' });

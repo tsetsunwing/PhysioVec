@@ -157,6 +157,13 @@ export interface CausalNode {
   contextNotes?: Partial<Record<keyof ContextState, Partial<Record<ContextValue, string>>>>;
   /** If true, this endpoint represents a clinical risk rather than a physiological variable. */
   isClinicalRisk?: boolean;
+  /**
+   * Hypothesis chains stay distinguishable for a later dashed outline.
+   * Omitted or 'accepted' means the node is not hypothesis-only.
+   */
+  evidenceKind?: 'accepted' | 'hypothesis';
+  /** Action-site class. 'others' is outside receptor, enzyme, transporter, channel, and pool. */
+  actionSiteClass?: 'receptor' | 'enzyme' | 'transporter' | 'channel' | 'pool' | 'others';
 }
 
 export interface CausalEdge {

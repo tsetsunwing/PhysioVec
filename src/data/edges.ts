@@ -1,10 +1,11 @@
 import { CausalEdge } from '../types/pharma';
+import { ACCEPTED_PATHWAY_EDGES } from './acceptedPathway';
 
 /**
  * Pure physiological causal edges, strictly separated from drug target action vectors.
  * Adding a new drug in src/data/drugs.ts must never require modifying these baseline edges.
  */
-export const PHYSIOLOGY_EDGES: CausalEdge[] = [
+const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
   // === RAAS & RENAL HEMODYNAMICS ===
   {
     id: 'e-renin-angi',
@@ -6701,3 +6702,5 @@ export const PHYSIOLOGY_EDGES: CausalEdge[] = [
     mechanismDetailZh: '部分 apixaban 以原藥經尿排除。',
   },
 ];
+
+export const PHYSIOLOGY_EDGES: CausalEdge[] = [...BASE_PHYSIOLOGY_EDGES, ...ACCEPTED_PATHWAY_EDGES];

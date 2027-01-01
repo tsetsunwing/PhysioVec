@@ -1,6 +1,7 @@
 import { CausalNode } from '../types/pharma';
+import { ACCEPTED_PATHWAY_NODES } from './acceptedPathway';
 
-export const CAUSAL_NODES: CausalNode[] = [
+const BASE_CAUSAL_NODES: CausalNode[] = [
   // === DRUG TARGETS: ENZYMES ===
   {
     id: 'ace',
@@ -7492,6 +7493,8 @@ export const CAUSAL_NODES: CausalNode[] = [
     descriptionZh: 'Atorvastatin 相關暴露量。第一版不把此暴露改接到 HMG-CoA 還原酶作用。',
   },
 ];
+
+export const CAUSAL_NODES: CausalNode[] = [...BASE_CAUSAL_NODES, ...ACCEPTED_PATHWAY_NODES];
 
 export const NODE_MAP: Record<string, CausalNode> = Object.fromEntries(
   CAUSAL_NODES.map((n) => [n.id, n]),
