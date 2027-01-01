@@ -4188,6 +4188,26 @@ test('Fluid-electrolyte library: calcium gluconate raises serum calcium; cinacal
   assert.equal(mg.nodeResults.hypermagnesemia_risk.state, '+');
 });
 
+
+test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
+  const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
+  assert.equal(mav.nodeResults.cardiac_myosin.state, '−');
+  assert.equal(mav.nodeResults.lvef.state, '−');
+  assert.equal(mav.nodeResults.lvot_gradient.state, '−');
+  assert.equal(mav.nodeResults.hf_worsening_risk.state, '+');
+  assert.equal(mav.nodeResults.bp?.state ?? '0', '0');
+  assert.equal(mav.activeNodeIds.includes('bp'), false);
+  assert.equal(mav.activeNodeIds.includes('contractility'), false);
+
+  const sal = runQualitativeInference({ drugIds: ['salbutamol'], context, calculationMode: 'primary' });
+  assert.equal(sal.nodeResults.beta2_airway.state, '+');
+  assert.equal(sal.nodeResults.beta2_cardiac.state, '+');
+  assert.equal(sal.nodeResults.airway_tone.state, '−');
+  assert.equal(sal.nodeResults.hr.state, '+');
+  assert.equal(sal.nodeResults.tachycardia_risk.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');

@@ -2521,6 +2521,37 @@ export const CAUSAL_NODES: CausalNode[] = [
     layerHint: 6,
     descriptionZh: '血磷上升相關風險。',
   },
+
+  {
+    id: 'lvef',
+    name: 'Left ventricular ejection fraction',
+    abbreviation: 'LVEF',
+    nodeClass: 'variable',
+    site: 'Cardiac',
+    systems: ['cardiovascular'],
+    sourceId: 'src-curated-cv-library',
+    reviewStatus: 'unverified',
+    kind: 'physiology',
+    layerHint: 4,
+    descriptionZh: '左室射血分數。Mavacamten 可降低 LVEF；此節點不直接驅動全身血壓。',
+  },
+  {
+    id: 'beta2_cardiac',
+    name: 'Beta-2 adrenergic receptor (Cardiac)',
+    abbreviation: 'β2',
+    nodeClass: 'gpcr',
+    site: 'Cardiac',
+    systems: ['cardiovascular', 'respiratory'],
+    sourceId: 'src-curated-resp',
+    reviewStatus: 'unverified',
+    kind: 'mechanism',
+    groupKey: 'beta2',
+    groupName: 'Beta-2 adrenergic receptor',
+    groupAbbreviation: 'β2',
+    groupOrder: 3,
+    layerHint: 1,
+    descriptionZh: '心臟 β2 受體約佔心臟 β 受體一部分；激動後可提高心率。選擇性 β2 激動劑仍可出現心動過速。',
+  },
 ];
 
 export const NODE_MAP: Record<string, CausalNode> = Object.fromEntries(
