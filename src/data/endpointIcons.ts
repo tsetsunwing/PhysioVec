@@ -893,6 +893,42 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
     rationaleZh: '代表骨髓抑制風險端點。',
   },
+  allergy_control_benefit: {
+    endpointId: 'allergy_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表過敏症狀控制效益標記。',
+  },
+  immune_control_benefit: {
+    endpointId: 'immune_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表免疫疾病控制效益標記。',
+  },
+  infection_risk: {
+    endpointId: 'infection_risk',
+    iconName: 'CircleAlert',
+    icon: CircleAlert,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/circle-alert',
+    rationaleZh: '代表感染風險端點。',
+  },
+  antibody_replacement_benefit: {
+    endpointId: 'antibody_replacement_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表抗體補充效益標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {

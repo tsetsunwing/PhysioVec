@@ -247,6 +247,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊骨代謝、風濕疾病及痛風、軟組織炎症類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
   },
   {
+    id: 'src-curated-allergy-library',
+    database: 'Curated Literature',
+    title: 'Allergy and Immune Library Batch: Antihistamine, Immunosuppressant & Immunoglobulin Classes',
+    version: 'PhysioVec Library batch 2 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊抗組織胺、免疫反應藥物及免疫球蛋白類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
