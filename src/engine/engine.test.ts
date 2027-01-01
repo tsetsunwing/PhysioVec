@@ -4147,6 +4147,47 @@ test('Endocrine-diabetes library: thyroxine raises heart rate; carbimazole lower
   assert.equal(cab.nodeResults.prolactin_suppression_benefit.state, '+');
 });
 
+
+test('Fluid-electrolyte library: sodium chloride raises volume and serum sodium; potassium chloride raises serum potassium; polystyrene sulphonate lowers serum potassium', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const nacl = runQualitativeInference({ drugIds: ['sodium_chloride'], context, calculationMode: 'primary' });
+  assert.equal(nacl.nodeResults.extracellular_sodium_load.state, '+');
+  assert.equal(nacl.nodeResults.ecfv.state, '+');
+  assert.equal(nacl.nodeResults.serum_na.state, '+');
+  assert.equal(nacl.nodeResults.fluid_overload_risk.state, '+');
+
+  const kcl = runQualitativeInference({ drugIds: ['potassium_chloride'], context, calculationMode: 'primary' });
+  assert.equal(kcl.nodeResults.extracellular_potassium_load.state, '+');
+  assert.equal(kcl.nodeResults.serum_k.state, '+');
+  assert.equal(kcl.nodeResults.hyperkalemia_risk.state, '+');
+
+  const sps = runQualitativeInference({ drugIds: ['polystyrene_sulphonate'], context, calculationMode: 'primary' });
+  assert.equal(sps.nodeResults.intestinal_potassium_binding.state, '+');
+  assert.equal(sps.nodeResults.serum_k.state, '−');
+  assert.equal(sps.nodeResults.hypokalemia_risk.state, '+');
+});
+
+test('Fluid-electrolyte library: calcium gluconate raises serum calcium; cinacalcet lowers serum calcium; sevelamer lowers serum phosphate', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ca = runQualitativeInference({ drugIds: ['calcium_gluconate'], context, calculationMode: 'primary' });
+  assert.equal(ca.nodeResults.serum_calcium.state, '+');
+  assert.equal(ca.nodeResults.hypercalcemia_risk.state, '+');
+
+  const cina = runQualitativeInference({ drugIds: ['cinacalcet'], context, calculationMode: 'primary' });
+  assert.equal(cina.nodeResults.calcium_sensing_receptor.state, '+');
+  assert.equal(cina.nodeResults.pth.state, '−');
+  assert.equal(cina.nodeResults.serum_calcium.state, '−');
+
+  const sev = runQualitativeInference({ drugIds: ['sevelamer_carbonate'], context, calculationMode: 'primary' });
+  assert.equal(sev.nodeResults.intestinal_phosphate_binding.state, '+');
+  assert.equal(sev.nodeResults.serum_phosphate.state, '−');
+
+  const mg = runQualitativeInference({ drugIds: ['magnesium_sulphate'], context, calculationMode: 'primary' });
+  assert.equal(mg.nodeResults.serum_magnesium.state, '+');
+  assert.equal(mg.nodeResults.vascular_tone.state, '−');
+  assert.equal(mg.nodeResults.hypermagnesemia_risk.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');
