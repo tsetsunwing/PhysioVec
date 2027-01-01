@@ -519,6 +519,8 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     defaultsUsedZh.push('血糖情境未指定（unknown），不假設無糖尿病。');
   if (context.baroreflex === 'unknown')
     defaultsUsedZh.push('壓力反射狀態未指定（unknown），不假設壓力反射完整或減弱。');
+  if (context.copd === 'unknown')
+    defaultsUsedZh.push('慢性阻塞性肺病情境未指定（unknown），不假設沒有此情境。');
 
   // Identify direct drug targets & map drugAbbreviation -> targeted node IDs
   const directTargetDrugs = new Map<string, string[]>();

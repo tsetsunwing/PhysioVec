@@ -86,6 +86,7 @@ export interface ContextState {
   renalBaseline: 'normal' | 'reduced' | 'unknown';
   diabetes: 'present' | 'absent' | 'unknown';
   baroreflex: 'normal' | 'attenuated' | 'unknown';
+  copd: 'present' | 'absent' | 'unknown';
 }
 
 export interface ContextCategoryMeta {

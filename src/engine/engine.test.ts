@@ -5474,6 +5474,88 @@ test('Nutrition-blood library: earlier drugs stay unchanged and left-out items a
   assert.equal(DRUG_MAP['thiamine'], undefined);
 });
 
+test('Oxygen library: oxygen raises alveolar and arterial oxygen without drive, HIF or blood-pressure nodes', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, copd: 'absent' as const };
+  const oxy = runQualitativeInference({ drugIds: ['oxygen'], context, calculationMode: 'primary' });
+  assert.equal(oxy.nodeResults.alveolar_oxygen.state, '+');
+  assert.equal(oxy.nodeResults.arterial_oxygen.state, '+');
+  assert.equal(oxy.nodeResults.haemoglobin_oxygen_binding.state, '+');
+  assert.equal(oxy.nodeResults.hypoxaemia_relief_benefit.state, '+');
+  assert.equal(oxy.activeNodeIds.includes('haemoglobin_carbon_dioxide_carriage'), false);
+  assert.equal(oxy.activeNodeIds.includes('hypoxic_pulmonary_vasoconstriction'), false);
+  assert.equal(oxy.activeNodeIds.includes('pulmonary_shunt'), false);
+  assert.equal(oxy.activeNodeIds.includes('arterial_carbon_dioxide'), false);
+  assert.equal(oxy.activeNodeIds.includes('carbon_dioxide_retention_risk'), false);
+  assert.equal(oxy.activeNodeIds.includes('respiratory_drive'), false);
+  assert.equal(oxy.activeNodeIds.includes('hif_alpha'), false);
+  assert.equal(oxy.activeNodeIds.includes('myocardial_o2'), false);
+  assert.equal(oxy.activeNodeIds.includes('bp'), false);
+  assert.equal(oxy.activeNodeIds.includes('pulmonary_vascular_resistance'), false);
+  assert.equal(DRUG_MAP['oxygen']?.actions.length, 1);
+});
+
+test('Oxygen library: COPD plus oxygen shows carbon-dioxide carriage and shunt paths', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, copd: 'present' as const };
+  const oxy = runQualitativeInference({ drugIds: ['oxygen'], context, calculationMode: 'primary' });
+  assert.equal(oxy.nodeResults.alveolar_oxygen.state, '+');
+  assert.equal(oxy.nodeResults.arterial_oxygen.state, '+');
+  assert.equal(oxy.nodeResults.hypoxaemia_relief_benefit.state, '+');
+  assert.equal(oxy.nodeResults.haemoglobin_oxygen_binding.state, '+');
+  assert.equal(oxy.nodeResults.haemoglobin_carbon_dioxide_carriage.state, '−');
+  assert.equal(oxy.nodeResults.hypoxic_pulmonary_vasoconstriction.state, '−');
+  assert.equal(oxy.nodeResults.pulmonary_shunt.state, '+');
+  assert.equal(oxy.nodeResults.arterial_carbon_dioxide.state, '+');
+  assert.equal(oxy.nodeResults.carbon_dioxide_retention_risk.state, '+');
+  assert.equal(oxy.edgeResults['e-hbbind-co2carry']?.conditionStatus, 'met');
+  assert.equal(oxy.edgeResults['e-hpv-shunt']?.conditionStatus, 'met');
+  assert.equal(oxy.activeNodeIds.includes('respiratory_drive'), false);
+  assert.equal(oxy.activeNodeIds.includes('hif_alpha'), false);
+});
+
+test('Oxygen library: unknown COPD keeps gated paths inactive and left-out items stay absent', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, copd: 'unknown' as const };
+  const oxy = runQualitativeInference({ drugIds: ['oxygen'], context, calculationMode: 'primary' });
+  assert.equal(oxy.nodeResults.arterial_oxygen.state, '+');
+  assert.equal(oxy.edgeResults['e-hbbind-co2carry']?.conditionStatus, 'unknown');
+  assert.equal(oxy.activeNodeIds.includes('pulmonary_shunt'), false);
+  assert.equal(oxy.activeNodeIds.includes('arterial_carbon_dioxide'), false);
+  assert.ok(oxy.defaultsUsedZh.some((note) => note.includes('慢性阻塞性肺病')));
+
+  const caf = runQualitativeInference({
+    drugIds: ['caffeine'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const },
+    calculationMode: 'primary',
+  });
+  assert.equal(caf.nodeResults.respiratory_drive.state, '+');
+  assert.equal(caf.activeNodeIds.includes('alveolar_oxygen'), false);
+  assert.equal(DRUG_MAP['caffeine']?.actions.length, 1);
+
+  const ber = runQualitativeInference({
+    drugIds: ['beractant'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const },
+    calculationMode: 'primary',
+  });
+  assert.equal(ber.nodeResults.alveolar_surface_tension.state, '−');
+  assert.equal(ber.activeNodeIds.includes('alveolar_oxygen'), false);
+
+  const ino = runQualitativeInference({
+    drugIds: ['nitric_oxide_mixture_medical'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const },
+    calculationMode: 'primary',
+  });
+  assert.equal(ino.nodeResults.inhaled_nitric_oxide_activity.state, '+');
+  assert.equal(ino.activeNodeIds.includes('hypoxic_pulmonary_vasoconstriction'), false);
+  assert.equal(ino.activeNodeIds.includes('pulmonary_shunt'), false);
+
+  assert.equal(DRUG_MAP['bcg_vaccine'], undefined);
+  assert.equal(DRUG_MAP['naloxone'], undefined);
+  assert.equal(DRUG_MAP['povidone_iodine'], undefined);
+  assert.equal(DRUG_MAP['lutetium_oxodotreotide'], undefined);
+  assert.equal(DRUG_MAP['acetylcysteine']?.actions.length, 1);
+  assert.equal(DRUG_MAP['atropine']?.actions.length, 1);
+});
+
+
 
 
 

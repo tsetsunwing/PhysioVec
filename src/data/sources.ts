@@ -319,6 +319,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊營養及血液類別整理之定性機制初稿。只保存引擎可表達之標的、生理與效益方向，未逐條人手核對，介面維持「未核對」。不把血紅蛋白、鐵蛋白、血小板或中性粒細胞計數、熱量或製劑組成寫入圖譜。',
   },
   {
+    id: 'src-curated-oxygen-library',
+    database: 'Curated Literature',
+    title: 'Oxygen Library Path: Inspired Oxygen, Haemoglobin Gas Carriage, Hypoxic Pulmonary Vasoconstriction & Ventilation-Perfusion Mismatch',
+    version: 'PhysioVec Library oxygen path (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊氧氣項目整理之定性機制初稿。只保存方向與關係，不寫入氧分壓、二氧化碳分壓、血氧飽和度或分流分數。慢性阻塞性肺病情境下之血紅蛋白二氧化碳攜帶與通氣血流配合路徑未逐條人手核對，介面維持「未核對」。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',

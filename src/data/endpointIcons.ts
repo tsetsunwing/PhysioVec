@@ -1172,6 +1172,24 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/wind',
     rationaleZh: '代表肺纖維化控制效益標記。',
   },
+  hypoxaemia_relief_benefit: {
+    endpointId: 'hypoxaemia_relief_benefit',
+    iconName: 'Wind',
+    icon: Wind,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/wind',
+    rationaleZh: '代表低氧緩解效益標記。',
+  },
+  carbon_dioxide_retention_risk: {
+    endpointId: 'carbon_dioxide_retention_risk',
+    iconName: 'CircleAlert',
+    icon: CircleAlert,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/circle-alert',
+    rationaleZh: '代表二氧化碳瀦留風險標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {
