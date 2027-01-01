@@ -4991,6 +4991,137 @@ test('Oncology library: tamoxifen, letrozole and bicalutamide lower hormone-depe
   assert.equal(DRUG_MAP['methotrexate_oncology'], undefined);
 });
 
+test('Eye-ENT library: timolol, latanoprost and acetazolamide lower intraocular pressure without cardiac beta or blood pressure', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const tim = runQualitativeInference({ drugIds: ['timolol'], context, calculationMode: 'primary' });
+  assert.equal(tim.nodeResults.beta_ciliary.state, '−');
+  assert.equal(tim.nodeResults.aqueous_humour_production.state, '−');
+  assert.equal(tim.nodeResults.intraocular_pressure.state, '−');
+  assert.equal(tim.nodeResults.glaucoma_iop_control_benefit.state, '+');
+  assert.equal(tim.activeNodeIds.includes('beta1_cardiac'), false);
+  assert.equal(tim.activeNodeIds.includes('beta2_airway'), false);
+  assert.equal(tim.activeNodeIds.includes('hr'), false);
+  assert.equal(tim.activeNodeIds.includes('bp'), false);
+
+  const lat = runQualitativeInference({ drugIds: ['latanoprost'], context, calculationMode: 'primary' });
+  assert.equal(lat.nodeResults.fp_receptor_uveoscleral.state, '+');
+  assert.equal(lat.nodeResults.uveoscleral_outflow.state, '+');
+  assert.equal(lat.nodeResults.intraocular_pressure.state, '−');
+  assert.equal(lat.nodeResults.glaucoma_iop_control_benefit.state, '+');
+  assert.equal(lat.activeNodeIds.includes('aqueous_humour_production'), false);
+  assert.equal(lat.activeNodeIds.includes('bp'), false);
+
+  const acz = runQualitativeInference({ drugIds: ['acetazolamide'], context, calculationMode: 'primary' });
+  assert.equal(acz.nodeResults.carbonic_anhydrase_ciliary.state, '−');
+  assert.equal(acz.nodeResults.carbonic_anhydrase_renal.state, '−');
+  assert.equal(acz.nodeResults.aqueous_humour_production.state, '−');
+  assert.equal(acz.nodeResults.intraocular_pressure.state, '−');
+  assert.equal(acz.nodeResults.glaucoma_iop_control_benefit.state, '+');
+  assert.equal(acz.nodeResults.plasma_bicarbonate.state, '−');
+  assert.equal(acz.nodeResults.metabolic_acidosis_risk.state, '+');
+  assert.equal(acz.activeNodeIds.includes('nkcc2'), false);
+  assert.equal(acz.activeNodeIds.includes('bp'), false);
+});
+
+test('Eye-ENT library: tropicamide raises mydriasis and cycloplegia; phenylephrine eye raises pupil diameter without blood pressure', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const tro = runQualitativeInference({ drugIds: ['tropicamide'], context, calculationMode: 'primary' });
+  assert.equal(tro.nodeResults.m_ocular.state, '−');
+  assert.equal(tro.nodeResults.pupillary_sphincter_tone.state, '−');
+  assert.equal(tro.nodeResults.pupil_diameter.state, '+');
+  assert.equal(tro.nodeResults.mydriasis_benefit.state, '+');
+  assert.equal(tro.nodeResults.ciliary_muscle_tone.state, '−');
+  assert.equal(tro.nodeResults.accommodation.state, '−');
+  assert.equal(tro.nodeResults.cycloplegia_benefit.state, '+');
+  assert.equal(tro.activeNodeIds.includes('m2_cardiac'), false);
+  assert.equal(tro.activeNodeIds.includes('m3_airway'), false);
+  assert.equal(tro.activeNodeIds.includes('m3_gi'), false);
+  assert.equal(tro.activeNodeIds.includes('hr'), false);
+
+  const phe = runQualitativeInference({ drugIds: ['phenylephrine_eye'], context, calculationMode: 'primary' });
+  assert.equal(phe.nodeResults.alpha1_iris.state, '+');
+  assert.equal(phe.nodeResults.pupil_diameter.state, '+');
+  assert.equal(phe.nodeResults.mydriasis_benefit.state, '+');
+  assert.equal(phe.activeNodeIds.includes('alpha1_vascular'), false);
+  assert.equal(phe.activeNodeIds.includes('bp'), false);
+  assert.equal(phe.activeNodeIds.includes('accommodation'), false);
+  assert.equal(phe.activeNodeIds.includes('cycloplegia_benefit'), false);
+
+  const ame = runQualitativeInference({ drugIds: ['amethocaine_eye'], context, calculationMode: 'primary' });
+  assert.equal(ame.nodeResults.nav_peripheral.state, '−');
+  assert.equal(ame.nodeResults.local_anaesthesia_benefit.state, '+');
+  assert.equal(ame.activeNodeIds.includes('m_ocular'), false);
+  assert.equal(DRUG_MAP['amethocaine_eye']?.actions.length, 1);
+  assert.equal(DRUG_MAP['amethocaine_eye']?.actions[0]?.targetNodeId, 'nav_peripheral');
+  assert.equal(DRUG_MAP['atropine']?.actions.length, 1);
+  assert.equal(DRUG_MAP['atropine']?.actions[0]?.targetNodeId, 'm2_cardiac');
+});
+
+test('Eye-ENT library: nasal and anti-VEGF representatives; earlier drugs stay unchanged', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const xyl = runQualitativeInference({ drugIds: ['xylometazoline'], context, calculationMode: 'primary' });
+  assert.equal(xyl.nodeResults.alpha_nasal.state, '+');
+  assert.equal(xyl.nodeResults.nasal_mucosal_congestion.state, '−');
+  assert.equal(xyl.nodeResults.nasal_congestion_relief_benefit.state, '+');
+  assert.equal(xyl.activeNodeIds.includes('alpha1_vascular'), false);
+  assert.equal(xyl.activeNodeIds.includes('bp'), false);
+
+  const mom = runQualitativeInference({ drugIds: ['mometasone_nasal'], context, calculationMode: 'primary' });
+  assert.equal(mom.nodeResults.glucocorticoid_receptor_nasal.state, '+');
+  assert.equal(mom.nodeResults.nasal_mucosal_inflammation.state, '−');
+  assert.equal(mom.nodeResults.allergic_rhinitis_control_benefit.state, '+');
+  assert.equal(mom.activeNodeIds.includes('glucocorticoid_receptor'), false);
+  assert.equal(mom.activeNodeIds.includes('blood_glucose'), false);
+  assert.equal(mom.activeNodeIds.includes('bowel_inflammation'), false);
+  assert.equal(mom.activeNodeIds.includes('airway_inflammation'), false);
+
+  const pse = runQualitativeInference({ drugIds: ['pseudoephedrine'], context, calculationMode: 'primary' });
+  assert.equal(pse.nodeResults.alpha_nasal.state, '+');
+  assert.equal(pse.nodeResults.nasal_congestion_relief_benefit.state, '+');
+  assert.equal(pse.nodeResults.alpha1_vascular.state, '+');
+  assert.equal(pse.nodeResults.vascular_tone.state, '+');
+  assert.equal(pse.nodeResults.bp.state, '+');
+  assert.equal(pse.activeNodeIds.includes('beta2_vascular'), false);
+  assert.equal(pse.activeNodeIds.includes('beta1_cardiac'), false);
+
+  const ran = runQualitativeInference({ drugIds: ['ranibizumab'], context, calculationMode: 'primary' });
+  assert.equal(ran.nodeResults.vegf.state, '−');
+  assert.equal(ran.nodeResults.vegf_receptor.state, '−');
+  assert.equal(ran.nodeResults.choroidal_neovascular_drive.state, '−');
+  assert.equal(ran.nodeResults.macular_neovascular_control_benefit.state, '+');
+  assert.equal(ran.activeNodeIds.includes('bp'), false);
+
+  const clo = runQualitativeInference({ drugIds: ['clonidine'], context, calculationMode: 'primary' });
+  assert.equal(clo.nodeResults.alpha2_cns.state, '+');
+  assert.equal(clo.activeNodeIds.includes('beta_ciliary'), false);
+  assert.equal(DRUG_MAP['clonidine']?.actions.length, 1);
+
+  const pred = runQualitativeInference({ drugIds: ['prednisolone'], context, calculationMode: 'primary' });
+  assert.equal(pred.nodeResults.glucocorticoid_receptor.state, '+');
+  assert.equal(pred.activeNodeIds.includes('glucocorticoid_receptor_nasal'), false);
+  assert.equal(DRUG_MAP['prednisolone']?.actions.length, 1);
+
+  const bud = runQualitativeInference({ drugIds: ['budesonide'], context, calculationMode: 'primary' });
+  assert.equal(bud.nodeResults.glucocorticoid_receptor.state, '+');
+  assert.equal(bud.activeNodeIds.includes('glucocorticoid_receptor_nasal'), false);
+  assert.equal(DRUG_MAP['budesonide']?.actions.length, 1);
+
+  const cpm = runQualitativeInference({ drugIds: ['chlorpheniramine'], context, calculationMode: 'primary' });
+  assert.equal(cpm.nodeResults.h1_peripheral.state, '−');
+  assert.equal(cpm.activeNodeIds.includes('nasal_mucosal_inflammation'), false);
+  assert.equal(DRUG_MAP['chlorpheniramine']?.actions.length, 2);
+
+  const prz = runQualitativeInference({ drugIds: ['prazosin'], context, calculationMode: 'primary' });
+  assert.equal(prz.nodeResults.alpha1_vascular.state, '−');
+  assert.equal(prz.activeNodeIds.includes('alpha1_iris'), false);
+  assert.equal(prz.activeNodeIds.includes('alpha_nasal'), false);
+
+  assert.equal(DRUG_MAP['chloramphenicol_eye'], undefined);
+  assert.equal(DRUG_MAP['olive_oil_ear'], undefined);
+  assert.equal(DRUG_MAP['nystatin'], undefined);
+  assert.equal(DRUG_MAP['hypromellose'], undefined);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
