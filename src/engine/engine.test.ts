@@ -4325,6 +4325,75 @@ test('Psychiatric library: naltrexone lowers reward drive; nicotine lowers withd
   assert.equal(mem.nodeResults.cognitive_benefit.state, '+');
 });
 
+test('Neurology library: phenytoin and levetiracetam lower seizure drive; valproate raises seizure-control benefit', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const pht = runQualitativeInference({ drugIds: ['phenytoin'], context, calculationMode: 'primary' });
+  assert.equal(pht.nodeResults.nav_cns.state, '−');
+  assert.equal(pht.nodeResults.seizure_drive.state, '−');
+  assert.equal(pht.nodeResults.seizure_control_benefit.state, '+');
+  assert.equal(pht.activeNodeIds.includes('nav15_cardiac'), false);
+
+  const lev = runQualitativeInference({ drugIds: ['levetiracetam'], context, calculationMode: 'primary' });
+  assert.equal(lev.nodeResults.sv2a.state, '−');
+  assert.equal(lev.nodeResults.seizure_drive.state, '−');
+  assert.equal(lev.nodeResults.seizure_control_benefit.state, '+');
+
+  const vpa = runQualitativeInference({ drugIds: ['valproate_sodium'], context, calculationMode: 'primary' });
+  assert.equal(vpa.nodeResults.valproate_cellular_action.state, '+');
+  assert.equal(vpa.nodeResults.seizure_drive.state, '−');
+  assert.equal(vpa.nodeResults.seizure_control_benefit.state, '+');
+});
+
+test('Neurology library: madopar and selegiline raise striatal dopamine; ropinirole lowers parkinsonian drive', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const mad = runQualitativeInference({ drugIds: ['madopar'], context, calculationMode: 'primary' });
+  assert.equal(mad.nodeResults.levodopa_cns_delivery.state, '+');
+  assert.equal(mad.nodeResults.striatal_dopamine_transmission.state, '+');
+  assert.equal(mad.nodeResults.d2_nigrostriatal.state, '+');
+  assert.equal(mad.nodeResults.parkinsonian_motor_drive.state, '−');
+  assert.equal(mad.nodeResults.parkinsonism_control_benefit.state, '+');
+  assert.equal(mad.activeNodeIds.includes('synaptic_dopamine'), false);
+
+  const sel = runQualitativeInference({ drugIds: ['selegiline'], context, calculationMode: 'primary' });
+  assert.equal(sel.nodeResults.maob.state, '−');
+  assert.equal(sel.nodeResults.striatal_dopamine_transmission.state, '+');
+  assert.equal(sel.nodeResults.parkinsonism_control_benefit.state, '+');
+  assert.equal(sel.activeNodeIds.includes('maoa'), false);
+
+  const rop = runQualitativeInference({ drugIds: ['ropinirole'], context, calculationMode: 'primary' });
+  assert.equal(rop.nodeResults.d2_nigrostriatal.state, '+');
+  assert.equal(rop.nodeResults.parkinsonian_motor_drive.state, '−');
+  assert.equal(rop.nodeResults.parkinsonism_control_benefit.state, '+');
+  assert.equal(rop.nodeResults.prolactin.state, '−');
+  assert.equal(rop.nodeResults.extrapyramidal_risk.state, '−');
+});
+
+test('Neurology library: pyridostigmine raises muscle strength; baclofen lowers spasticity; pyritinol cognition stays undetermined', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const pyd = runQualitativeInference({ drugIds: ['pyridostigmine'], context, calculationMode: 'primary' });
+  assert.equal(pyd.nodeResults.ache_nmj.state, '−');
+  assert.equal(pyd.nodeResults.nmj_cholinergic_transmission.state, '+');
+  assert.equal(pyd.nodeResults.muscle_strength.state, '+');
+  assert.equal(pyd.nodeResults.myasthenia_control_benefit.state, '+');
+  assert.equal(pyd.nodeResults.hr.state, '−');
+  assert.equal(pyd.nodeResults.bradycardia_risk.state, '+');
+  assert.equal(pyd.nodeResults.diarrhoea_risk.state, '+');
+  assert.equal(pyd.activeNodeIds.includes('ache_cns'), false);
+  assert.equal(pyd.activeNodeIds.includes('cognitive_function'), false);
+
+  const bac = runQualitativeInference({ drugIds: ['baclofen'], context, calculationMode: 'primary' });
+  assert.equal(bac.nodeResults.gaba_b.state, '+');
+  assert.equal(bac.nodeResults.spasticity_drive.state, '−');
+  assert.equal(bac.nodeResults.spasticity_control_benefit.state, '+');
+  assert.equal(bac.nodeResults.alertness.state, '−');
+  assert.equal(bac.nodeResults.sedation_risk.state, '+');
+
+  const pyr = runQualitativeInference({ drugIds: ['pyritinol'], context, calculationMode: 'primary' });
+  assert.equal(pyr.nodeResults.pyritinol_cns_activity.state, '+');
+  assert.equal(pyr.nodeResults.cognitive_function.state, 'undetermined');
+  assert.equal(pyr.nodeResults.cognitive_benefit.state, 'undetermined');
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
