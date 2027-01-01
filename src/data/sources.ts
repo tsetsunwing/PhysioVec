@@ -175,6 +175,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊液體、電解質及礦物質類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
   },
   {
+    id: 'src-curated-gi-library',
+    database: 'Curated Literature',
+    title: 'Gastrointestinal Library Batch: Dyspepsia, Antisecretory, Motility, Laxative, IBD, Diarrhoea, Secretion & Antiemetic Classes',
+    version: 'PhysioVec Library batch 2 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊腸胃類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',
