@@ -253,6 +253,8 @@ export interface InputContribution {
 export interface DerivedNodeResult {
   nodeId: string;
   state: QualitativeState;
+  /** Model direction calculated without feedback edges; not a net clinical prediction. */
+  feedforwardState: QualitativeState;
   isDirectTarget: boolean;
   targetedByDrugs: string[];
   /** Context starting-point adjustment description (never a numeric value). */

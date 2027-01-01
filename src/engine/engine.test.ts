@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY_CONTEXT, formatStateSymbol, getDerivedEvidenceLabelZh } from '../data/constants';
+import { normalizePredispositionContext, PREDISPOSITION_SETTINGS } from '../data/predisposition';
 import { CASE_MAP } from '../data/cases';
 import { DRUG_MAP } from '../data/drugs';
 import { CAUSAL_NODES, NODE_MAP } from '../data/nodes';
@@ -15,6 +16,33 @@ import { computeVisibleSubgraph } from './focus';
 import { buildOrthogonalLayout } from './layout';
 import { buildExportBundle } from './export';
 import { CausalEdge, CausalNode, DrugDefinition, SourceReference, WorkspaceTab } from '../types/pharma';
+
+test('Binary predispositions preserve on settings and explicitly map old unknown settings to off', () => {
+  const defaults = normalizePredispositionContext(EMPTY_CONTEXT);
+  for (const setting of PREDISPOSITION_SETTINGS) {
+    assert.equal(defaults[setting.key], setting.offValue);
+    const enabled = normalizePredispositionContext({ ...EMPTY_CONTEXT, [setting.key]: setting.onValue });
+    assert.equal(enabled[setting.key], setting.onValue);
+  }
+  assert.deepEqual(normalizePredispositionContext(defaults), defaults);
+});
+
+test('Feedback-free pathway direction remains distinct from an uncertain net result', () => {
+  const result = runQualitativeInference({
+    drugIds: ['propranolol'],
+    context: { ...EMPTY_CONTEXT, volume: 'normal', baroreflex: 'unknown' },
+  });
+  assert.equal(result.nodeResults.renin.feedforwardState, '−');
+  assert.equal(result.nodeResults.ang_i.feedforwardState, '−');
+  assert.equal(result.nodeResults.renin.state, 'undetermined');
+  assert.equal(result.nodeResults.ang_i.state, 'undetermined');
+  const opposing = runQualitativeInference({
+    drugIds: ['propranolol', 'salbutamol'],
+    context: { ...EMPTY_CONTEXT, asthma: 'present' },
+  });
+  assert.equal(opposing.nodeResults.beta2_airway.state, 'undetermined');
+  assert.equal(opposing.nodeResults.beta2_airway.feedforwardState, 'undetermined');
+});
 
 test('Triple Whammy (depleted): derives all 3 renal pathways, GFR down, AKI risk up, and K+ undetermined', () => {
   const c = CASE_MAP['case-triple-whammy'];
@@ -1709,10 +1737,11 @@ test('Multi-input opposing & insufficient combinations preserve both conflict an
   assert.equal(opp.hasUnverifiedEvidence, true);
   assert.ok(opp.uncertaintyReasonsZh.some((r) => r.includes('相反')));
 
-  // 4. baroreflex-beta1 receiving direct − and opposing feedback yields mixed '?'
+  // 4. An unknown feedback input remains '?', without claiming a proven conflict.
   const b1 = res.nodeResults['b1_guarded'];
   assert.equal(b1.state, 'undetermined');
-  assert.ok(b1.uncertaintyReasonsZh.some((r) => r.includes('混合反應')));
+  assert.ok(b1.contributions.some((c) => c.isFeedback && c.impliedEffect === 'undetermined'));
+  assert.ok(b1.uncertaintyReasonsZh.some((r) => r.includes('未能確定')));
 });
 
 test('baroreflex-beta1 mixed response: Propranolol beta1_cardiac shows ? while preserving direct - contribution; export preserves reasonZh/uncertainty/evidenceLabelZh', () => {
@@ -1739,9 +1768,9 @@ test('baroreflex-beta1 mixed response: Propranolol beta1_cardiac shows ? while p
   const directPro = proRes.nodeResults.beta1_cardiac.contributions.find((c) => c.drugAbbreviation === 'PRO');
   assert.equal(directPro?.impliedEffect, '−');
   assert.ok(
-    proRes.nodeResults.beta1_cardiac.reasonZh.includes('混合反應') &&
-      proRes.nodeResults.beta1_cardiac.reasonZh.includes('方向衝突'),
-    `Expected mixed-response conflict explanation in reasonZh, got: ${proRes.nodeResults.beta1_cardiac.reasonZh}`,
+    proRes.nodeResults.beta1_cardiac.reasonZh.includes('回饋輸入') &&
+      proRes.nodeResults.beta1_cardiac.reasonZh.includes('未能確定'),
+    `Expected unknown-feedback explanation in reasonZh, got: ${proRes.nodeResults.beta1_cardiac.reasonZh}`,
   );
   assert.ok(proRes.nodeResults.beta1_cardiac.uncertaintyReasonsZh.length > 0);
 
@@ -2659,7 +2688,8 @@ test('baroreflex-beta1 opposing verified self-induced feedback returns ? while k
   const direct = b1.contributions.find((c) => c.drugAbbreviation === 'SBD');
   assert.equal(direct?.impliedEffect, '−', 'Direct drug contribution must remain visible as −');
   assert.equal(b1.state, 'undetermined', 'Self-induced opposing feedback must yield mixed ?');
-  assert.ok(b1.reasonZh.includes('混合反應') && b1.reasonZh.includes('方向衝突'));
+  assert.ok(b1.contributions.some((c) => c.isFeedback && c.impliedEffect === 'undetermined'));
+  assert.ok(b1.reasonZh.includes('未能確定'));
   assert.ok(b1.uncertaintyReasonsZh.length > 0);
 });
 

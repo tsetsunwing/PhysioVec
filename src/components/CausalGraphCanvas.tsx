@@ -149,7 +149,7 @@ export function CausalGraphCanvas({
         <div className="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs">
           <span className="font-semibold text-[#2B2118]">Pathway Graph</span>
           <span className="text-[#6B5B4D]">
-            點擊節點查看來源與 ? 混合反應原因 · 移至第 4／5 欄卡片上可單點隱藏或僅顯示此分支
+            點擊節點查看來源與 ? 的原因 · 移至第 4／5 欄卡片上可單點隱藏或僅顯示此分支
           </span>
         </div>
         <div className="flex items-center gap-1.5 text-xs">

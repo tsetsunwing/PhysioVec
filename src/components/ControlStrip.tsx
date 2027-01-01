@@ -10,7 +10,8 @@ import {
   WorkspaceTab,
 } from '../types/pharma';
 import { ExamplesModal } from './ExamplesModal';
-import { PREDISPOSITION_SETTINGS, PredispositionModal } from './PredispositionModal';
+import { PREDISPOSITION_SETTINGS } from '../data/predisposition';
+import { PredispositionModal } from './PredispositionModal';
 
 interface ControlStripProps {
   tabs: WorkspaceTab[];
@@ -77,7 +78,7 @@ export function ControlStrip({
       : singleIsolatedEndpointId ?? '__custom__';
 
   const configuredContextCount = PREDISPOSITION_SETTINGS.filter(
-    (s) => activeTab.context[s.key] !== 'unknown',
+    (s) => activeTab.context[s.key] === s.onValue,
   ).length;
 
   const activePresetCase = VALIDATION_CASES.find(
@@ -88,7 +89,7 @@ export function ControlStrip({
     if (onResetAllContext) {
       onResetAllContext();
     } else {
-      PREDISPOSITION_SETTINGS.forEach((s) => onChangeContext(s.key, 'unknown'));
+      PREDISPOSITION_SETTINGS.forEach((s) => onChangeContext(s.key, s.offValue));
     }
   };
 
@@ -240,9 +241,7 @@ export function ControlStrip({
                 <span className="rounded-full bg-[#B65E2E] px-1.5 py-0.2 text-[10px] font-semibold text-[#FFFDF9]">
                   {configuredContextCount}
                 </span>
-              ) : (
-                <span className="text-[10.5px] text-[#6B5B4D] font-normal">Not set</span>
-              )}
+              ) : null}
             </button>
           </div>
         </div>

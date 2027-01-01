@@ -50,6 +50,7 @@ export interface ExportBundle {
       abbreviation: string | null;
       site: string;
       state: string;
+      feedforwardState: string;
       reviewStatus: string;
       internalReviewStatus: string;
       hasUnverifiedEvidence: boolean;
@@ -66,6 +67,7 @@ export interface ExportBundle {
       abbreviation: string | null;
       site: string;
       state: string;
+      feedforwardState: string;
       reviewStatus: string;
       internalReviewStatus: string;
       hasUnverifiedEvidence: boolean;
@@ -186,6 +188,7 @@ export function buildExportBundle(
       abbreviation: def.abbreviation,
       site: def.site,
       state: res.state,
+      feedforwardState: res.feedforwardState,
       reviewStatus: def.reviewStatus,
       internalReviewStatus: def.reviewStatus,
       hasUnverifiedEvidence: res.hasUnverifiedEvidence,

@@ -334,7 +334,12 @@ function resolveNodeState(
       const fbSummary = feedbackInputs
         .map((c) => `${c.fromNodeLabel} → ${c.impliedEffect === 'undetermined' ? '?' : c.impliedEffect}`)
         .join('、');
-      const mainReason = `混合反應：直接藥物作用（${directLabels}）方向為 ${directDir}，同時存在回饋輸入（${fbSummary}），兩者方向衝突，故合計狀態標示為 ?。`;
+      const hasKnownOpposingFeedback = feedbackInputs.some(
+        (c) => c.impliedEffect === (hasNegVsFeedback ? '+' : '−'),
+      );
+      const mainReason = hasKnownOpposingFeedback
+        ? `混合反應：直接藥物作用（${directLabels}）方向為 ${directDir}，同時存在回饋輸入（${fbSummary}），兩者方向衝突，故合計狀態標示為 ?。`
+        : `直接藥物作用（${directLabels}）方向為 ${directDir}，但回饋輸入（${fbSummary}）未能確定，故合計狀態標示為 ?；這不代表已證實方向衝突。`;
       const extraReasons = explicitUndet
         .filter((c) => !feedbackInputs.some((fb) => fb.edgeId === c.edgeId) || Boolean(c.reasonZh))
         .map((c) => c.reasonZh || `上游 ${c.fromNodeLabel} 為混合反應（?）。`);
@@ -964,6 +969,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     nodeResults[node.id] = {
       nodeId: node.id,
       state: isDrug ? '0' : resolved.state,
+      feedforwardState: isDrug ? '0' : (feedforwardStates[node.id] ?? '0'),
       isDirectTarget: targetedByDrugs.length > 0,
       targetedByDrugs,
       contextShiftZh: getContextNote(node, context),

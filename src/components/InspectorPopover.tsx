@@ -204,6 +204,18 @@ export function InspectorPopover({
             )}
 
           {/* Explanation & Uncertainty */}
+          {!isDrug && nodeResult.state === 'undetermined' &&
+            (nodeResult.feedforwardState === '+' || nodeResult.feedforwardState === '−') && (
+              <div className="rounded-[12px] border border-[#D9CFC2] bg-[#F9F5F0] p-2.5 leading-relaxed">
+                <div className="font-medium text-[#2B2118]">
+                  不含回饋的模型方向：{nodeResult.feedforwardState}
+                </div>
+                <p className="mt-1 text-[#6B5B4D]">
+                  此方向只計算沒有回饋線的路徑，並非包含所有作用的合計結果。
+                </p>
+              </div>
+            )}
+
           <div>
             <div className="text-[11px] font-medium text-[#6B5B4D]">Mechanism note</div>
             <p className="mt-1 leading-relaxed text-[#2B2118]">{node.descriptionZh}</p>
@@ -228,7 +240,7 @@ export function InspectorPopover({
 
           {nodeResult.uncertaintyReasonsZh.length > 0 && (
             <div className="rounded-[12px] border border-[#E59A3C] bg-[#FDF3E3] p-2.5 text-[#8A5311]">
-              <div className="font-medium">混合反應說明（?）</div>
+              <div className="font-medium">未能判定的原因（?）</div>
               <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
                 {nodeResult.uncertaintyReasonsZh.map((r, i) => (
                   <li key={i}>{r}</li>

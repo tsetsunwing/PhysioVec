@@ -239,12 +239,12 @@ export function ResultsPanel({
             onClick={() => onSelectNode(row.id)}
             aria-label={
               row.state === 'undetermined'
-                ? `Inspect ${row.name} (? — 混合反應，點擊查看原因)`
+                ? `Inspect ${row.name} (? — 未能判定，點擊查看原因)`
                 : `Inspect ${row.name} (${row.state})`
             }
             title={
               row.state === 'undetermined'
-                ? '混合反應（點擊檢視推導依據）'
+                ? '未能判定（點擊檢視推導依據）'
                 : `推導結果：${row.state}（點擊檢視推導依據）`
             }
             className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${stateBadgeClass(
