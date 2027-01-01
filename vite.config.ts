@@ -4,8 +4,14 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+// GitHub Pages project sites are served from /<repo>/, not the domain root.
+const pagesBase = '/PhysioVec/';
+
 export default defineConfig(() => {
+  const githubPages = process.env.GITHUB_PAGES === 'true';
+
   return {
+    base: githubPages ? pagesBase : '/',
     plugins: [
       react(),
       tailwindcss(),
