@@ -5758,6 +5758,37 @@ test('Pathway: warfarin plus phytomenadione stays undetermined when vitamin K in
   assert.equal(both.nodeResults.bleeding_risk.state, 'undetermined');
 });
 
+test('Reconnected pathway targets: caffeine, metformin, mebeverine and peppermint oil reach later physiology only through their own earlier targets', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, diabetes: 'present' as const };
+
+  assert.equal(DRUG_MAP['caffeine']?.actions[0]?.targetNodeId, 'adenosine_cns_respiratory');
+  assert.equal(DRUG_MAP['metformin']?.actions[0]?.targetNodeId, 'mitochondrial_complex_i');
+  assert.equal(DRUG_MAP['mebeverine']?.actions[0]?.targetNodeId, 'nav_gi_smooth_muscle');
+  assert.equal(DRUG_MAP['peppermint_oil']?.actions[0]?.targetNodeId, 'cav12_gi');
+
+  const caf = runQualitativeInference({ drugIds: ['caffeine'], context, calculationMode: 'primary' });
+  assert.equal(caf.nodeResults.adenosine_cns_respiratory.state, '−');
+  assert.equal(caf.nodeResults.respiratory_drive.state, '+');
+  assert.equal(caf.nodeResults.apnoea_benefit.state, '+');
+
+  const met = runQualitativeInference({ drugIds: ['metformin'], context, calculationMode: 'primary' });
+  assert.equal(met.nodeResults.mitochondrial_complex_i.state, '−');
+  assert.equal(met.nodeResults.hepatic_glucose_production.state, '−');
+  assert.equal(met.nodeResults.blood_glucose.state, '−');
+
+  const meb = runQualitativeInference({ drugIds: ['mebeverine'], context, calculationMode: 'primary' });
+  assert.equal(meb.nodeResults.nav_gi_smooth_muscle.state, '−');
+  assert.equal(meb.nodeResults.intestinal_smooth_muscle_tone.state, '−');
+  assert.equal(meb.nodeResults.antispasmodic_benefit.state, '+');
+  assert.equal(meb.activeNodeIds.includes('m3_gi'), false);
+
+  const pep = runQualitativeInference({ drugIds: ['peppermint_oil'], context, calculationMode: 'primary' });
+  assert.equal(pep.nodeResults.cav12_gi.state, '−');
+  assert.equal(pep.nodeResults.intestinal_smooth_muscle_tone.state, '−');
+  assert.equal(pep.nodeResults.antispasmodic_benefit.state, '+');
+  assert.equal(pep.activeNodeIds.includes('m3_gi'), false);
+});
+
 test('Pathway inference does not reverse unrelated opposing drugs and stores no partner-drug ids', () => {
   const context = { ...EMPTY_CONTEXT, asthma: 'present' as const };
   const opposing = runQualitativeInference({
