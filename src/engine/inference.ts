@@ -415,7 +415,7 @@ function resolveNodeStateCore(
     }
   }
 
-  // === Pathway rule: exogenous replacement can restore a pool whose recycling enzyme is reduced ===
+  // === Pathway rule: reduced recycling and exogenous replacement counteract to baseline ===
   const enzymeDown = active.filter(
     (c) => edgesById[c.edgeId]?.reactionRole === 'enzyme' && c.impliedEffect === '−',
   );
@@ -433,8 +433,8 @@ function resolveNodeStateCore(
     explicitUndet.length === 0
   ) {
     return {
-      state: '+',
-      reasonZh: `循環酶輸入下降（${enzymeDown.map((c) => c.fromNodeLabel).join('、')}），但外源補充（${replacementUp.map((c) => c.drugAbbreviation ?? c.fromNodeLabel).join('、')}）直接提高此池。合計方向依補充作用為 +，不是混合反應 ?。`,
+      state: '0',
+      reasonZh: `循環酶輸入下降（${enzymeDown.map((c) => c.fromNodeLabel).join('、')}），同時有外源補充（${replacementUp.map((c) => c.drugAbbreviation ?? c.fromNodeLabel).join('、')}）提高此池。兩條路徑對消，合計為 0，不是混合反應 ?。`,
       uncertaintyReasonsZh: [],
     };
   }
