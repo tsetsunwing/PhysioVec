@@ -223,6 +223,18 @@ export const DATA_SOURCES: SourceReference[] = [
       '依醫院管理局藥物名冊疼痛及麻醉類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
   },
   {
+    id: 'src-curated-uro-library',
+    database: 'Curated Literature',
+    title: 'Urology and Obstetrics Library Batch: Genito-urinary, Obstetric, Sex-hormone, Contraceptive, Vaginal & Miscellaneous Classes',
+    version: 'PhysioVec Library batch 2 (unverified)',
+    species: 'Homo sapiens',
+    license: 'Internal curation notes',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      '依醫院管理局藥物名冊泌尿及婦產類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+  },
+  {
     id: 'src-curated-unverified-ext',
     database: 'Curated Literature',
     title: 'Extended Six-System Exploratory Pathways (Pending Review)',

@@ -4481,6 +4481,119 @@ test('Pain-anaesthesia library: lignocaine and amethocaine lower nerve conductio
   assert.equal(ino.activeNodeIds.includes('cgmp'), false);
 });
 
+test('Uro-obgyn library: oxybutynin lowers detrusor tone; tamsulosin lowers outlet resistance without blood pressure; tadalafil lowers cavernosal tone', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const oxy = runQualitativeInference({ drugIds: ['oxybutynin'], context, calculationMode: 'primary' });
+  assert.equal(oxy.nodeResults.m3_bladder.state, '−');
+  assert.equal(oxy.nodeResults.detrusor_tone.state, '−');
+  assert.equal(oxy.nodeResults.overactive_bladder_drive.state, '−');
+  assert.equal(oxy.nodeResults.overactive_bladder_control_benefit.state, '+');
+  assert.equal(oxy.nodeResults.urinary_retention_risk.state, '+');
+  assert.equal(oxy.nodeResults.m3_salivary.state, '−');
+  assert.equal(oxy.nodeResults.dry_mouth_risk.state, '+');
+  assert.equal(oxy.nodeResults.m3_gi.state, '−');
+  assert.equal(oxy.nodeResults.gut_motility.state, '−');
+  assert.equal(oxy.nodeResults.constipation_risk.state, '+');
+  assert.equal(oxy.activeNodeIds.includes('m3_airway'), false);
+
+  const tam = runQualitativeInference({ drugIds: ['tamsulosin'], context, calculationMode: 'primary' });
+  assert.equal(tam.nodeResults.alpha1_prostate.state, '−');
+  assert.equal(tam.nodeResults.prostate_smooth_muscle_tone.state, '−');
+  assert.equal(tam.nodeResults.bladder_outlet_resistance.state, '−');
+  assert.equal(tam.nodeResults.bph_voiding_benefit.state, '+');
+  assert.equal(tam.activeNodeIds.includes('alpha1_vascular'), false);
+  assert.equal(tam.activeNodeIds.includes('bp'), false);
+
+  const tad = runQualitativeInference({ drugIds: ['tadalafil'], context, calculationMode: 'primary' });
+  assert.equal(tad.nodeResults.pde5_vascular.state, '−');
+  assert.equal(tad.nodeResults.cgmp.state, '+');
+  assert.equal(tad.nodeResults.cavernosal_smooth_muscle_tone.state, '−');
+  assert.equal(tad.nodeResults.erectile_function_benefit.state, '+');
+  assert.equal(tad.nodeResults.pulmonary_vascular_resistance.state, '−');
+  assert.equal(tad.nodeResults.bp.state, '−');
+  assert.equal(tad.nodeResults.headache_risk.state, '+');
+});
+
+test('Uro-obgyn library: oxytocin and dinoprostone raise uterine contraction; atosiban raises tocolysis benefit', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const oxt = runQualitativeInference({ drugIds: ['oxytocin'], context, calculationMode: 'primary' });
+  assert.equal(oxt.nodeResults.oxytocin_receptor.state, '+');
+  assert.equal(oxt.nodeResults.uterine_contraction.state, '+');
+  assert.equal(oxt.nodeResults.labour_induction_benefit.state, '+');
+  assert.equal(oxt.nodeResults.postpartum_haemorrhage_control_benefit.state, '+');
+  assert.equal(oxt.nodeResults.uterine_hyperstimulation_risk.state, '+');
+  assert.equal(oxt.nodeResults.tocolysis_benefit.state, '−');
+  assert.equal(oxt.activeNodeIds.includes('bp'), false);
+
+  const din = runQualitativeInference({ drugIds: ['dinoprostone'], context, calculationMode: 'primary' });
+  assert.equal(din.nodeResults.ep_uterine.state, '+');
+  assert.equal(din.nodeResults.uterine_contraction.state, '+');
+  assert.equal(din.nodeResults.cervical_ripening.state, '+');
+  assert.equal(din.nodeResults.cervical_ripening_benefit.state, '+');
+  assert.equal(din.nodeResults.labour_induction_benefit.state, '+');
+  assert.equal(din.activeNodeIds.includes('pge2'), false);
+  assert.equal(din.activeNodeIds.includes('cox_kidney'), false);
+
+  const ato = runQualitativeInference({ drugIds: ['atosiban'], context, calculationMode: 'primary' });
+  assert.equal(ato.nodeResults.oxytocin_receptor.state, '−');
+  assert.equal(ato.nodeResults.uterine_contraction.state, '−');
+  assert.equal(ato.nodeResults.tocolysis_benefit.state, '+');
+  assert.equal(ato.nodeResults.labour_induction_benefit.state, '−');
+  assert.equal(ato.activeNodeIds.includes('beta2_airway'), false);
+});
+
+test('Uro-obgyn library: ethinyloestradiol raises thrombosis risk; progestogens lower ovulation; finasteride lowers prostate volume; vaginal agents stay local', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ee = runQualitativeInference({ drugIds: ['ethinyloestradiol'], context, calculationMode: 'primary' });
+  assert.equal(ee.nodeResults.estrogen_receptor.state, '+');
+  assert.equal(ee.nodeResults.oestrogen_activity.state, '+');
+  assert.equal(ee.nodeResults.thrombosis_risk.state, '+');
+  assert.equal(ee.nodeResults.oestrogen_replacement_benefit.state, '+');
+  assert.equal(ee.nodeResults.ovulation_drive.state, '−');
+  assert.equal(ee.nodeResults.contraception_benefit.state, '+');
+
+  const net = runQualitativeInference({ drugIds: ['norethisterone'], context, calculationMode: 'primary' });
+  assert.equal(net.nodeResults.progesterone_receptor.state, '+');
+  assert.equal(net.nodeResults.progesterone_activity.state, '+');
+  assert.equal(net.nodeResults.ovulation_drive.state, '−');
+  assert.equal(net.nodeResults.contraception_benefit.state, '+');
+  assert.equal(net.activeNodeIds.includes('estrogen_receptor'), false);
+
+  const fin = runQualitativeInference({ drugIds: ['finasteride'], context, calculationMode: 'primary' });
+  assert.equal(fin.nodeResults.srd5a.state, '−');
+  assert.equal(fin.nodeResults.dihydrotestosterone.state, '−');
+  assert.equal(fin.nodeResults.prostate_volume.state, '−');
+  assert.equal(fin.nodeResults.bladder_outlet_resistance.state, '−');
+  assert.equal(fin.nodeResults.bph_voiding_benefit.state, '+');
+
+  const mgn = runQualitativeInference({ drugIds: ['microgynon_30_ed'], context, calculationMode: 'primary' });
+  assert.equal(mgn.nodeResults.estrogen_receptor.state, '+');
+  assert.equal(mgn.nodeResults.progesterone_receptor.state, '+');
+  assert.equal(mgn.nodeResults.ovulation_drive.state, '−');
+  assert.equal(mgn.nodeResults.contraception_benefit.state, '+');
+  assert.equal(mgn.nodeResults.thrombosis_risk.state, '+');
+
+  const lng = runQualitativeInference({ drugIds: ['levonorgestrel'], context, calculationMode: 'primary' });
+  assert.equal(lng.nodeResults.progesterone_receptor.state, '+');
+  assert.equal(lng.nodeResults.contraception_benefit.state, '+');
+
+  const mpa = runQualitativeInference({ drugIds: ['medroxyprogesterone_acetate'], context, calculationMode: 'primary' });
+  assert.equal(mpa.nodeResults.progesterone_receptor.state, '+');
+  assert.equal(mpa.nodeResults.ovulation_drive.state, '−');
+
+  const clt = runQualitativeInference({ drugIds: ['clotrimazole_vaginal'], context, calculationMode: 'primary' });
+  assert.equal(clt.nodeResults.fungal_cyp51.state, '−');
+  assert.equal(clt.nodeResults.fungal_membrane_integrity.state, '−');
+  assert.equal(clt.nodeResults.vaginal_candidiasis_control_benefit.state, '+');
+
+  const ocv = runQualitativeInference({ drugIds: ['oestrogens_conjugated_vaginal'], context, calculationMode: 'primary' });
+  assert.equal(ocv.nodeResults.vaginal_oestrogen_activity.state, '+');
+  assert.equal(ocv.nodeResults.vaginal_epithelial_trophism.state, '+');
+  assert.equal(ocv.nodeResults.vaginal_atrophy_relief_benefit.state, '+');
+  assert.equal(ocv.activeNodeIds.includes('estrogen_receptor'), false);
+  assert.equal(ocv.activeNodeIds.includes('thrombosis_risk'), false);
+});
+
 test('Mavacamten lowers LVEF and LVOT gradient without a blood-pressure effect; salbutamol raises heart rate', () => {
   const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const, asthma: 'absent' as const };
   const mav = runQualitativeInference({ drugIds: ['mavacamten'], context, calculationMode: 'primary' });
