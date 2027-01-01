@@ -239,6 +239,25 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/activity',
     rationaleZh: '代表肌肉病變風險。',
   },
+
+  thrombosis_risk: {
+    endpointId: 'thrombosis_risk',
+    iconName: 'Droplet',
+    icon: Droplet,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/droplet',
+    rationaleZh: '代表血栓形成風險。',
+  },
+  local_sclerosis_benefit: {
+    endpointId: 'local_sclerosis_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表局部靜脈硬化效益標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {

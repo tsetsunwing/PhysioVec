@@ -4015,6 +4015,45 @@ test('Lipid library: alirocumab raises LDL receptor activity; cholestyramine low
   assert.equal(cho.nodeResults.ldl_lowering_benefit.state, '+');
 });
 
+
+test('Coagulation library: warfarin and apixaban lower fibrin clot and raise bleeding risk; heparin raises antithrombin activity', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const war = runQualitativeInference({ drugIds: ['warfarin'], context, calculationMode: 'primary' });
+  assert.equal(war.nodeResults.vkor.state, '−');
+  assert.equal(war.nodeResults.vitamin_k_factors.state, '−');
+  assert.equal(war.nodeResults.fibrin_clot.state, '−');
+  assert.equal(war.nodeResults.bleeding_risk.state, '+');
+  assert.equal(war.nodeResults.thrombosis_risk.state, '−');
+
+  const api = runQualitativeInference({ drugIds: ['apixaban'], context, calculationMode: 'primary' });
+  assert.equal(api.nodeResults.factor_xa.state, '−');
+  assert.equal(api.nodeResults.thrombin.state, '−');
+  assert.equal(api.nodeResults.bleeding_risk.state, '+');
+
+  const hep = runQualitativeInference({ drugIds: ['heparin'], context, calculationMode: 'primary' });
+  assert.equal(hep.nodeResults.antithrombin.state, '+');
+  assert.equal(hep.nodeResults.thrombin.state, '−');
+  assert.equal(hep.nodeResults.fibrin_clot.state, '−');
+});
+
+test('Coagulation library: aspirin and clopidogrel lower platelet function; tranexamic acid lowers bleeding risk', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const asa = runQualitativeInference({ drugIds: ['aspirin'], context, calculationMode: 'primary' });
+  assert.equal(asa.nodeResults.cox_platelet.state, '−');
+  assert.equal(asa.nodeResults.platelet_function.state, '−');
+  assert.equal(asa.nodeResults.bleeding_risk.state, '+');
+
+  const clo = runQualitativeInference({ drugIds: ['clopidogrel'], context, calculationMode: 'primary' });
+  assert.equal(clo.nodeResults.p2y12.state, '−');
+  assert.equal(clo.nodeResults.platelet_function.state, '−');
+
+  const txa = runQualitativeInference({ drugIds: ['tranexamic_acid'], context, calculationMode: 'primary' });
+  assert.equal(txa.nodeResults.plasminogen_activator.state, '−');
+  assert.equal(txa.nodeResults.plasmin.state, '−');
+  assert.equal(txa.nodeResults.fibrin_clot.state, '+');
+  assert.equal(txa.nodeResults.bleeding_risk.state, '−');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');
