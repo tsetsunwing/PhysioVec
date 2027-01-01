@@ -86,6 +86,18 @@ export const PREDISPOSITION_SETTINGS: PredispositionSettingDef[] = [
     onLabel: 'attenuated',
     onLabelZh: '反射減弱',
   },
+  {
+    key: 'copd',
+    title: 'COPD',
+    titleZh: '慢性阻塞性肺病情境',
+    descriptionZh: '分類情境；用於啟用依賴慢性阻塞性肺病狀態之定性路徑，不輸入肺功能或血氣數值。',
+    offValue: 'absent',
+    offLabel: 'absent',
+    offLabelZh: '無此情境',
+    onValue: 'present',
+    onLabel: 'present',
+    onLabelZh: '有此情境',
+  },
 ];
 
 /** Workbench uses two-state scenarios; absent/normal are modelling assumptions. */

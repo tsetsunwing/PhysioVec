@@ -279,6 +279,18 @@ export const CONTEXT_CATEGORIES: ContextCategoryMeta[] = [
       { value: 'attenuated', label: 'attenuated', labelZh: '反射減弱' },
     ],
   },
+  {
+    key: 'copd',
+    label: 'COPD',
+    labelZh: '慢性阻塞性肺病情境',
+    descriptionZh: '分類情境；未選不等於沒有慢性阻塞性肺病，亦不輸入肺功能或血氣數值。',
+    defaultAssumption: 'unknown',
+    options: [
+      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
+      { value: 'absent', label: 'absent', labelZh: '無此情境' },
+      { value: 'present', label: 'present', labelZh: '有此情境' },
+    ],
+  },
 ];
 
 export const EMPTY_CONTEXT = {
@@ -288,6 +300,7 @@ export const EMPTY_CONTEXT = {
   renalBaseline: 'unknown',
   diabetes: 'unknown',
   baroreflex: 'unknown',
+  copd: 'unknown',
 } as const;
 
 export const VERB_DEFINITIONS: Record<EdgeVerb, { chemblRef: string; noteZh: string }> = {

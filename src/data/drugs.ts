@@ -6329,6 +6329,32 @@ export const DRUGS: DrugDefinition[] = [
       },
     ],
   },
+  {
+    id: 'oxygen',
+    name: 'Oxygen',
+    abbreviation: 'OXGN',
+    drugClass: 'Medical gas',
+    drugClassZh: '醫用氣體',
+    isClassRepresentative: true,
+    representativeOf: 'Oxygen',
+    descriptionZh: '提高肺泡氧與動脈血氧定性方向。慢性阻塞性肺病情境下，另可經血紅蛋白二氧化碳攜帶及肺內分流路徑提高動脈二氧化碳。不接到中樞呼吸驅動、缺氧誘導因子或心肌耗氧。',
+    systems: ['respiratory'],
+    sourceId: 'src-curated-oxygen-library',
+    reviewStatus: 'unverified',
+    actions: [
+      {
+        targetNodeId: 'alveolar_oxygen',
+        direction: 'promote',
+        verb: 'modulate',
+        rawActionType: 'MEDICAL GAS',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-curated-oxygen-library',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: '提高肺泡氧。',
+        uncertaintyNoteZh: '吸入氧濃度與輸送裝置不能在此表達。',
+      },
+    ],
+  },
 ];
 
 export const DRUG_MAP: Record<string, DrugDefinition> = Object.fromEntries(

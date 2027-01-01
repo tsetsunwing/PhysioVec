@@ -531,6 +531,9 @@ export default function App() {
     activeTab.context.diabetes !== 'unknown'
       ? `diabetes: ${activeTab.context.diabetes}`
       : null,
+    activeTab.context.copd !== 'unknown'
+      ? `copd: ${activeTab.context.copd}`
+      : null,
     'PhysioVec v0.1 qualitative',
   ]
     .filter(Boolean)
