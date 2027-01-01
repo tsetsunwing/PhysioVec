@@ -220,6 +220,25 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/droplets',
     rationaleZh: '代表體液容量不足風險。',
   },
+
+  ldl_lowering_benefit: {
+    endpointId: 'ldl_lowering_benefit',
+    iconName: 'TrendingDown',
+    icon: TrendingDown,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/trending-down',
+    rationaleZh: '代表 LDL-C 下降效益標記。',
+  },
+  myopathy_risk: {
+    endpointId: 'myopathy_risk',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表肌肉病變風險。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {

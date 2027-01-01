@@ -3982,6 +3982,39 @@ test('Diuretic-renal library: eplerenone raises serum potassium; mannitol raises
   assert.equal(man.nodeResults.ecfv.state, 'undetermined');
 });
 
+
+test('Lipid library: atorvastatin and ezetimibe lower LDL-C; gemfibrozil lowers triglyceride', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ato = runQualitativeInference({ drugIds: ['atorvastatin'], context, calculationMode: 'primary' });
+  assert.equal(ato.nodeResults.hmgcr.state, '−');
+  assert.equal(ato.nodeResults.hepatic_cholesterol_synthesis.state, '−');
+  assert.equal(ato.nodeResults.ldl_c.state, '−');
+  assert.equal(ato.nodeResults.ldl_lowering_benefit.state, '+');
+  assert.equal(ato.nodeResults.myopathy_risk.state, '+');
+
+  const eze = runQualitativeInference({ drugIds: ['ezetimibe'], context, calculationMode: 'primary' });
+  assert.equal(eze.nodeResults.npc1l1.state, '−');
+  assert.equal(eze.nodeResults.intestinal_cholesterol_absorption.state, '−');
+  assert.equal(eze.nodeResults.ldl_c.state, '−');
+
+  const gem = runQualitativeInference({ drugIds: ['gemfibrozil'], context, calculationMode: 'primary' });
+  assert.equal(gem.nodeResults.ppar_alpha.state, '+');
+  assert.equal(gem.nodeResults.triglyceride.state, '−');
+});
+
+test('Lipid library: alirocumab raises LDL receptor activity; cholestyramine lowers LDL-C', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+  const ali = runQualitativeInference({ drugIds: ['alirocumab'], context, calculationMode: 'primary' });
+  assert.equal(ali.nodeResults.pcsk9.state, '−');
+  assert.equal(ali.nodeResults.ldl_receptor.state, '+');
+  assert.equal(ali.nodeResults.ldl_c.state, '−');
+
+  const cho = runQualitativeInference({ drugIds: ['cholestyramine'], context, calculationMode: 'primary' });
+  assert.equal(cho.nodeResults.intestinal_bile_acid.state, '−');
+  assert.equal(cho.nodeResults.ldl_c.state, '−');
+  assert.equal(cho.nodeResults.ldl_lowering_benefit.state, '+');
+});
+
 test('formatStateSymbol renders +, −, 0, and ? for undetermined (mixed response)', () => {
   assert.equal(formatStateSymbol('+'), '+');
   assert.equal(formatStateSymbol('−'), '−');
