@@ -974,6 +974,33 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     sourceUrl: 'https://lucide.dev/icons/activity',
     rationaleZh: '代表蠕蟲感染控制效益標記。',
   },
+  cytotoxic_tumour_control_benefit: {
+    endpointId: 'cytotoxic_tumour_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表細胞毒治療控制效益標記。',
+  },
+  oestrogen_dependent_tumour_control_benefit: {
+    endpointId: 'oestrogen_dependent_tumour_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表雌激素依賴性腫瘤控制效益標記。',
+  },
+  androgen_dependent_tumour_control_benefit: {
+    endpointId: 'androgen_dependent_tumour_control_benefit',
+    iconName: 'Activity',
+    icon: Activity,
+    library: LIBRARY,
+    license: LICENSE,
+    sourceUrl: 'https://lucide.dev/icons/activity',
+    rationaleZh: '代表雄激素依賴性腫瘤控制效益標記。',
+  },
 };
 
 export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {
