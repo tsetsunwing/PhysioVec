@@ -83,6 +83,8 @@ export interface LayoutOptions {
   primaryEndpointId?: string;
   /** Optional node IDs that display a derived-evidence badge even when their own definition is verified. */
   extraBadgeNodeIds?: Set<string>;
+  /** Extra compact summary lines drawn inside a drug card on the main graph. */
+  extraLineCounts?: Record<string, number>;
 }
 
 /**
@@ -131,7 +133,11 @@ export function wrapNodeText(text: string, maxCharsPerLine: number): string[] {
  * Content-fitted height calculator — NO artificial 88px minimum height!
  * Boxes shrink cleanly to wrap their readable text and grow whenever text wraps.
  */
-export function computeSingleNodeHeight(node: CausalNode, forceEvidenceBadge = false): number {
+export function computeSingleNodeHeight(
+  node: CausalNode,
+  forceEvidenceBadge = false,
+  extraLineCount = 0,
+): number {
   const isDrug = node.nodeClass === 'drug';
   const isEndpoint = node.kind === 'endpoint' || node.nodeClass === 'endpoint';
   const nameMaxChars = isDrug ? 24 : 20;
@@ -145,7 +151,9 @@ export function computeSingleNodeHeight(node: CausalNode, forceEvidenceBadge = f
       BOX_PADDING_Y * 2 +
       nameLines.length * NAME_LINE_HEIGHT +
       2 +
-      classLines.length * SECONDARY_LINE_HEIGHT
+      classLines.length * SECONDARY_LINE_HEIGHT +
+      extraLineCount * (SECONDARY_LINE_HEIGHT + 1) +
+      (extraLineCount > 0 ? 4 : 0)
     );
   }
 
@@ -588,7 +596,11 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   });
 
   singles.forEach((n) => {
-    const h = computeSingleNodeHeight(n, Boolean(options.extraBadgeNodeIds?.has(n.id)));
+    const h = computeSingleNodeHeight(
+      n,
+      Boolean(options.extraBadgeNodeIds?.has(n.id)),
+      options.extraLineCounts?.[n.id] ?? 0,
+    );
     const box: LayoutNodeBox = {
       id: `box:${n.id}`,
       isGroup: false,
@@ -608,7 +620,11 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   groupedByKey.forEach((members, groupKey) => {
     if (members.length === 1) {
       const n = members[0];
-      const h = computeSingleNodeHeight(n, Boolean(options.extraBadgeNodeIds?.has(n.id)));
+      const h = computeSingleNodeHeight(
+        n,
+        Boolean(options.extraBadgeNodeIds?.has(n.id)),
+        options.extraLineCounts?.[n.id] ?? 0,
+      );
       const box: LayoutNodeBox = {
         id: `box:${n.id}`,
         isGroup: false,

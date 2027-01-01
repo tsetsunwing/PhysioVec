@@ -18,7 +18,8 @@ import {
 import { computeVisibleSubgraph } from './focus';
 import { buildOrthogonalLayout } from './layout';
 import { buildExportBundle } from './export';
-import { CausalEdge, CausalNode, DrugDefinition, SourceReference, WorkspaceTab } from '../types/pharma';
+import { buildDdiDetailView, projectCompactMainGraph } from './compactGraph';
+import { CausalEdge, CausalNode, DrugDefinition, MetabolismPath, SourceReference, WorkspaceTab } from '../types/pharma';
 
 test('Binary predispositions preserve on settings and explicitly map old unknown settings to off', () => {
   const defaults = normalizePredispositionContext(EMPTY_CONTEXT);
@@ -6142,6 +6143,309 @@ test('Metabolism v1 export includes qualitative DDI block', () => {
   assert.equal(bundle.metabolismDdi?.qualitativeOnly, true);
   assert.ok((bundle.metabolismDdi?.findings.length ?? 0) > 0);
   assert.match(bundle.disclaimerZh, /定性/);
+});
+
+test('Compact main graph hides metabolism process nodes without changing inference', () => {
+  const clo = runQualitativeInference({ drugIds: ['clopidogrel'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  assert.equal(clo.activeNodeIds.includes('cyp2c19_clopidogrel_activation'), true);
+  assert.equal(clo.activeNodeIds.includes('clopidogrel_active_metabolite'), true);
+  assert.equal(clo.nodeResults.p2y12.state, '−');
+  const compact = projectCompactMainGraph({
+    inference: clo,
+    visibleNodeIds: clo.activeNodeIds,
+    visibleEdgeIds: clo.activeEdgeIds,
+    drugIds: ['clopidogrel'],
+  });
+  assert.equal(compact.visibleNodeIds.includes('cyp2c19_clopidogrel_activation'), false);
+  assert.equal(compact.visibleNodeIds.includes('clopidogrel_prodrug_amount'), false);
+  assert.equal(compact.visibleNodeIds.includes('clopidogrel_active_metabolite'), false);
+  assert.equal(compact.visibleNodeIds.includes('cyp2c19'), false);
+  assert.equal(compact.visibleNodeIds.includes('p2y12'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.id === 'e-clop-active-p2y12'), false);
+  assert.equal(compact.visibleEdges.some((edge) => edge.from === 'drug:clopidogrel' && edge.to === 'p2y12'), true);
+  const card = compact.compactCards['drug:clopidogrel'];
+  assert.ok(card);
+  assert.match(card.extraLines.join(' '), /前藥/);
+  assert.equal(card.metaboliteLines.length, 1);
+
+  const both = runQualitativeInference({
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  assert.equal(both.activeNodeIds.includes('cyp2c19_oxidative_clearance'), true);
+  assert.equal(both.nodeResults.hk_atpase.state, '−');
+  assert.equal(both.nodeResults.p2y12.state, '−');
+  const compactBoth = projectCompactMainGraph({
+    inference: both,
+    visibleNodeIds: both.activeNodeIds,
+    visibleEdgeIds: both.activeEdgeIds,
+    drugIds: ['clopidogrel', 'omeprazole'],
+  });
+  assert.equal(compactBoth.visibleNodeIds.includes('cyp2c19_oxidative_clearance'), false);
+  assert.equal(compactBoth.visibleNodeIds.includes('cyp2c19_clopidogrel_activation'), false);
+  assert.equal(compactBoth.visibleNodeIds.includes('omeprazole_exposure'), false);
+  assert.equal(compactBoth.visibleNodeIds.includes('hk_atpase'), true);
+  assert.equal(compactBoth.visibleNodeIds.includes('cyp2c19'), true);
+  assert.equal(compactBoth.visibleEdges.some((edge) => edge.id === 'e-clop-active-p2y12'), false);
+  assert.equal(
+    compactBoth.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'hk_atpase'),
+    true,
+  );
+  const finding = both.metabolism?.findings.find((item) => item.recordId === 'ddi-omeprazole-clopidogrel-cyp2c19');
+  assert.ok(finding);
+  const detail = buildDdiDetailView(finding!, { inference: both });
+  assert.match(detail.mechanismStepsZh.join(' '), /抑制 CYP2C19/);
+  assert.match(detail.mechanismStepsZh.join(' '), /活化減少/);
+  assert.match(detail.mechanismStepsZh.join(' '), /活性代謝物生成減少/);
+  assert.match(detail.comparisonBaselineZh, /相對不含/);
+  assert.match(detail.comparisonBaselineZh, /不是轉為促進/);
+  assert.equal(compactBoth.compactCards['drug:clopidogrel']?.ddiFindingId, finding?.id);
+
+  const ltg = runQualitativeInference({ drugIds: ['lamotrigine'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  const compactLtg = projectCompactMainGraph({
+    inference: ltg,
+    visibleNodeIds: ltg.activeNodeIds,
+    visibleEdgeIds: ltg.activeEdgeIds,
+    drugIds: ['lamotrigine'],
+  });
+  assert.equal(ltg.activeNodeIds.includes('ugt_glucuronidation'), true);
+  assert.equal(compactLtg.visibleNodeIds.includes('ugt_glucuronidation'), false);
+  assert.equal(compactLtg.visibleNodeIds.includes('lamotrigine_exposure'), true);
+  const pair = runQualitativeInference({
+    drugIds: ['lamotrigine', 'valproate_sodium'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  const unconfirmed = pair.metabolism?.findings.find((item) => item.recordId === 'ddi-valproate-lamotrigine-exposure');
+  assert.equal(unconfirmed?.status, 'unconfirmed');
+  assert.equal(unconfirmed?.enteredMainGraph, false);
+});
+
+test('Compact card lists multiple active metabolites separately', () => {
+  const nodes: CausalNode[] = [
+    {
+      id: 'target_a',
+      name: 'Target A',
+      abbreviation: 'TA',
+      nodeClass: 'gpcr',
+      site: 'Test',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: '測試標的 A',
+    },
+    {
+      id: 'target_b',
+      name: 'Target B',
+      abbreviation: 'TB',
+      nodeClass: 'gpcr',
+      site: 'Test',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: '測試標的 B',
+    },
+    {
+      id: 'pro_amount',
+      name: 'Prodrug amount',
+      abbreviation: 'PA',
+      nodeClass: 'variable',
+      site: 'Systemic',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'physiology',
+      columnRole: 'physiology',
+      descriptionZh: '前藥量',
+    },
+    {
+      id: 'met_a',
+      name: 'Active metabolite A',
+      abbreviation: 'MA',
+      nodeClass: 'variable',
+      site: 'Systemic',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'physiology',
+      columnRole: 'physiology',
+      descriptionZh: '活性代謝物 A',
+    },
+    {
+      id: 'met_b',
+      name: 'Active metabolite B',
+      abbreviation: 'MB',
+      nodeClass: 'variable',
+      site: 'Systemic',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'physiology',
+      columnRole: 'physiology',
+      descriptionZh: '活性代謝物 B',
+    },
+    {
+      id: 'step_act',
+      name: 'Activation step',
+      abbreviation: 'ACT',
+      nodeClass: 'process',
+      site: 'Liver',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      columnRole: 'mediator_receptor',
+      conflictRule: 'activation-step',
+      descriptionZh: '活化步驟',
+    },
+    {
+      id: 'enz_act',
+      name: 'Enzyme Act',
+      abbreviation: 'EA',
+      nodeClass: 'enzyme',
+      site: 'Liver',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      kind: 'mechanism',
+      descriptionZh: '活化酶',
+    },
+  ];
+  const edges: CausalEdge[] = [
+    {
+      id: 'e-step-a',
+      from: 'step_act',
+      to: 'met_a',
+      direction: 'promote',
+      verb: 'convert',
+      isFeedback: false,
+      tissue: 'Liver',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: '生成 A',
+    },
+    {
+      id: 'e-step-b',
+      from: 'step_act',
+      to: 'met_b',
+      direction: 'promote',
+      verb: 'convert',
+      isFeedback: false,
+      tissue: 'Liver',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: '生成 B',
+    },
+    {
+      id: 'e-a-ta',
+      from: 'met_a',
+      to: 'target_a',
+      direction: 'inhibit',
+      verb: 'antagonise',
+      isFeedback: false,
+      tissue: 'Test',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: 'A 作用於 A 標的',
+    },
+    {
+      id: 'e-b-tb',
+      from: 'met_b',
+      to: 'target_b',
+      direction: 'inhibit',
+      verb: 'antagonise',
+      isFeedback: false,
+      tissue: 'Test',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      mechanismDetailZh: 'B 作用於 B 標的',
+    },
+    {
+      id: 'e-enz-step',
+      from: 'enz_act',
+      to: 'step_act',
+      direction: 'promote',
+      verb: 'activate',
+      isFeedback: false,
+      tissue: 'Liver',
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      reactionRole: 'enzyme',
+      mechanismDetailZh: '酶支持活化',
+    },
+  ];
+  const drugs: Record<string, DrugDefinition> = {
+    dual_prodrug: {
+      id: 'dual_prodrug',
+      name: 'Dual prodrug',
+      abbreviation: 'DP',
+      drugClass: 'Test',
+      drugClassZh: '測試',
+      descriptionZh: '測試前藥',
+      systems: ['metabolic'],
+      sourceId: 'src-katzung-14-metabolism',
+      reviewStatus: 'unverified',
+      actions: [{
+        targetNodeId: 'pro_amount',
+        direction: 'promote',
+        verb: 'modulate',
+        rawActionType: 'PRODRUG EXPOSURE',
+        sourceDatabase: 'Curated Literature',
+        sourceId: 'src-katzung-14-metabolism',
+        reviewStatus: 'unverified',
+        mechanismNoteZh: '提高前藥量。',
+      }],
+    },
+  };
+  const paths: MetabolismPath[] = [{
+    id: 'mp-dual',
+    drugId: 'dual_prodrug',
+    parentName: 'Dual prodrug',
+    processKind: 'cyp',
+    enzymeOrProcessId: 'enz_act',
+    role: 'substrate',
+    reactionKind: 'activation',
+    isProdrug: true,
+    metabolites: [
+      { name: 'Active metabolite A', activity: 'active', nodeId: 'met_a' },
+      { name: 'Active metabolite B', activity: 'active', nodeId: 'met_b' },
+    ],
+    exposureNodeId: 'pro_amount',
+    stepNodeId: 'step_act',
+    sourceId: 'src-katzung-14-metabolism',
+    evidenceType: 'test',
+    reviewStatus: 'unverified',
+    limitsZh: '測試',
+    uncertaintyNoteZh: '測試',
+  }];
+  const result = runQualitativeInference({
+    drugIds: ['dual_prodrug'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+    drugsCatalog: drugs,
+    nodesCatalog: nodes,
+    edgesCatalog: edges,
+    metabolismPaths: paths,
+    ddiRecords: [],
+  });
+  const compact = projectCompactMainGraph({
+    inference: result,
+    visibleNodeIds: result.activeNodeIds,
+    visibleEdgeIds: result.activeEdgeIds,
+    drugIds: ['dual_prodrug'],
+    drugsCatalog: drugs,
+    nodesById: Object.fromEntries(nodes.map((node) => [node.id, node])),
+    paths,
+  });
+  const card = compact.compactCards['drug:dual_prodrug'];
+  assert.equal(card?.metaboliteLines.length, 2);
+  assert.equal(card?.metaboliteLines[0]?.targetNodeIds.includes('target_a'), true);
+  assert.equal(card?.metaboliteLines[1]?.targetNodeIds.includes('target_b'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.to === 'target_a'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.to === 'target_b'), true);
 });
 
 

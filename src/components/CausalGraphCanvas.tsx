@@ -8,6 +8,7 @@ import {
 import { SelectionTarget } from './InspectorPopover';
 import { CausalGraphSvg } from './CausalGraphSvg';
 import { resolveNodeDefinition } from '../engine/inference';
+import { CompactDrugCard } from '../engine/compactGraph';
 
 interface CausalGraphCanvasProps {
   title: string;
@@ -27,6 +28,8 @@ interface CausalGraphCanvasProps {
   onResetVisibility: () => void;
   onOpenDrugPicker: () => void;
   hasDrugs: boolean;
+  compactCards?: Record<string, CompactDrugCard>;
+  onOpenDdiDetail?: (findingId: string) => void;
 }
 
 export function CausalGraphCanvas({
@@ -47,6 +50,8 @@ export function CausalGraphCanvas({
   onResetVisibility,
   onOpenDrugPicker,
   hasDrugs,
+  compactCards,
+  onOpenDdiDetail,
 }: CausalGraphCanvasProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   // Readable initial zoom (85%) — never auto-shrunk to unreadable size on load!
@@ -276,6 +281,8 @@ export function CausalGraphCanvas({
             onSelect={onSelect}
             onHideNode={onHideNode}
             onToggleIsolateBranch={onToggleIsolateBranch}
+            compactCards={compactCards}
+            onOpenDdiDetail={onOpenDdiDetail}
           />
         )}
       </div>
