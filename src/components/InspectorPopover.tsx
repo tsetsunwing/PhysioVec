@@ -132,15 +132,15 @@ export function InspectorPopover({
           {/* Evidence status: internal definition review and derived inputs */}
           {!isDrug && (
             <div className="rounded-[12px] border border-[#EBE3D8] bg-[#FFFDF9] p-3 space-y-1.5">
-              <div className="text-[11px] font-medium text-[#6B5B4D]">證據狀態</div>
+              <div className="text-[11px] font-medium text-[#6B5B4D]">Evidence status</div>
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-[#6B5B4D]">內部核對（節點定義）</span>
+                <span className="text-[#6B5B4D]">Internal check (node definition)</span>
                 <span className="font-medium" style={{ color: review.color }}>
                   {review.labelZh}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-[#6B5B4D]">本次推導依據</span>
+                <span className="text-[#6B5B4D]">Evidence used in this derivation</span>
                 <span className="font-medium" style={{ color: inputEvidence.color }}>
                   {inputEvidence.labelZh}
                 </span>
@@ -209,10 +209,10 @@ export function InspectorPopover({
             (nodeResult.feedforwardState === '+' || nodeResult.feedforwardState === '−') && (
               <div className="rounded-[12px] border border-[#D9CFC2] bg-[#F9F5F0] p-2.5 leading-relaxed">
                 <div className="font-medium text-[#2B2118]">
-                  不含回饋的模型方向：{nodeResult.feedforwardState}
+                  Model direction without feedback: {nodeResult.feedforwardState}
                 </div>
                 <p className="mt-1 text-[#6B5B4D]">
-                  此方向只計算沒有回饋線的路徑，並非包含所有作用的合計結果。
+                  This direction accounts only for pathways without feedback lines, not the aggregate result of all effects.
                 </p>
               </div>
             )}
@@ -224,9 +224,9 @@ export function InspectorPopover({
 
           {!isDrug && nodeResult.limitedChange && (
             <div className="rounded-[12px] border border-[#A9D9BB] bg-[#EAF7EF] p-2.5 leading-relaxed">
-              <div className="font-medium text-[#15803D]">升幅或降幅受限</div>
+              <div className="font-medium text-[#15803D]">Increase or decrease limited</div>
               <p className="mt-1 text-[#2B2118]">
-                方向仍保留，但有幅度限制輸入。此結果不是相反輸入衝突，因此不會標示為 ?。
+                Direction is retained, but with a magnitude limit input. This result is not a conflicting reverse input, so it will not be marked as ?.
               </p>
             </div>
           )}
@@ -250,7 +250,7 @@ export function InspectorPopover({
 
           {nodeResult.uncertaintyReasonsZh.length > 0 && (
             <div className="rounded-[12px] border border-[#E59A3C] bg-[#FDF3E3] p-2.5 text-[#8A5311]">
-              <div className="font-medium">未能判定的原因（?）</div>
+              <div className="font-medium">Reasons the result could not be judged (?)</div>
               <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
                 {nodeResult.uncertaintyReasonsZh.map((r, i) => (
                   <li key={i}>{r}</li>
@@ -278,7 +278,7 @@ export function InspectorPopover({
                         }`}
                       >
                         {c.limitsMagnitude
-                          ? `${c.verb} → 限制幅度`
+                          ? `${c.verb} → magnitude limitation`
                           : `${c.verb} → ${formatStateSymbol(c.impliedEffect)}`}
                       </span>
                     </div>
@@ -321,7 +321,7 @@ export function InspectorPopover({
             <div>
               Definition review status:{' '}
               <span className="font-medium" style={{ color: review.color }}>
-                {review.label} ({review.labelZh})
+                {review.label}
               </span>
             </div>
             {source && (
@@ -362,7 +362,7 @@ export function InspectorPopover({
               <span className="mx-1.5" aria-hidden="true">·</span>
               <span>
                 {edge.limitsMagnitude
-                  ? 'Limit magnitude (限制幅度)'
+                  ? 'Limit magnitude'
                   : edge.direction === 'promote'
                     ? 'Promote (+)'
                     : edge.direction === 'inhibit'
@@ -402,7 +402,7 @@ export function InspectorPopover({
               <div className="mt-0.5 font-mono-tabular font-semibold">
                 {edge.limitsMagnitude
                   ? edgeResult.sourceState === '+'
-                    ? '限制幅度'
+                    ? 'Limit magnitude'
                     : formatStateSymbol(edgeResult.transmittedEffect)
                   : formatStateSymbol(edgeResult.transmittedEffect)}
               </div>
@@ -429,7 +429,7 @@ export function InspectorPopover({
                 className="font-medium"
                 style={{ color: CONDITION_STATUS_META[edgeResult.conditionStatus].color }}
               >
-                評估狀態：{CONDITION_STATUS_META[edgeResult.conditionStatus].labelZh}
+                Evaluation status: {CONDITION_STATUS_META[edgeResult.conditionStatus].labelZh}
               </div>
               <p className="text-[#6B5B4D]">{edge.condition.noteZh}</p>
             </div>
@@ -450,7 +450,7 @@ export function InspectorPopover({
             <div>
               Review status:{' '}
               <span className="font-medium" style={{ color: review.color }}>
-                {review.label} ({review.labelZh})
+                {review.label}
               </span>
             </div>
             {source && (

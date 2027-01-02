@@ -14,7 +14,7 @@ export function SourcesView() {
       <div>
         <h1 className="text-xl font-semibold text-[#2B2118]">Sources & Vocabulary</h1>
         <p className="mt-1 text-sm text-[#6B5B4D] max-w-3xl">
-          盤點 ChEMBL、BindingDB、DrugBank、PrimeKG 及內部生理核對資料之版本、授權與審核狀態。本應用程式無須登入，預設不將使用者設定同步至雲端。
+          Audit versions, licenses, and review statuses of ChEMBL, BindingDB, DrugBank, PrimeKG, and internal physiological reconciliation data. This application does not require login and does not sync user settings to the cloud by default.
         </p>
       </div>
 
@@ -31,7 +31,7 @@ export function SourcesView() {
               <th className="px-4 py-3 font-medium">License</th>
               <th className="px-4 py-3 font-medium">Network</th>
               <th className="px-4 py-3 font-medium">Review</th>
-              <th className="px-5 py-3 font-medium">Notes (繁體中文)</th>
+              <th className="px-5 py-3 font-medium">Notes</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EBE3D8]">
@@ -49,7 +49,7 @@ export function SourcesView() {
                     {src.requiresNetwork ? 'Requires network (external ref)' : 'Bundled offline'}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap font-medium" style={{ color: rev.color }}>
-                    {rev.label} ({rev.labelZh})
+                    {rev.label}
                   </td>
                   <td className="px-5 py-3 text-[#6B5B4D] max-w-md leading-relaxed">
                     {src.notesZh}
@@ -68,7 +68,7 @@ export function SourcesView() {
             Clinical Endpoint SVG Icons (Bundled Offline)
           </h2>
           <p className="mt-0.5 text-xs text-[#6B5B4D]">
-            所有臨床終點圖示皆取自本機套件 lucide-react v0.546.0（ISC 授權，部分衍生自 Feather Icons MIT），無自行繪製解剖圖示。
+            All clinical endpoint icons are sourced from the local lucide-react v0.546.0 package (ISC license, partially derived from Feather Icons MIT); no custom anatomical icons were drawn.
           </p>
         </div>
         <table className="w-full text-left text-xs">
@@ -116,7 +116,7 @@ export function SourcesView() {
             Single-Word Edge Verbs & ChEMBL ACTION_TYPE Mapping
           </h2>
           <p className="mt-0.5 text-xs text-[#6B5B4D]">
-            每條有向連線只顯示一個主要英文單字動詞；不於箭頭上重複顯示藥物縮寫。線色（綠＝促進／紅＝抑制）與回饋（虛線）獨立記錄。
+            Each directed edge shows only one primary English verb; drug abbreviations are not repeated on arrows. Line color (green=stimulation/red=inhibition) and feedback (dashed line) are recorded independently.
           </p>
         </div>
         <table className="w-full text-left text-xs">

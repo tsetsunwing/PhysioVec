@@ -97,7 +97,7 @@ export function DrugPickerModal({
             grouped.map(([cls, list]) => (
               <div key={cls}>
                 <h3 className="mb-2 text-xs font-semibold text-[#6B5B4D]">
-                  {cls} · {list[0].drugClassZh}
+                  {list[0].drugClassZh && list[0].drugClassZh !== cls ? `${cls} · ${list[0].drugClassZh}` : cls}
                 </h3>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {list.map((drug) => {

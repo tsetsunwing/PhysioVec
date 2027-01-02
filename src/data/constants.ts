@@ -243,97 +243,97 @@ export const TARGET_CLASS_LEGEND: Array<{ label: string; hex: string; fillHex: s
 ];
 
 export const ORGAN_SYSTEMS: Array<{ key: OrganSystem; label: string; labelZh: string }> = [
-  { key: 'cardiovascular', label: 'Cardiovascular', labelZh: '心血管' },
-  { key: 'respiratory', label: 'Respiratory & Airway', labelZh: '呼吸與氣道' },
-  { key: 'renal', label: 'Renal, Fluid & Electrolytes', labelZh: '腎臟、體液及電解質' },
-  { key: 'cns', label: 'Central Nervous System', labelZh: '中樞神經' },
-  { key: 'gi', label: 'GI & Smooth Muscle', labelZh: '消化及平滑肌' },
-  { key: 'metabolic', label: 'Metabolic & Coagulation', labelZh: '代謝與凝血' },
+  { key: 'cardiovascular', label: 'Cardiovascular', labelZh: 'Cardiovascular' },
+  { key: 'respiratory', label: 'Respiratory & Airway', labelZh: 'Respiration and airway' },
+  { key: 'renal', label: 'Renal, Fluid & Electrolytes', labelZh: 'Kidneys, body fluids, and electrolytes' },
+  { key: 'cns', label: 'Central Nervous System', labelZh: 'Central nervous system' },
+  { key: 'gi', label: 'GI & Smooth Muscle', labelZh: 'Digestion and smooth muscle' },
+  { key: 'metabolic', label: 'Metabolic & Coagulation', labelZh: 'Metabolism and coagulation' },
 ];
 
 export const CONTEXT_CATEGORIES: ContextCategoryMeta[] = [
   {
     key: 'volume',
     label: 'Volume status',
-    labelZh: '容量狀態',
-    descriptionZh: '影響腎灌注起始狀態及腎臟低灌注／AKI 風險觸發門檻；未選時預設為 unknown。',
+    labelZh: 'Volume status',
+    descriptionZh: 'Affects initial renal perfusion status and the trigger threshold for renal hypoperfusion/AKI risk; defaults to unknown if unselected.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'normal', label: 'normal', labelZh: '正常容量' },
-      { value: 'depleted', label: 'depleted', labelZh: '容量不足' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'normal', label: 'normal', labelZh: 'normovolemia' },
+      { value: 'depleted', label: 'depleted', labelZh: 'Volume depletion' },
     ],
   },
   {
     key: 'asthma',
     label: 'Asthma',
-    labelZh: '哮喘情境',
-    descriptionZh: '影響氣道 β2 維持張力及支氣管痙攣風險起點與門檻；未選不等於沒有哮喘。',
+    labelZh: 'Asthma context',
+    descriptionZh: 'Affects the starting point and threshold for airway $\\beta_2$ maintenance tone and bronchospasm risk; unselected does not mean absence of asthma.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'absent', label: 'absent', labelZh: '無哮喘' },
-      { value: 'present', label: 'present', labelZh: '有哮喘' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'absent', label: 'absent', labelZh: 'No asthma' },
+      { value: 'present', label: 'present', labelZh: 'Asthma' },
     ],
   },
   {
     key: 'nsaidSensitivity',
     label: 'NSAID airway sensitivity',
-    labelZh: 'NSAID 氣道敏感',
-    descriptionZh: '非所有哮喘患者皆對 NSAID 敏感；僅在 present 時表達白三烯分流之氣道風險。',
+    labelZh: 'NSAID airway sensitivity',
+    descriptionZh: 'Not all asthma patients are sensitive to NSAIDs; airway risk of leukotriene shunting is expressed only when present.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'absent', label: 'absent', labelZh: '無敏感史' },
-      { value: 'present', label: 'present', labelZh: '已知敏感' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'absent', label: 'absent', labelZh: 'No history of sensitivity' },
+      { value: 'present', label: 'present', labelZh: 'Known sensitive.' },
     ],
   },
   {
     key: 'renalBaseline',
     label: 'Renal baseline',
-    labelZh: '基礎腎功能',
-    descriptionZh: '僅作分類情境，不輸入真實 eGFR 或肌酐酸數值。',
+    labelZh: 'Baseline renal function',
+    descriptionZh: 'For classification context only; true eGFR or creatinine values are not entered.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'normal', label: 'normal', labelZh: '一般基線' },
-      { value: 'reduced', label: 'reduced', labelZh: '儲備偏低' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'normal', label: 'normal', labelZh: 'General baseline' },
+      { value: 'reduced', label: 'reduced', labelZh: 'Low reserve' },
     ],
   },
   {
     key: 'diabetes',
     label: 'Glycemic context',
-    labelZh: '血糖情境',
-    descriptionZh: '影響低血糖警示及 β 阻斷遮蔽交感症狀相關路徑的可見情境。',
+    labelZh: 'Blood glucose context',
+    descriptionZh: 'Affects visible scenarios related to hypoglycemia awareness and $\\beta$-blocker masking of sympathetic symptoms.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'absent', label: 'absent', labelZh: '無糖尿病' },
-      { value: 'present', label: 'present', labelZh: '糖尿病情境' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'absent', label: 'absent', labelZh: 'No diabetes' },
+      { value: 'present', label: 'present', labelZh: 'diabetic context' },
     ],
   },
   {
     key: 'baroreflex',
     label: 'Baroreflex',
-    labelZh: '壓力反射',
-    descriptionZh: '影響動脈壓力反射負回饋路徑（BP → SNS）；一般（normal）情境啟用補償回饋，減弱或未指定時維持 0。',
+    labelZh: 'Baroreflex',
+    descriptionZh: 'Affects the arterial baroreflex negative feedback pathway (BP $\\rightarrow$ SNS); enabled in normal scenarios for compensatory feedback, maintained at 0 when attenuated or unspecified.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'normal', label: 'normal', labelZh: '一般反射' },
-      { value: 'attenuated', label: 'attenuated', labelZh: '反射減弱' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'normal', label: 'normal', labelZh: 'General reflex' },
+      { value: 'attenuated', label: 'attenuated', labelZh: 'Hyporeflexia.' },
     ],
   },
   {
     key: 'copd',
     label: 'COPD',
-    labelZh: '慢性阻塞性肺病情境',
-    descriptionZh: '分類情境；未選不等於沒有慢性阻塞性肺病，亦不輸入肺功能或血氣數值。',
+    labelZh: 'Chronic obstructive pulmonary disease scenario.',
+    descriptionZh: 'Classification context; unselected does not mean absence of COPD, nor does it input pulmonary function or blood gas values.',
     defaultAssumption: 'unknown',
     options: [
-      { value: 'unknown', label: 'unknown', labelZh: '未指定' },
-      { value: 'absent', label: 'absent', labelZh: '無此情境' },
-      { value: 'present', label: 'present', labelZh: '有此情境' },
+      { value: 'unknown', label: 'unknown', labelZh: 'Unspecified' },
+      { value: 'absent', label: 'absent', labelZh: 'Not applicable in this context' },
+      { value: 'present', label: 'present', labelZh: 'Presence of this condition' },
     ],
   },
 ];
@@ -349,28 +349,28 @@ export const EMPTY_CONTEXT = {
 } as const;
 
 export const VERB_DEFINITIONS: Record<EdgeVerb, { chemblRef: string; noteZh: string }> = {
-  agonise: { chemblRef: 'AGONIST / PARTIAL AGONIST', noteZh: '受體激動；部分激動細節另外保存，方向須視情境。' },
-  antagonise: { chemblRef: 'ANTAGONIST', noteZh: '受體拮抗；不等同直接降低無配體之基線活性。' },
-  activate: { chemblRef: 'ACTIVATOR', noteZh: '直接激活酵素或訊息通路，亦可用於非藥物正向激活。' },
-  inhibit: { chemblRef: 'INHIBITOR', noteZh: '直接抑制酵素活性或下游訊號輸出。' },
-  block: { chemblRef: 'BLOCKER', noteZh: '阻斷離子通道或受體孔道；保留受影響通道細節。' },
-  open: { chemblRef: 'OPENER', noteZh: '打開通道；不自動假設所有下游生理效應。' },
-  modulate: { chemblRef: 'MODULATOR', noteZh: '情境依賴調節；保留正／負變構與反向激動原詞，不明時標為 undetermined。' },
-  synthesise: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '合成或生成上游介質，須有上下游方向證據。' },
-  degrade: { chemblRef: 'DEGRADER (separate verification)', noteZh: '分解關係，如 ACE 以紅線降解 Bradykinin；ACE 下降時 Bradykinin 可上升。' },
-  clear: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '清除或排泄；排泄細節保留在屬性欄位。' },
-  convert: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '轉化或代謝；分開記錄原物質消耗與產物生成。' },
-  release: { chemblRef: 'RELEASING AGENT (verify direction)', noteZh: '釋放或分泌；不得僅憑字面推定邊方向。' },
-  transport: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '跨膜轉運或再攝取，記錄來源與目的組織。' },
-  signal: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '訊號傳遞，按受體與組織證據指定促進或抑制。' },
-  regulate: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '生理調節，於缺乏更具體單字動詞時使用。' },
-  express: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: '基因或蛋白表達上調或下調。' },
+  agonise: { chemblRef: 'AGONIST / PARTIAL AGONIST', noteZh: 'Receptor agonism; partial agonism details stored separately, direction depends on context.' },
+  antagonise: { chemblRef: 'ANTAGONIST', noteZh: 'Receptor antagonism; not equivalent to directly reducing ligand-free baseline activity.' },
+  activate: { chemblRef: 'ACTIVATOR', noteZh: 'Direct activation of enzymes or signaling pathways, also applicable to non-drug positive activation.' },
+  inhibit: { chemblRef: 'INHIBITOR', noteZh: 'Direct inhibition of enzyme activity or downstream signaling output.' },
+  block: { chemblRef: 'BLOCKER', noteZh: 'Blocks ion channel or receptor pores; preserves affected channel details.' },
+  open: { chemblRef: 'OPENER', noteZh: 'Open channel; do not automatically assume all downstream physiological effects.' },
+  modulate: { chemblRef: 'MODULATOR', noteZh: 'Context-dependent regulation; retain positive/negative allosteric and inverse agonist terms, label as undetermined if unclear.' },
+  synthesise: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Synthesis or generation of upstream mediators requires directional evidence between upstream and downstream.' },
+  degrade: { chemblRef: 'DEGRADER (separate verification)', noteZh: 'Degradation relationship, e.g., ACE degrades bradykinin via red line; decreased ACE allows bradykinin increase.' },
+  clear: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Clearance or excretion; excretion details retained in attribute fields.' },
+  convert: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Transformation or metabolism; record consumption of parent substance and product generation separately.' },
+  release: { chemblRef: 'RELEASING AGENT (verify direction)', noteZh: 'Release or secretion; do not infer direction based solely on wording.' },
+  transport: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Transmembrane transport or reuptake, recording source and destination tissues.' },
+  signal: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Signal transduction, assigning promotion or inhibition based on receptor and tissue evidence.' },
+  regulate: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Physiological regulation, used when a more specific single-word verb is lacking.' },
+  express: { chemblRef: 'Non-ChEMBL (Curated)', noteZh: 'Upregulation or downregulation of gene or protein expression.' },
 };
 
 export const REVIEW_STATUS_META = {
-  verified: { label: 'Internal check only', labelZh: '內部已檢', color: '#15803D', bg: '#ECFDF5' },
-  unverified: { label: 'Unverified', labelZh: '未核對', color: '#92400E', bg: '#FEF3C7' },
-  insufficient: { label: 'Insufficient data', labelZh: '資料不足', color: '#52647A', bg: '#F1F5F9' },
+  verified: { label: 'Internal check only', labelZh: 'Internally checked', color: '#15803D', bg: '#ECFDF5' },
+  unverified: { label: 'Unverified', labelZh: 'Unverified', color: '#92400E', bg: '#FEF3C7' },
+  insufficient: { label: 'Insufficient data', labelZh: 'Insufficient data', color: '#52647A', bg: '#F1F5F9' },
 } as const;
 
 export const EXTERNAL_EVIDENCE_STATUS_META: Record<
@@ -380,35 +380,35 @@ export const EXTERNAL_EVIDENCE_STATUS_META: Record<
   pending: {
     status: 'pending',
     label: 'No per-edge external verification',
-    labelZh: '尚無逐條外部核實',
+    labelZh: 'No external verification per item yet.',
     color: '#8A5311',
     bg: '#FDF3E3',
   },
   supported: {
     status: 'supported',
     label: 'Externally supported',
-    labelZh: '外部來源支持',
+    labelZh: 'External source support',
     color: '#15803D',
     bg: '#ECFDF5',
   },
   'partially-supported': {
     status: 'partially-supported',
     label: 'Partially supported',
-    labelZh: '部分支持',
+    labelZh: 'Partial support',
     color: '#92400E',
     bg: '#FEF3C7',
   },
   insufficient: {
     status: 'insufficient',
     label: 'Insufficient external evidence',
-    labelZh: '外部資料不足',
+    labelZh: 'Insufficient external data',
     color: '#52647A',
     bg: '#F1F5F9',
   },
   conflicting: {
     status: 'conflicting',
     label: 'Conflicting external evidence',
-    labelZh: '外部證據衝突',
+    labelZh: 'External evidence conflict',
     color: '#B91C1C',
     bg: '#FCECEB',
   },
@@ -417,11 +417,11 @@ export const EXTERNAL_EVIDENCE_STATUS_META: Record<
 export const EXTERNAL_EVIDENCE_PENDING_META = EXTERNAL_EVIDENCE_STATUS_META.pending;
 
 export const CONDITION_STATUS_META = {
-  unconditional: { labelZh: '無情境限制', color: '#6B5B4D' },
-  met: { labelZh: '條件已確認成立', color: '#15803D' },
-  unknown: { labelZh: '情境未指定（unknown）；此條件路徑不啟用（0）', color: '#6B5B4D' },
-  'unmet-inactive': { labelZh: '條件不成立（未啟用）', color: '#6B5B4D' },
-  'unmet-undetermined': { labelZh: '條件不成立（依規則維持 0）', color: '#6B5B4D' },
+  unconditional: { labelZh: 'No context restriction', color: '#6B5B4D' },
+  met: { labelZh: 'Condition verified as met', color: '#15803D' },
+  unknown: { labelZh: 'Context unspecified (unknown); this conditional path is inactive (0).', color: '#6B5B4D' },
+  'unmet-inactive': { labelZh: 'Condition not met (not enabled)', color: '#6B5B4D' },
+  'unmet-undetermined': { labelZh: 'Condition not met (maintained at 0 per rules)', color: '#6B5B4D' },
 } as const;
 
 export function getDerivedEvidenceLabelZh(
@@ -429,10 +429,10 @@ export function getDerivedEvidenceLabelZh(
   hasUnverifiedInputDependency: boolean,
   hasInsufficientInputDependency: boolean,
 ): string | null {
-  if (definitionStatus === 'insufficient') return '定義資料不足';
-  if (hasInsufficientInputDependency) return '推導含資料不足';
-  if (definitionStatus === 'unverified') return '定義未核對';
-  if (hasUnverifiedInputDependency) return '推導含未核對';
+  if (definitionStatus === 'insufficient') return 'Definition data insufficient';
+  if (hasInsufficientInputDependency) return 'Derivation includes insufficient data';
+  if (definitionStatus === 'unverified') return 'Definition unverified';
+  if (hasUnverifiedInputDependency) return 'Derivation includes unverified data';
   return null;
 }
 
@@ -443,7 +443,7 @@ export function getDerivedInputEvidenceMeta(
   if (hasInsufficientInputDependency) {
     return {
       label: 'Depends on insufficient data',
-      labelZh: '依賴資料不足資料',
+      labelZh: 'Dependent on insufficient data',
       color: '#52647A',
       bg: '#F1F5F9',
     };
@@ -451,14 +451,14 @@ export function getDerivedInputEvidenceMeta(
   if (hasUnverifiedInputDependency) {
     return {
       label: 'Depends on unverified data',
-      labelZh: '依賴未核對資料',
+      labelZh: 'Dependent on unverified data',
       color: '#92400E',
       bg: '#FEF3C7',
     };
   }
   return {
     label: 'Internally checked inputs only',
-    labelZh: '僅使用內部已檢資料',
+    labelZh: 'Use internal data only',
     color: '#15803D',
     bg: '#ECFDF5',
   };

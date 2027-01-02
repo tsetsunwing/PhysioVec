@@ -257,15 +257,15 @@ export function ControlStrip({
           <div role="group" aria-label="Calculation mode" className="inline-flex rounded-full border border-[#D88C61] bg-[#FFFDF9] p-0.5 text-xs">
             <button type="button" aria-pressed={calculationMode === 'primary'}
               onClick={() => onChangeCalculationMode('primary')}
-              title="只計算不含回饋的路徑；不是包含回饋的合計結果"
+              title="Calculates only paths without feedback. This is not the net result that includes feedback."
               className={`rounded-full px-2.5 py-1 font-medium ${calculationMode === 'primary' ? 'bg-[#B65E2E] text-white' : 'text-[#6B5B4D] hover:bg-[#FDEEE4]'}`}>
-              主路徑（不含回饋）
+              Main pathway (no feedback)
             </button>
             <button type="button" aria-pressed={calculationMode === 'full'}
               onClick={() => onChangeCalculationMode('full')}
-              title="計算模型中啟用的回饋路徑"
+              title="Calculates the feedback paths enabled in the model"
               className={`rounded-full px-2.5 py-1 font-medium ${calculationMode === 'full' ? 'bg-[#B65E2E] text-white' : 'text-[#6B5B4D] hover:bg-[#FDEEE4]'}`}>
-              完整結果
+              Complete result
             </button>
           </div>
           <div className="relative min-w-[160px] flex-1 max-w-[260px]">
@@ -340,7 +340,7 @@ export function ControlStrip({
 
           <div className="flex items-center gap-3 ml-auto text-xs text-[#6B5B4D]">
             <label className={`inline-flex items-center gap-1.5 whitespace-nowrap ${calculationMode === 'primary' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-              title={calculationMode === 'primary' ? '主路徑模式不計算回饋；切換至完整結果以顯示回饋線' : '只顯示或隱藏回饋線，不改變完整結果的計算'}>
+              title={calculationMode === 'primary' ? 'Main pathway mode does not calculate feedback. Switch to Complete result to show feedback lines.' : 'Shows or hides feedback lines only. This does not change the complete-result calculation.'}>
               <input
                 type="checkbox"
                 checked={calculationMode === 'full' && displaySettings.showFeedbackEdges}
@@ -370,7 +370,7 @@ export function ControlStrip({
               {activeTab.selectedSystemFilter !== 'all' && ` System = ${activeTab.selectedSystemFilter} ·`}
               {activeTab.searchQuery.trim() !== '' && ` Search = "${activeTab.searchQuery}" ·`}
               {calculationMode === 'full' && !displaySettings.showFeedbackEdges && ' Feedback edges hidden ·'}
-              被隱藏的路徑不代表不存在風險或因果關係。
+              A hidden pathway does not mean there is no risk or causal relationship.
             </div>
             <button
               type="button"

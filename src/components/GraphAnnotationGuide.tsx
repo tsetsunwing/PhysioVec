@@ -42,7 +42,7 @@ export function GraphAnnotationGuide({
           <div>
             <h2 className="text-sm font-semibold text-[#2B2118]">路徑圖註解說明</h2>
             <p className="mt-0.5 text-xs text-[#6B5B4D]">
-              說明主圖連線、狀態符號、標的填色與 DDI 文字標記。匯出圖仍保留底部圖例。
+              Description of main graph connections, state symbols, and target coloring. Exported graph retains the bottom legend.
             </p>
           </div>
           <button
@@ -61,22 +61,22 @@ export function GraphAnnotationGuide({
             <ul className="mt-2 space-y-1.5 text-[#6B5B4D]">
               <li className="flex items-center gap-2">
                 <span className="inline-block h-0.5 w-8 bg-[#15803D]" aria-hidden="true" />
-                <span>Promote（促進）</span>
+                <span>Promote</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="inline-block h-0.5 w-8 bg-[#B91C1C]" aria-hidden="true" />
-                <span>Inhibit（抑制）</span>
+                <span>Inhibit</span>
               </li>
               <li className="flex items-center gap-2">
                 <span
                   className="inline-block h-0 w-8 border-t-2 border-dashed border-[#6B5B4D]"
                   aria-hidden="true"
                 />
-                <span>Feedback（外側虛線回饋；線色仍表促進／抑制，非風險警報）</span>
+                <span>Feedback (lateral dashed feedback; color still denotes promotion/inhibition, not risk alert)</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#8A5311]" aria-hidden="true" />
-                <span>Limit（限制幅度）</span>
+                <span>Limit magnitude</span>
               </li>
             </ul>
           </section>
@@ -84,17 +84,17 @@ export function GraphAnnotationGuide({
           <section>
             <h3 className="font-semibold">Top-right status</h3>
             <p className="mt-1.5 leading-relaxed text-[#6B5B4D]">
-              <span className="font-semibold text-[#15803D]">+</span> 上升
+              <span className="font-semibold text-[#15803D]">+</span> Increase
               <span className="mx-2">·</span>
-              <span className="font-semibold text-[#6B5B4D]">0</span> 無明顯改變
+              <span className="font-semibold text-[#6B5B4D]">0</span> No clear change
               <span className="mx-2">·</span>
-              <span className="font-semibold text-[#B91C1C]">−</span> 下降
+              <span className="font-semibold text-[#B91C1C]">−</span> Decrease
               <span className="mx-2">·</span>
-              <span className="font-semibold text-[#8A5311]">?</span> 未能判定（可能因相反輸入、回饋或計算未收斂；不等於 0）
+              <span className="font-semibold text-[#8A5311]">?</span> Undetermined (possibly due to conflicting inputs, feedback, or non-convergence; does not equal 0)
               <span className="mx-2">·</span>
-              <span className="font-semibold text-[#15803D]">+*</span> 升幅受限
+              <span className="font-semibold text-[#15803D]">+*</span> Increase limited
               <span className="mx-2">·</span>
-              <span className="font-semibold text-[#15803D]">+↩</span> 逆轉
+              <span className="font-semibold text-[#15803D]">+↩</span> Reversal
             </p>
           </section>
 
@@ -115,13 +115,6 @@ export function GraphAnnotationGuide({
                 </span>
               ))}
             </div>
-          </section>
-
-          <section>
-            <h3 className="font-semibold">DDI</h3>
-            <p className="mt-1.5 leading-relaxed text-[#6B5B4D]">
-              Text markers DDI stronger / weaker / similar / unknown are a comparison without the perpetrator drug. They are not the main-graph +/−, and they are not reversal. 點擊 DDI 標記可看詳細機制。
-            </p>
           </section>
 
           <p className={`leading-relaxed ${isPartialView ? 'font-semibold text-[#8A5311]' : 'text-[#6B5B4D]'}`}>

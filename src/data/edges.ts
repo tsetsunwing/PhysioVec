@@ -18,7 +18,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'Renin 切割血管張力素原生成 Ang I。',
+    mechanismDetailZh: 'Renin cleaves angiotensinogen to generate Ang I.',
   },
   {
     id: 'e-ace-angii',
@@ -31,7 +31,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'ACE 促進 Ang I 轉化為 Ang II；綠線代表固定促進關係，當 ACE 狀態下降時 Ang II 隨之下降。',
+    mechanismDetailZh: 'ACE promotes conversion of Ang I to Ang II; green line denotes a fixed promoting relationship where decreased ACE state leads to decreased Ang II.',
   },
   {
     id: 'e-angi-angii',
@@ -44,7 +44,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     reactionRole: 'substrate',
-    mechanismDetailZh: 'Ang I 為生成 Ang II 之受質（非獨立驅動反應；與 ACE 共用同一酶反應）。',
+    mechanismDetailZh: 'Ang I serves as substrate for Ang II generation (not an independent driving reaction; shares the same enzymatic reaction with ACE).',
   },
   {
     id: 'e-angii-at1',
@@ -56,7 +56,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'Ang II 與 AT1 受體結合並活化下游訊號；Ang II 排列於 AT1 左側。',
+    mechanismDetailZh: 'Ang II binds to AT1 receptor and activates downstream signaling; Ang II is arranged to the left of AT1.',
   },
   {
     id: 'e-at1-efferent',
@@ -69,7 +69,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     isPrimaryDriver: true,
-    mechanismDetailZh: 'AT1 活化優先收縮出球小動脈以維持腎小球濾過壓。',
+    mechanismDetailZh: 'AT1 activation preferentially constricts the efferent arteriole to maintain glomerular filtration pressure.',
   },
   {
     id: 'e-at1-vascular',
@@ -81,7 +81,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'AT1 活化促使周邊小動脈平滑肌收縮。',
+    mechanismDetailZh: 'AT1 activation induces vasoconstriction of peripheral arterioles.',
   },
   {
     id: 'e-at1-aldo',
@@ -93,7 +93,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Adrenal',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'AT1 訊號刺激腎上腺皮質釋放醛固酮。',
+    mechanismDetailZh: 'AT1 signaling stimulates adrenal cortical release of aldosterone.',
   },
   {
     id: 'e-aldo-mr',
@@ -105,7 +105,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '醛固酮活化遠端腎單位核受體 MR。',
+    mechanismDetailZh: 'Aldosterone activates distal nephron nuclear receptor MR.',
   },
   {
     id: 'e-mr-natriuresis',
@@ -117,7 +117,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'MR 活化促進保鈉（ENaC/Na-K ATPase），因此抑制排鈉。',
+    mechanismDetailZh: 'MR activation promotes sodium retention (ENaC/Na-K ATPase) and thus inhibits sodium excretion.',
   },
   {
     id: 'e-mr-serumk',
@@ -129,7 +129,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'MR 活化促進遠端腎單位排鉀，使血鉀下降（MR 受抑制時血鉀可上升）。',
+    mechanismDetailZh: 'MR activation promotes distal nephron potassium excretion, decreasing serum potassium (MR inhibition can increase serum potassium).',
   },
   {
     id: 'e-angii-renin-fb',
@@ -142,7 +142,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'JGA',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '短環負回饋：AT1 訊號抑制 JGA 的 Renin 釋放；當 ACE/AT1 作用下降時，可解除負回饋令 Renin 與 Ang I 上升。',
+    mechanismDetailZh: 'Short-loop negative feedback: AT1 signaling inhibits JGA renin release; decreased ACE/AT1 activity relieves this feedback, increasing renin and Ang I.',
   },
 
   // === COX / PGE2 / AFFERENT ARTERIOLE ===
@@ -156,7 +156,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '腎臟 COX 合成前列腺素 PGE2。',
+    mechanismDetailZh: 'Renal COX synthesizes prostaglandin PGE2.',
   },
   {
     id: 'e-pge2-afferent',
@@ -169,7 +169,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     isPrimaryDriver: true,
-    mechanismDetailZh: 'PGE2 舒張入球小動脈（負向調節張力）；因此 PGE2 下降時入球小動脈張力上升。',
+    mechanismDetailZh: 'PGE2 dilates the afferent arteriole (negative regulation of tone); thus, decreased PGE2 increases afferent arteriolar tone.',
   },
   {
     id: 'e-coxgi-defense',
@@ -181,7 +181,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃黏膜 COX 合成保護性前列腺素以維持黏膜屏障（待核對）。',
+    mechanismDetailZh: 'Gastric mucosal COX synthesizes protective prostaglandins to maintain the mucosal barrier (to be verified).',
   },
   {
     id: 'e-defense-gibleed',
@@ -193,7 +193,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '黏膜屏障保護下降可推導胃腸道出血風險上升（未核對）。',
+    mechanismDetailZh: 'Decreased mucosal barrier protection implies increased gastrointestinal bleeding risk (unverified).',
   },
   {
     id: 'e-coxplt-txa2',
@@ -205,7 +205,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Platelet',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血小板 COX 促進血栓素 A2 生成（未核對）。',
+    mechanismDetailZh: 'Platelet COX promotes thromboxane A2 production (unverified).',
   },
   {
     id: 'e-txa2-plt',
@@ -217,7 +217,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Platelet',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'TXA2 促進血小板聚集（未核對）。',
+    mechanismDetailZh: 'TXA2 promotes platelet aggregation (unverified).',
   },
   {
     id: 'e-plt-bleed',
@@ -229,7 +229,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血小板功能下降時出血風險上升（未核對）。',
+    mechanismDetailZh: 'Bleeding risk increases when platelet function decreases (unverified).',
   },
   {
     id: 'e-plt-gibleed',
@@ -241,7 +241,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血小板止血功能下降可增加胃腸道出血風險（未核對）。',
+    mechanismDetailZh: 'Impaired platelet hemostatic function may increase gastrointestinal bleeding risk (unverified).',
   },
   {
     id: 'e-coxair-lt',
@@ -257,9 +257,9 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'nsaidSensitivity',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅在已知 NSAID 氣道敏感（present）時表現此分流關係；不可假設所有哮喘者均發生。',
+      noteZh: 'Express this shunting relationship only when NSAID-exacerbated respiratory disease (present) is known; do not assume it occurs in all asthmatics.',
     },
-    mechanismDetailZh: '於敏感體質中，氣道 COX 受抑可導致白三烯生成相對增加。',
+    mechanismDetailZh: 'In susceptible individuals, inhibition of airway COX can lead to a relative increase in leukotriene production.',
   },
   {
     id: 'e-lt-airway',
@@ -271,7 +271,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '半胱氨酰白三烯激動氣道 CysLT1 受體。',
+    mechanismDetailZh: 'Cysteinyl leukotrienes agonsim of airway CysLT1 receptors.',
   },
 
   // === NKCC2 / NCC / VOLUME / GFR / AKI ===
@@ -285,7 +285,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'NKCC2 負責重吸收鈉離子；抑制 NKCC2 導致排鈉增加。',
+    mechanismDetailZh: 'NKCC2 mediates sodium reabsorption; NKCC2 inhibition leads to increased sodium excretion.',
   },
   {
     id: 'e-nkcc2-serumk',
@@ -297,7 +297,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'NKCC2 抑制增加遠端鈉負荷與排鉀，故 NKCC2 活性與血鉀同向（抑制 NKCC2 → 血鉀下降）。',
+    mechanismDetailZh: 'NKCC2 inhibition increases distal sodium load and potassium excretion, so NKCC2 activity and serum potassium are positively correlated (NKCC2 inhibition → decreased serum potassium).',
   },
   {
     id: 'e-ncc-natriuresis',
@@ -309,7 +309,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'NCC 負責遠端曲小管鈉氯重吸收；抑制 NCC 增加排鈉。',
+    mechanismDetailZh: 'NCC mediates sodium and chloride reabsorption in the distal convoluted tubule; NCC inhibition increases sodium excretion.',
   },
   {
     id: 'e-ncc-serumna',
@@ -321,7 +321,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'NCC 重吸收影響自由水與鈉平衡；待補充 ADH 條件細節。',
+    mechanismDetailZh: 'NCC reabsorption affects free water and sodium balance; ADH condition details pending.',
   },
   {
     id: 'e-natriuresis-uo',
@@ -333,7 +333,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '排鈉增加經滲透效應帶動尿量上升。',
+    mechanismDetailZh: 'Increased sodium excretion drives up urine volume via osmotic effects.',
   },
   {
     id: 'e-uo-ecfv',
@@ -345,7 +345,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '尿量增加使有效循環血容量下降。',
+    mechanismDetailZh: 'Increased urine volume decreases effective circulating blood volume.',
   },
   {
     id: 'e-ecfv-perfusion',
@@ -358,7 +358,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     isPrimaryDriver: true,
-    mechanismDetailZh: '有效循環血容量維持腎臟灌注；容量不足時腎灌注進一步受壓。',
+    mechanismDetailZh: 'Effective circulating blood volume maintains renal perfusion; renal perfusion is further compromised during volume depletion.',
   },
   {
     id: 'e-ecfv-bp',
@@ -370,7 +370,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '有效循環血容量降低前負荷並影響動脈血壓。',
+    mechanismDetailZh: 'Effective circulating blood volume reduces preload and affects arterial blood pressure.',
   },
   {
     id: 'e-afferent-gfr',
@@ -383,7 +383,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     isPrimaryDriver: true,
-    mechanismDetailZh: '入球小動脈收縮張力上升會降低腎小球濾過壓與 GFR。',
+    mechanismDetailZh: 'Increased afferent arteriole constriction tension decreases glomerular filtration pressure and GFR.',
   },
   {
     id: 'e-efferent-gfr',
@@ -396,7 +396,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     isPrimaryDriver: true,
-    mechanismDetailZh: '出球小動脈張力維持濾過壓；因此出球張力下降可降低 GFR。',
+    mechanismDetailZh: 'Efferent arteriole tone maintains filtration pressure; thus, decreased efferent tone reduces GFR.',
   },
   {
     id: 'e-perfusion-gfr',
@@ -409,7 +409,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
     isPrimaryDriver: true,
-    mechanismDetailZh: '腎灌注下降會減少腎小球濾過壓；但灌注為 0 時仍須同時考慮出球小動脈張力。',
+    mechanismDetailZh: 'Decreased renal perfusion reduces glomerular filtration pressure; however, when perfusion is 0, efferent arteriole tone must also be considered.',
   },
   {
     id: 'e-gfr-aki',
@@ -421,7 +421,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'GFR 下降推導 AKI 風險上升；非診斷結論，風險變化受容量與基礎腎功能情境修飾。',
+    mechanismDetailZh: 'Decreased GFR infers increased AKI risk; not a diagnostic conclusion, risk changes are modified by volume and baseline renal function context.',
   },
   {
     id: 'e-k-hyperk',
@@ -433,7 +433,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '血鉀方向上升時高血鉀風險上升。',
+    mechanismDetailZh: 'Increasing serum potassium direction elevates hyperkalemia risk.',
   },
   {
     id: 'e-k-hypok',
@@ -445,7 +445,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '血鉀方向下降時低血鉀風險上升。',
+    mechanismDetailZh: 'Decreasing serum potassium direction elevates hypokalemia risk.',
   },
   {
     id: 'e-k-arrhythmia',
@@ -458,7 +458,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鉀偏離正常（高血鉀 + 或低血鉀 −）皆提高心律不整風險（+）；僅於血鉀本身為混合反應（?）時保留 ?。',
+    mechanismDetailZh: 'Any deviation of serum potassium from normal (hyperkalemia + or hypokalemia −) increases arrhythmia risk (+); retain ? only when serum potassium itself is a mixed response (?).',
   },
 
   // === ACE / BRADYKININ / DRY COUGH ===
@@ -472,7 +472,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Endothelium',
     sourceId: 'src-curated-resp',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'ACE 降解緩激肽；因此以紅線標示 degrade。當 ACE 狀態下降時，Bradykinin 可隨之上升。',
+    mechanismDetailZh: 'ACE degrades bradykinin, denoted by a red degrade line. When ACE state decreases, bradykinin increases accordingly.',
   },
   {
     id: 'e-bk-sensory',
@@ -484,7 +484,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp',
     reviewStatus: 'verified',
-    mechanismDetailZh: '緩激肽累積刺激氣道感覺神經。',
+    mechanismDetailZh: 'Bradykinin accumulation stimulates airway sensory nerves.',
   },
   {
     id: 'e-sensory-cough',
@@ -496,7 +496,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp',
     reviewStatus: 'verified',
-    mechanismDetailZh: '感覺神經訊號觸發氣道咳嗽反射。',
+    mechanismDetailZh: 'Sensory nerve signals trigger the airway cough reflex.',
   },
   {
     id: 'e-cough-drycough',
@@ -508,7 +508,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp',
     reviewStatus: 'verified',
-    mechanismDetailZh: '咳嗽反射增強推導乾咳風險上升（不等於已發生乾咳，亦不使用固定 +++ 等級）。',
+    mechanismDetailZh: 'Enhanced cough reflex indicates increased risk of dry cough (does not imply dry cough has occurred, nor uses fixed +++ grades).',
   },
 
   // === CARDIOVASCULAR & BAROREFLEX ===
@@ -522,7 +522,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '血管平滑肌 L 型鈣通道流入促進平滑肌收縮張力。',
+    mechanismDetailZh: 'Vascular smooth muscle L-type calcium channel influx promotes smooth muscle contractile tone.',
   },
   {
     id: 'e-cav12v-edema',
@@ -534,7 +534,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '小動脈選擇性舒張（Cav1.2 阻斷）增加微血管靜水壓，與水鈉滯留分開推導周邊水腫風險。',
+    mechanismDetailZh: 'Arteriolar selective vasodilation (Cav1.2 blockade) increases capillary hydrostatic pressure, deriving peripheral edema risk separately from sodium-water retention.',
   },
   {
     id: 'e-alpha1-tone',
@@ -546,7 +546,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'α1 受體訊號促進周邊血管收縮。',
+    mechanismDetailZh: 'α1 receptor signaling promotes peripheral vasoconstriction.',
   },
   {
     id: 'e-beta2v-tone',
@@ -564,8 +564,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       citations: [
         {
           sourceName: 'StatPearls — Beta2-Agonists (NBK542249)',
-          versionOrDate: 'ContributionDate 2025-11-07 (PubMed 摘要)',
-          recordOrSection: 'PMID 31194406 摘要（systemic vasculature 平滑肌為 β2 作用組織）',
+          versionOrDate: 'ContributionDate 2025-11-07 (PubMed abstract)',
+          recordOrSection: 'PMID 31194406 abstract (systemic vasculature smooth muscle is a β2 target tissue)',
           url: 'https://pubmed.ncbi.nlm.nih.gov/31194406/',
         },
         {
@@ -576,11 +576,11 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
         },
       ],
       supportsZh:
-        '局部血管平滑肌 β2 受體促成血管舒張（阻斷時局部／急性周邊舒張減弱，並可使腎上腺素之 α 收縮失去拮抗）。',
+        'Local vascular smooth muscle beta-2 receptors contribute to vasodilation (blockade attenuates local/acute peripheral vasodilation and can cause loss of antagonism against adrenaline-mediated alpha constriction).',
       limitationsZh:
-        '局部血管 β2 阻斷之急性效應不等於慢性整體 SVR 持續升高，且與其他血管調控路徑（α1、AT1、中樞交感流出）之時序適應尚未納入；須與整體 SVR 邊分開核對。',
+        'Acute local vascular beta-2 blockade effect does not equal sustained chronic overall SVR elevation, and temporal adaptation with other vascular regulatory pathways (alpha-1, AT1, central sympathetic outflow) is not yet incorporated; must be checked separately from overall SVR.',
     },
-    mechanismDetailZh: '局部骨骼肌／體循環血管 β2 受體促進舒張，降低局部血管張力（須與整體 SVR 分開核對急慢性效應）。',
+    mechanismDetailZh: 'Local skeletal muscle/systemic circulation vascular beta-2 receptors promote vasodilation, reducing local vascular tone (acute and chronic effects must be checked separately from overall SVR).',
   },
   {
     id: 'e-tone-svr',
@@ -598,23 +598,23 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       citations: [
         {
           sourceName: 'StatPearls — Physiology, Baroreceptors (NBK538172)',
-          versionOrDate: 'ContributionDate 2026-08-07 (PubMed 摘要)',
-          recordOrSection: 'PMID 30844199 摘要（自主神經調控 vascular resistance）',
+          versionOrDate: 'ContributionDate 2026-08-07 (PubMed abstract)',
+          recordOrSection: 'PMID 30844199 abstract (autonomic modulation of vascular resistance)',
           url: 'https://pubmed.ncbi.nlm.nih.gov/30844199/',
         },
         {
           sourceName: 'DailyMed — Propranolol Tablet (ver 7) & INDERAL LA (ver 11)',
           versionOrDate: '2026-12-30 / 2026-08-31',
-          recordOrSection: 'CLINICAL PHARMACOLOGY -> Mechanism of Action（total peripheral resistance 急慢性讀數差異）',
+          recordOrSection: 'CLINICAL PHARMACOLOGY -> Mechanism of Action (acute vs. chronic total peripheral resistance readings differences)',
           url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f76b7edc-6d7d-9cba-e053-6294a90a035c',
         },
       ],
       supportsZh:
-        '一般血流動力學下，周邊小動脈血管張力正向決定體循環總阻力（SVR）。',
+        'Under normal hemodynamics, peripheral arteriolar tone positively determines systemic vascular resistance (SVR).',
       limitationsZh:
-        '針對 Propranolol 整體 SVR 變化，FDA 標籤明言「總外周阻力雖可能初期上升，長期使用會回調至治療前水準或更低」；故本一般生理邊不可單獨用來推斷慢性 Propranolol 治療下整體 SVR 必為 +（須與局部血管 β2 作用分開核對）。',
+        'Regarding overall SVR changes for Propranolol, the FDA label explicitly states \'Total peripheral resistance may rise initially, but with chronic use returns to pre-treatment levels or lower\'; therefore, this general physiological edge alone cannot be used to infer that overall SVR must be + under chronic Propranolol treatment (must be cross-checked separately from local vascular beta2 effects).',
     },
-    mechanismDetailZh: '周邊血管張力直接決定體循環總阻力 SVR（整體 SVR 於慢性藥物下可能與局部血管急性作用不同，須分開核對）。',
+    mechanismDetailZh: 'Peripheral vascular tone directly determines total systemic vascular resistance (SVR) (chronic drug effects on overall SVR may differ from acute local vascular actions and must be verified separately).',
   },
   {
     id: 'e-svr-bp',
@@ -626,7 +626,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: 'SVR 與動脈血壓呈同向關係。',
+    mechanismDetailZh: 'SVR correlates positively with arterial blood pressure.',
   },
   {
     id: 'e-bp-ortho',
@@ -638,7 +638,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '血壓下降時姿勢性低血壓風險上升；容量不足情境可進一步敏感化。',
+    mechanismDetailZh: 'Risk of orthostatic hypotension increases when blood pressure drops; volume depletion can further sensitize this effect.',
   },
   {
     id: 'e-bp-sns-fb',
@@ -657,8 +657,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       citations: [
         {
           sourceName: 'StatPearls — Physiology, Baroreceptors (NBK538172)',
-          versionOrDate: 'ContributionDate 2026-08-07 (PubMed 摘要)',
-          recordOrSection: 'PMID 30844199 摘要（頸動脈竇／主動脈弓壓力感受器 → 延髓 → 交感與副交感調整；網頁全文受 reCAPTCHA 阻擋未讀取）',
+          versionOrDate: 'ContributionDate 2026-08-07 (PubMed abstract)',
+          recordOrSection: 'PMID 30844199 abstract (carotid sinus/aortic arch baroreceptors → medulla → sympathetic and parasympathetic adjustment; full text blocked by reCAPTCHA)',
           url: 'https://pubmed.ncbi.nlm.nih.gov/30844199/',
         },
         {
@@ -669,17 +669,17 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
         },
       ],
       supportsZh:
-        '一般壓力反射（normal）下，動脈血壓變化透過頸動脈竇與主動脈弓壓力感受器傳至延髓，負回饋調節交感與副交感神經活性之定性方向。',
+        'Under normal baroreflex, arterial blood pressure changes are transmitted via carotid sinus and aortic arch baroreceptors to the medulla, qualitatively regulating sympathetic and parasympathetic activity via negative feedback.',
       limitationsZh:
-        'NBK538172 章節全文因 reCAPTCHA 未能直接讀取；摘要未提供「反射減弱（attenuated）」之定量增益或門檻；且 Propranolol 標籤另載可減少腦幹血管運動中樞之張力性交感流出，與壓力反射升高交感張力並存時之淨方向尚無來源支持。',
+        'The full text of the NBK538172 chapter was not directly readable due to reCAPTCHA; the abstract does not provide quantitative gain or threshold for \'attenuated reflexes\'; and the Propranolol label additionally states it reduces tonic sympathetic outflow from the brainstem vasomotor center, with no source supporting the net direction when coexisting with baroreflex-mediated sympathetic tone elevation.',
     },
     condition: {
       contextKey: 'baroreflex',
       allowedValues: ['normal'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於一般壓力反射（normal）情境下啟用交感負回饋；減弱（attenuated）或未指定時此回饋不啟用（0）。',
+      noteZh: 'Enable sympathetic negative feedback only in the context of normal baroreflex (normal); when attenuated or unspecified, this feedback is disabled (0).',
     },
-    mechanismDetailZh: '動脈壓力反射（回饋虛線）：於一般壓力反射情境下，血壓下降減少壓力感受器放電，解除抑制令交感張力上升。',
+    mechanismDetailZh: 'Arterial baroreflex (feedback dashed line): in general baroreflex settings, decreased blood pressure reduces baroreceptor firing, disinhibiting and increasing sympathetic tone.',
   },
   {
     id: 'e-sns-beta1c',
@@ -698,23 +698,23 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       citations: [
         {
           sourceName: 'StatPearls — Physiology, Baroreceptors (NBK538172)',
-          versionOrDate: 'ContributionDate 2026-08-07 (PubMed 摘要)',
-          recordOrSection: 'PMID 30844199 摘要（交感與副交感調整心率與心肌收縮力）',
+          versionOrDate: 'ContributionDate 2026-08-07 (PubMed abstract)',
+          recordOrSection: 'PMID 30844199 abstract (sympathetic and parasympathetic regulation of heart rate and myocardial contractility)',
           url: 'https://pubmed.ncbi.nlm.nih.gov/30844199/',
         },
         {
           sourceName: 'StatPearls — Beta 1 Receptors (NBK532904)',
-          versionOrDate: 'ContributionDate 2023-08-14 (PubMed 摘要)',
-          recordOrSection: 'PMID 30422499 摘要（去甲腎上腺素優先結合心臟 SA/AV 結與心肌 β1 提升心率與收縮力）',
+          versionOrDate: 'ContributionDate 2023-08-14 (PubMed abstract)',
+          recordOrSection: 'PMID 30422499 abstract (norepinephrine preferentially binds cardiac SA/AV nodal and myocardial β1 receptors to increase heart rate and contractility)',
           url: 'https://pubmed.ncbi.nlm.nih.gov/30422499/',
         },
       ],
       supportsZh:
-        '正常生理下，交感神經張力經由去甲腎上腺素活化心臟竇房結、房室結與心肌 β1 受體之正向傳導方向與組織定位（兩篇摘要跨來源支持）。',
+        'Under normal physiology, sympathetic tone positively conducts and topographically targets cardiac sinoatrial node, atrioventricular node, and myocardial β1 receptors via norepinephrine activation (supported by two cross-source abstracts).',
       limitationsZh:
-        '未找到同時整合壓力反射傳導與心臟 β1 之單一開放全文（NBK538172 與 NBK532904 網頁內文受 reCAPTCHA 阻擋）；且外部來源未支持當 Propranolol 同時競爭性拮抗心臟 β1 時，此回饋能將合計狀態決定為 +、0 或 −。',
+        'No single open-text source simultaneously integrating baroreflex conduction and cardiac β1 was found (NBK538172 and NBK532904 webpage content blocked by reCAPTCHA); external sources do not support whether this feedback determines the net state as +, 0, or − when Propranolol competitively antagonizes cardiac β1 simultaneously.',
     },
-    mechanismDetailZh: '交感張力增加心臟 β1 受體活化，構成壓力反射心率上升之路徑。',
+    mechanismDetailZh: 'Increased sympathetic tone activates cardiac β1 receptors, forming the pathway for baroreflex-mediated heart rate elevation.',
   },
   {
     id: 'e-sns-beta1k',
@@ -727,7 +727,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '交感張力活化腎臟 JGA 的 β1 受體，促進 Renin 釋放。',
+    mechanismDetailZh: 'Sympathetic tone activates renal JGA β1 receptors, promoting renin release.',
   },
   {
     id: 'e-beta1k-renin',
@@ -739,7 +739,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'JGA',
     sourceId: 'src-curated-raas',
     reviewStatus: 'verified',
-    mechanismDetailZh: '腎臟 β1 活化促進 JGA 釋放 Renin。',
+    mechanismDetailZh: 'Renal β1 activation promotes renin release by JGA.',
   },
   {
     id: 'e-beta1c-hr',
@@ -751,7 +751,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心臟 β1 活化提升竇房結放電頻率（心率）。',
+    mechanismDetailZh: 'Cardiac β1 activation increases sinoatrial node firing rate (heart rate).',
   },
   {
     id: 'e-beta1c-contractility',
@@ -763,7 +763,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心臟 β1 活化提升心肌收縮力。',
+    mechanismDetailZh: 'Cardiac β1 activation enhances myocardial contractility.',
   },
   {
     id: 'e-beta1c-av',
@@ -775,7 +775,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心臟 β1 活化促進房室結傳導。',
+    mechanismDetailZh: 'Cardiac β1 activation promotes AV nodal conduction.',
   },
   {
     id: 'e-cav12c-contractility',
@@ -787,7 +787,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心肌 L 型鈣通道流入促進心肌收縮力。',
+    mechanismDetailZh: 'Myocardial L-type calcium channel influx promotes myocardial contractility.',
   },
   {
     id: 'e-cav12c-av',
@@ -799,7 +799,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '房室結去極化依賴 L 型鈣電流，阻斷可減慢房室傳導。',
+    mechanismDetailZh: 'Atrioventricular node depolarization depends on L-type calcium current; blockade slows atrioventricular conduction.',
   },
   {
     id: 'e-cav12c-hr',
@@ -811,7 +811,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '竇房結 L 型鈣電流影響自發去極化與心率。',
+    mechanismDetailZh: 'Sinoatrial node L-type calcium current affects spontaneous depolarization and heart rate.',
   },
   {
     id: 'e-hr-tachy',
@@ -823,8 +823,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心率方向上升可推導心動過速風險候選方向（promote，未核對）；單靠生理心率上升不自動等於臨床必然發生明顯心動過速。',
-    uncertaintyNoteZh: '此連線尚未核對且不含臨床心率門檻；保留候選方向參與推導並標示「未核對」。',
+    mechanismDetailZh: 'An upward heart rate trend suggests potential tachycardia risk (promote, unverified); elevated physiological heart rate alone does not automatically equate to clinically overt tachycardia.',
+    uncertaintyNoteZh: 'This connection is unverified and lacks a clinical heart rate threshold; retains candidate direction for derivation and is labeled "unverified".',
   },
   {
     id: 'e-hr-brady',
@@ -836,7 +836,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心率方向下降時心動過緩風險上升。',
+    mechanismDetailZh: 'A downward heart rate trend increases the risk of bradycardia.',
   },
   {
     id: 'e-hr-mvo2',
@@ -848,7 +848,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心率影響心肌耗氧需求。',
+    mechanismDetailZh: 'Heart rate affects myocardial oxygen demand.',
   },
   {
     id: 'e-contractility-mvo2',
@@ -860,7 +860,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心肌收縮力影響心肌耗氧需求。',
+    mechanismDetailZh: 'Myocardial contractility affects myocardial oxygen demand.',
   },
   {
     id: 'e-hr-bp',
@@ -872,7 +872,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心率與心輸出量正相關，影響血壓。',
+    mechanismDetailZh: 'Heart rate correlates positively with cardiac output and affects blood pressure.',
   },
   {
     id: 'e-contractility-bp',
@@ -884,7 +884,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv',
     reviewStatus: 'verified',
-    mechanismDetailZh: '心肌收縮力影響心輸出量與血壓。',
+    mechanismDetailZh: 'Myocardial contractility affects cardiac output and blood pressure.',
   },
 
   // === AIRWAY & BRONCHOSPASM ===
@@ -898,7 +898,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp',
     reviewStatus: 'verified',
-    mechanismDetailZh: '氣道平滑肌 β2 受體促進支氣管舒張（降低氣道張力與阻力）。',
+    mechanismDetailZh: 'Airway smooth muscle β2 receptors promote bronchodilation (reducing airway tone and resistance).',
   },
   {
     id: 'e-airway-broncho',
@@ -910,7 +910,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp',
     reviewStatus: 'verified',
-    mechanismDetailZh: '氣道張力上升提升支氣管痙攣風險；須結合哮喘情境判讀起點與門檻。',
+    mechanismDetailZh: 'Increased airway tone raises bronchospasm risk; interpret baseline and threshold within asthma context.',
   },
 
   // === METABOLIC & CNS (EXPLORATORY / UNVERIFIED) ===
@@ -931,24 +931,24 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
         {
           sourceName: 'DailyMed — Propranolol Hydrochloride Tablet (Northwind)',
           versionOrDate: 'SPL ver 7 · pub Dec 30, 2026',
-          recordOrSection: 'WARNINGS -> Diabetes and Hypoglycemia（記載掩蓋低血糖徵象及與低血糖相關，未指定受體亞型或血管組織）',
+          recordOrSection: 'WARNINGS -> Diabetes and Hypoglycemia (notes masking of hypoglycemia signs and hypoglycemia-related effects, receptor subtype or vascular tissue not specified)',
           url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f76b7edc-6d7d-9cba-e053-6294a90a035c',
         },
         {
           sourceName: 'StatPearls — Beta2-Agonists (NBK542249)',
-          versionOrDate: 'ContributionDate 2025-11-07 (PubMed 摘要)',
-          recordOrSection: 'PMID 31194406 摘要（未找到血管 β2 介導糖原分解或升血糖之直接支持）',
+          versionOrDate: 'ContributionDate 2025-11-07 (PubMed abstract)',
+          recordOrSection: 'PMID 31194406 Abstract (no direct support for vascular beta2-mediated glycogenolysis or hyperglycemic effect)',
           url: 'https://pubmed.ncbi.nlm.nih.gov/31194406/',
         },
       ],
       supportsZh:
-        'DailyMed 標籤支持 propranolol 可掩蓋低血糖部分腎上腺素徵象並在特定情境（禁食、兒童、長時間運動、腎功能不全）與低血糖相關。',
+        'DailyMed labeling supports that propranolol can mask certain adrenergic signs of hypoglycemia and is associated with hypoglycemia in specific contexts (fasting, children, prolonged exercise, renal impairment).',
       limitationsZh:
-        '本連線將上游設為 Vascular 節點 beta2_vascular，但所查閱之 FDA 標籤與 StatPearls 摘要均未支持「血管 β2 受體直接調控血糖／糖原分解」（糖原分解屬肝臟／骨骼肌代謝組織）。暫不拆分 beta2_vascular，外部組織依據不足，內部先以「未核對」候選方向參與推導。',
+        'This connection sets the upstream as the Vascular node beta2_vascular, but neither FDA labels nor StatPearls summaries support \'direct vascular β2 receptor regulation of blood glucose/glycogenolysis\' (glycogenolysis pertains to hepatic/skeletal muscle metabolic tissue). beta2_vascular is not split for now due to insufficient external tissue evidence; internally, it participates in derivation as an \'unverified\' candidate direction.',
     },
     uncertaintyNoteZh:
-      '此候選連線暫掛於未拆分之 beta2_vascular 節點（糖原分解實屬肝臟／骨骼肌代謝 β2）；依候選方向 promote 參與推導並明確標示「未核對」。',
-    mechanismDetailZh: 'β2 刺激促進糖原分解與血糖上升（候選方向：promote；未核對，尚待拆分代謝組織依據）。',
+      'This candidate connection is temporarily suspended at the unsplit beta2_vascular node (glycogenolysis actually pertains to liver/skeletal muscle metabolic β2); participates in derivation per candidate direction promoting and explicitly labeled as "unverified".',
+    mechanismDetailZh: 'β2 stimulation promotes glycogenolysis and increases blood glucose (candidate direction: promote; unverified, pending metabolic tissue separation basis).',
   },
   {
     id: 'e-glucose-hypoglyc',
@@ -964,9 +964,9 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'diabetes',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於糖尿病（present）情境下啟用此低血糖風險路徑；無糖尿病或未指定時維持 0。',
+      noteZh: 'Enable this hypoglycemia risk pathway only in the context of diabetes mellitus (present); maintain 0 if absent or unspecified.',
     },
-    mechanismDetailZh: '血糖調節下降於糖尿病情境下可提高低血糖風險（未核對）。',
+    mechanismDetailZh: 'Decreased blood glucose regulation in the context of diabetes can increase the risk of hypoglycemia (unverified).',
   },
   {
     id: 'e-sns-alertness',
@@ -978,7 +978,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-unverified-ext',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '交感活化可提升中樞警覺或焦慮反應（未核對延伸路徑）。',
+    mechanismDetailZh: 'Sympathetic activation may increase central alertness or anxiety responses (extended pathways not verified).',
   },
 
   // === CARDIOVASCULAR LIBRARY BATCH 1 ===
@@ -992,7 +992,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞 α2 活化降低交感流出。',
+    mechanismDetailZh: 'Central $\\alpha$2 activation decreases sympathetic outflow.',
   },
   {
     id: 'e-alpha2-vtone',
@@ -1004,7 +1004,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞交感流出下降後，周邊血管張力傾向下降。此邊只由 α2 路徑啟用，避免改寫既有壓力反射圖。',
+    mechanismDetailZh: 'Following decreased central sympathetic outflow, peripheral vascular tone tends to decrease. This edge is activated solely by the $\\alpha$2 pathway to avoid rewriting the existing baroreflex graph.',
   },
   {
     id: 'e-alpha2-hr',
@@ -1016,7 +1016,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞 α2 活化降低交感性心率驅動。既有交感至心臟 β1 邊被標為回饋，主路徑模式不會傳遞此心率下降，故另以 α2 直接連到心率。',
+    mechanismDetailZh: 'Central $\\alpha$2 activation reduces sympathetic heart rate drive. Since the existing sympathetic-to-cardiac $\\beta$1 edge is marked as feedback and the main pathway model does not transmit this heart rate reduction, $\\alpha$2 is additionally connected directly to heart rate.',
   },
   {
     id: 'e-arteriolar-relax-vtone',
@@ -1028,8 +1028,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '此小動脈收縮維持路徑活性下降時，血管張力下降。分子標的未完全確立。',
-    uncertaintyNoteZh: 'Hydralazine 臨床舒張方向清楚，但直接分子標的仍未完全確立。',
+    mechanismDetailZh: 'When this arteriolar constriction maintenance pathway activity decreases, vascular tone decreases. Molecular target not fully established.',
+    uncertaintyNoteZh: 'Hydralazine has a clear clinical diastolic direction, but its direct molecular target is not yet fully established.',
   },
   {
     id: 'e-nep-np',
@@ -1041,7 +1041,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腦啡肽酶降解利鈉肽；酶活性下降時利鈉肽上升。',
+    mechanismDetailZh: 'Neprilysin degrades natriuretic peptides; natriuretic peptides increase when enzyme activity decreases.',
   },
   {
     id: 'e-nep-bk',
@@ -1053,7 +1053,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腦啡肽酶亦參與降解緩激肽；抑制後緩激肽可上升。',
+    mechanismDetailZh: 'Neprilysin is also involved in bradykinin degradation; inhibition leads to increased bradykinin.',
   },
   {
     id: 'e-np-vtone',
@@ -1065,7 +1065,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '利鈉肽促進血管舒張，降低血管張力。',
+    mechanismDetailZh: 'Natriuretic peptides induce vasodilation and reduce vascular tone.',
   },
   {
     id: 'e-np-natriuresis',
@@ -1077,7 +1077,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '利鈉肽促進腎臟排鈉。',
+    mechanismDetailZh: 'Natriuretic peptides promote renal sodium excretion.',
   },
   {
     id: 'e-nep-angioedema',
@@ -1089,7 +1089,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腦啡肽酶受抑後血管性水腫風險候選方向上升。此邊不從既有緩激肽節點外伸，以免改寫 ACE 抑制劑圖譜。',
+    mechanismDetailZh: 'Candidate direction for increased angioedema risk following neprilysin inhibition. This branch does not extend beyond existing bradykinin nodes to avoid altering the ACE inhibitor graph.',
   },
   {
     id: 'e-eta-pvr',
@@ -1101,7 +1101,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pulmonary vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'ETA 活化促進肺血管收縮，提高肺血管阻力。',
+    mechanismDetailZh: 'ETA activation promotes pulmonary vasoconstriction and increases pulmonary vascular resistance.',
   },
   {
     id: 'e-pde5-cgmp',
@@ -1113,7 +1113,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pulmonary vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'PDE5 分解 cGMP；抑制後 cGMP 上升。',
+    mechanismDetailZh: 'PDE5 degrades cGMP; inhibition leads to increased cGMP.',
   },
   {
     id: 'e-nitrate-no',
@@ -1125,7 +1125,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '有機硝酸酯生物活化後釋放一氧化氮。連續給藥之耐受未納入。',
+    mechanismDetailZh: 'Organic nitrates release nitric oxide after bioactivation. Tolerance from continuous administration is not included.',
   },
   {
     id: 'e-no-sgc',
@@ -1137,7 +1137,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '一氧化氮活化可溶性鳥苷酸環化酶。',
+    mechanismDetailZh: 'Nitric oxide activates soluble guanylyl cyclase.',
   },
   {
     id: 'e-sgc-cgmp',
@@ -1149,7 +1149,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '活化之 sGC 催化生成 cGMP。',
+    mechanismDetailZh: 'Activated sGC catalyzes cGMP generation.',
   },
   {
     id: 'e-cgmp-venous',
@@ -1161,7 +1161,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Venous',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'cGMP 降低靜脈張力，為硝酸酯前負荷下降之主要路徑。',
+    mechanismDetailZh: 'cGMP decreases venous tone, the primary pathway for nitrate preload reduction.',
   },
   {
     id: 'e-cgmp-vtone',
@@ -1173,7 +1173,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'cGMP 亦降低小動脈張力；較低暴露時靜脈效應通常較明顯。',
+    mechanismDetailZh: 'cGMP also decreases arteriolar tone; venous effects are typically more pronounced at lower exposures.',
   },
   {
     id: 'e-cgmp-coronary',
@@ -1185,7 +1185,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Coronary',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'cGMP 促進冠狀動脈舒張與血流。',
+    mechanismDetailZh: 'cGMP promotes coronary vasodilation and blood flow.',
   },
   {
     id: 'e-cgmp-pvr',
@@ -1197,7 +1197,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pulmonary vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺血管 cGMP 上升降低肺血管阻力。',
+    mechanismDetailZh: 'Increased pulmonary vascular cGMP decreases pulmonary vascular resistance.',
   },
   {
     id: 'e-cgmp-headache',
@@ -1209,7 +1209,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血管舒張相關 cGMP 上升可提高頭痛風險。',
+    mechanismDetailZh: 'Increased cGMP related to vasodilation may increase headache risk.',
   },
   {
     id: 'e-venous-preload',
@@ -1221,7 +1221,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '靜脈張力維持靜脈回流與心室前負荷。',
+    mechanismDetailZh: 'Venous tone maintains venous return and ventricular preload.',
   },
   {
     id: 'e-preload-mvo2',
@@ -1233,7 +1233,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前負荷上升增加室壁張力與心肌耗氧。',
+    mechanismDetailZh: 'Increased preload increases ventricular wall tension and myocardial oxygen demand.',
   },
   {
     id: 'e-preload-bp',
@@ -1245,7 +1245,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前負荷下降可降低心輸出與動脈血壓。',
+    mechanismDetailZh: 'Decreased preload reduces cardiac output and arterial blood pressure.',
   },
   {
     id: 'e-preload-ischemia',
@@ -1257,7 +1257,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前負荷下降可減少心肌缺血風險候選方向。',
+    mechanismDetailZh: 'Decreased preload decreases candidate direction for myocardial ischemia risk.',
   },
   {
     id: 'e-coronary-ischemia',
@@ -1269,7 +1269,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Coronary',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '冠脈血流上升可降低心肌缺血風險候選方向。',
+    mechanismDetailZh: 'Increased coronary blood flow reduces myocardial ischemia risk candidate direction.',
   },
   {
     id: 'e-hcn-hr',
@@ -1281,7 +1281,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'SA node',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '竇房結 If 電流促進自發除極與心率。',
+    mechanismDetailZh: 'Sinoatrial node If current promotes spontaneous depolarization and heart rate.',
   },
   {
     id: 'e-ikr-qt',
@@ -1293,7 +1293,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'IKr 促進復極；電流下降時 QT 傾向延長。',
+    mechanismDetailZh: 'IKr promotes repolarization; decrease in current tends to prolong QT.',
   },
   {
     id: 'e-qt-prolong',
@@ -1305,7 +1305,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'QT 方向延長時，QT 延長風險上升。',
+    mechanismDetailZh: 'When QT direction is prolonged, the risk of QT prolongation increases.',
   },
   {
     id: 'e-qt-arrhythmia',
@@ -1317,7 +1317,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'QT 延長提高尖端扭轉型室速等心律不整風險候選方向。',
+    mechanismDetailZh: 'QT prolongation increases candidate risk of arrhythmias such as torsades de pointes.',
   },
   {
     id: 'e-nav-ventricular',
@@ -1329,7 +1329,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'Nav1.5 快鈉電流維持心室與浦肯野傳導速度。',
+    mechanismDetailZh: 'Nav1.5 fast sodium current maintains ventricular and Purkinje conduction velocity.',
   },
   {
     id: 'e-nav-av',
@@ -1341,8 +1341,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈉通道阻斷可減慢房室以下傳導；對房室結本身影響較小，此邊為簡化定性關係。',
-    uncertaintyNoteZh: 'Flecainide 主要減慢希氏－浦肯野傳導，房室結效應較弱。',
+    mechanismDetailZh: 'Sodium channel blockade slows conduction below the AV node; minimal direct effect on the AV node, representing a simplified qualitative relationship.',
+    uncertaintyNoteZh: 'Flecainide primarily slows His-Purkinje conduction with weaker AV nodal effects.',
   },
   {
     id: 'e-ventricular-arrhythmia',
@@ -1354,8 +1354,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心室傳導減慢對心律不整風險之淨方向取決於有否結構性心臟病，定性模型標為未定。',
-    uncertaintyNoteZh: '無結構性心臟病時可用於控制心律；有結構性心臟病時致心律風險上升。現行情境無法表達此條件。',
+    mechanismDetailZh: 'The net direction of ventricular conduction slowing on arrhythmia risk depends on the presence of structural heart disease, and the qualitative model is designated as undetermined.',
+    uncertaintyNoteZh: 'Can be used to control heart rhythm when structural heart disease is absent; arrhythmogenic risk increases with structural heart disease. Current context cannot express this condition.',
   },
   {
     id: 'e-m2-hr',
@@ -1367,7 +1367,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心臟 M2 活化減慢竇房結放電。',
+    mechanismDetailZh: 'Cardiac M2 activation slows sinoatrial node firing.',
   },
   {
     id: 'e-m2-av',
@@ -1379,7 +1379,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心臟 M2 活化減慢房室傳導。',
+    mechanismDetailZh: 'Cardiac M2 activation slows AV conduction.',
   },
   {
     id: 'e-nka-contractility',
@@ -1391,7 +1391,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈉鉀泵受抑後細胞內鈣上升，收縮力傾向增加，故泵活性與收縮力呈反向。',
+    mechanismDetailZh: 'Inhibition of the sodium-potassium pump increases intracellular calcium and tends to increase contractility, hence pump activity and contractility are inversely related.',
   },
   {
     id: 'e-nka-vagal',
@@ -1403,7 +1403,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '強心配糖體抑制鈉鉀泵後迷走張力上升，故泵活性與迷走張力呈反向。',
+    mechanismDetailZh: 'Cardiac glycosides inhibit the Na+/K+-ATPase, leading to increased vagal tone; thus, pump activity and vagal tone show an inverse relationship.',
   },
   {
     id: 'e-vagal-hr',
@@ -1415,7 +1415,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '迷走張力上升減慢心率。',
+    mechanismDetailZh: 'Increased vagal tone slows heart rate.',
   },
   {
     id: 'e-vagal-av',
@@ -1427,7 +1427,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '迷走張力上升減慢房室傳導。',
+    mechanismDetailZh: 'Increased vagal tone slows atrioventricular conduction.',
   },
   {
     id: 'e-nka-toxicity',
@@ -1439,7 +1439,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈉鉀泵過度抑制提高 Digoxin 毒性風險。低血鉀交互作用未能以現行情境鍵表達。',
+    mechanismDetailZh: 'Excessive inhibition of the sodium-potassium pump increases the risk of Digoxin toxicity. Hypokalemia interaction could not be expressed in the current context key.',
   },
   {
     id: 'e-pde3-camp',
@@ -1451,7 +1451,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'PDE3 分解 cAMP；抑制後 cAMP 上升。',
+    mechanismDetailZh: 'PDE3 degrades cAMP; inhibition leads to increased cAMP.',
   },
   {
     id: 'e-camp-contractility',
@@ -1463,7 +1463,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心肌 cAMP 上升增加收縮力。',
+    mechanismDetailZh: 'Increased myocardial cAMP enhances contractility.',
   },
   {
     id: 'e-camp-vtone',
@@ -1475,7 +1475,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血管平滑肌 cAMP 上升促進舒張，降低血管張力。',
+    mechanismDetailZh: 'Vascular smooth muscle cAMP elevation promotes relaxation and decreases vascular tone.',
   },
   {
     id: 'e-a1-av',
@@ -1487,7 +1487,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'AV node',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '房室結 A1 活化抑制房室傳導。',
+    mechanismDetailZh: 'Atrioventricular node A1 activation inhibits atrioventricular conduction.',
   },
   {
     id: 'e-tnc-contractility',
@@ -1499,7 +1499,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肌鈣蛋白 C 鈣增敏提高收縮力。',
+    mechanismDetailZh: 'Troponin C calcium sensitization increases contractility.',
   },
   {
     id: 'e-katp-vtone',
@@ -1511,7 +1511,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血管 KATP 開放促進平滑肌舒張。',
+    mechanismDetailZh: 'Vascular KATP opening promotes smooth muscle relaxation.',
   },
   {
     id: 'e-myosin-lvef',
@@ -1523,8 +1523,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心肌肌球蛋白橫橋活動維持左室射血分數。此路徑不連到全身收縮力或血壓節點。',
-    uncertaintyNoteZh: '治療劑量下血壓下降並非已確立機制；阻塞解除後前向血流亦可維持血壓。過量時低血壓見於標籤過量段落，並非一般治療效應。',
+    mechanismDetailZh: 'Cardiac myosin cross-bridge activity maintains left ventricular ejection fraction. This pathway does not connect to systemic contractility or blood pressure nodes.',
+    uncertaintyNoteZh: 'Blood pressure reduction at therapeutic doses is not an established mechanism; forward flow is maintained after relief of obstruction. Hypotension in overdose is noted in the labeling overdose section, not as a general therapeutic effect.',
   },
   {
     id: 'e-myosin-lvot',
@@ -1536,8 +1536,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '在阻塞性肥厚型心肌病模型中，肌球蛋白活動下降可降低流出道階差。',
-    uncertaintyNoteZh: '此關係限於阻塞性肥厚型心肌病生理，不能外推至一般心臟。',
+    mechanismDetailZh: 'In obstructive hypertrophic cardiomyopathy models, decreased myosin activity can reduce outflow tract gradient.',
+    uncertaintyNoteZh: 'This relationship is limited to the physiology of obstructive hypertrophic cardiomyopathy and cannot be extrapolated to the general heart.',
   },
   {
     id: 'e-lvef-hf',
@@ -1549,7 +1549,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '左室射血分數下降時，心衰竭惡化風險上升。',
+    mechanismDetailZh: 'When left ventricular ejection fraction declines, heart failure worsening risk increases.',
   },
   {
     id: 'e-tpa-plasmin',
@@ -1561,7 +1561,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '纖溶酶原活化因子促進纖溶酶生成。',
+    mechanismDetailZh: 'Plasminogen activator promotes plasmin generation.',
   },
   {
     id: 'e-plasmin-clot',
@@ -1573,7 +1573,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '纖溶酶降解纖維蛋白，降低血栓穩定度。',
+    mechanismDetailZh: 'Plasmin degrades fibrin and decreases thrombus stability.',
   },
   {
     id: 'e-clot-reperfusion',
@@ -1585,7 +1585,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Coronary',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血栓穩定度下降時，冠脈再灌注效益標記上升。',
+    mechanismDetailZh: 'When thrombus stability decreases, the coronary reperfusion benefit marker increases.',
   },
   {
     id: 'e-plasmin-bleed',
@@ -1597,7 +1597,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-cv-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '纖溶酶活性上升提高出血風險。',
+    mechanismDetailZh: 'Increased plasmin activity increases bleeding risk.',
   },
 
   // === DIURETIC-RENAL LIBRARY BATCH 1 ===
@@ -1611,7 +1611,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'NCC 受抑制後遠端鈉負荷增加，促進排鉀，故 NCC 活性與血鉀同向。',
+    mechanismDetailZh: 'NCC inhibition increases distal sodium load and promotes potassium excretion, so NCC activity and serum potassium are positively correlated.',
   },
   {
     id: 'e-enac-natriuresis',
@@ -1623,7 +1623,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'ENaC 重吸收鈉；阻斷後排鈉增加。',
+    mechanismDetailZh: 'ENaC reabsorbs sodium; blockade increases sodium excretion.',
   },
   {
     id: 'e-enac-serumk',
@@ -1635,7 +1635,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'ENaC 介導之管腔負電位促進鉀分泌；阻斷 ENaC 後血鉀傾向上升。',
+    mechanismDetailZh: 'ENaC-mediated lumen negativity promotes potassium excretion; ENaC blockade tends to increase serum potassium.',
   },
   {
     id: 'e-osm-tubular',
@@ -1647,8 +1647,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血漿滲透壓上升時，可濾過而不完全重吸收之溶質增加腎小管滲透負荷。',
-    uncertaintyNoteZh: '此關係針對滲透性利尿劑如 Mannitol，並非所有血漿滲透壓上升原因。',
+    mechanismDetailZh: 'Increased plasma osmolality increases renal tubular osmotic load from filtered, incompletely reabsorbed solutes.',
+    uncertaintyNoteZh: 'This relationship applies to osmotic diuretics such as Mannitol, not all causes of increased plasma osmolality.',
   },
   {
     id: 'e-tubular-uo',
@@ -1660,7 +1660,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腎小管滲透負荷限制水分重吸收，尿量上升。',
+    mechanismDetailZh: 'Tubular osmotic load limits water reabsorption, increasing urine output.',
   },
   {
     id: 'e-osm-ecfv',
@@ -1672,8 +1672,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '滲透壓上升可先把組織水分抽入血管，其後滲透性利尿又減少容量；淨方向視時間與容量狀態而定。',
-    uncertaintyNoteZh: '引擎無時間軸，不能分開早期擴容與後期利尿，故標為 undetermined。',
+    mechanismDetailZh: 'Increased osmolality initially draws tissue water into vasculature, followed by osmotic diuresis reducing volume; net direction depends on time and volume status.',
+    uncertaintyNoteZh: 'The engine lacks a timeline and cannot separate early expansion from late diuresis, thus labeled as undetermined.',
   },
   {
     id: 'e-ecfv-voldeplete',
@@ -1685,7 +1685,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-diuretic-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '有效循環血容量下降時，容量不足風險上升。',
+    mechanismDetailZh: 'Increased risk of volume depletion when effective circulating blood volume decreases.',
   },
 
   // === LIPID LIBRARY BATCH 1 ===
@@ -1699,7 +1699,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'HMG-CoA 還原酶促進肝臟膽固醇合成。',
+    mechanismDetailZh: 'HMG-CoA reductase promotes hepatic cholesterol synthesis.',
   },
   {
     id: 'e-synth-ldlr',
@@ -1711,7 +1711,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肝內膽固醇合成下降時，LDL 受體表現傾向上升。',
+    mechanismDetailZh: 'Increased LDL receptor expression trend upon decreased intrahepatic cholesterol synthesis.',
   },
   {
     id: 'e-npc-absorb',
@@ -1723,7 +1723,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'NPC1L1 促進小腸膽固醇吸收。',
+    mechanismDetailZh: 'NPC1L1 promotes intestinal cholesterol absorption.',
   },
   {
     id: 'e-absorb-ldl',
@@ -1735,7 +1735,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道膽固醇吸收增加可提高循環 LDL-C。',
+    mechanismDetailZh: 'Increased intestinal cholesterol absorption can increase circulating LDL-C.',
   },
   {
     id: 'e-pcsk9-ldlr',
@@ -1747,7 +1747,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'PCSK9 促進 LDL 受體降解，降低肝臟清除 LDL 能力。',
+    mechanismDetailZh: 'PCSK9 promotes LDL receptor degradation, reducing hepatic LDL clearance capacity.',
   },
   {
     id: 'e-ldlr-ldl',
@@ -1759,7 +1759,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肝臟 LDL 受體活性上升時，循環 LDL-C 下降。',
+    mechanismDetailZh: 'Decreased circulating LDL-C upon increased hepatic LDL receptor activity.',
   },
   {
     id: 'e-ppara-tg',
@@ -1771,7 +1771,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'PPAR-alpha 活化促進脂肪酸氧化並降低血漿三酸甘油酯。',
+    mechanismDetailZh: 'PPAR-alpha activation promotes fatty acid oxidation and reduces plasma triglycerides.',
   },
   {
     id: 'e-bile-ldl',
@@ -1783,7 +1783,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸腔膽酸再循環減少時，肝臟動用膽固醇合成膽酸，LDL-C 傾向下降。此邊以膽酸池與 LDL-C 同向表示。',
+    mechanismDetailZh: 'When luminal bile acid recirculation decreases, the liver utilizes cholesterol to synthesize bile acids, and LDL-C tends to decrease. This is represented here by the bile acid pool changing in the same direction as LDL-C.',
   },
   {
     id: 'e-ldl-benefit',
@@ -1795,7 +1795,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'LDL-C 下降時，降脂效益標記上升。',
+    mechanismDetailZh: 'When LDL-C decreases, lipid-lowering benefit markers increase.',
   },
   {
     id: 'e-hmgcr-myopathy',
@@ -1807,8 +1807,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Muscle',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'HMG-CoA 還原酶受抑制時，肌肉病變風險候選方向上升。',
-    uncertaintyNoteZh: '肌肉毒性機制未完全確立，此邊只保存與他汀相關之臨床風險方向。',
+    mechanismDetailZh: 'Inhibition of HMG-CoA reductase increases candidate direction of myopathy risk.',
+    uncertaintyNoteZh: 'The mechanism of myotoxicity is not fully established; only the clinical risk direction associated with statins is retained here.',
   },
   {
     id: 'e-ppara-myopathy',
@@ -1820,7 +1820,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Muscle',
     sourceId: 'src-curated-lipid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'Fibrate 激動 PPAR-alpha 與肌肉病變風險相關；與他汀並用之交互作用未以引擎規則表達。',
+    mechanismDetailZh: 'Fibrate activation of PPAR-alpha is associated with myopathy risk; interaction with statins is not expressed by engine rules.',
   },
 
   // === COAGULATION LIBRARY BATCH 1 ===
@@ -1835,8 +1835,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'VKOR 維持維他命 K 循環，提高可供利用之維他命 K。',
-    uncertaintyNoteZh: '此邊只表示循環酶與維他命 K 可利用率之定性方向，未換算劑量。',
+    mechanismDetailZh: 'VKOR maintains the vitamin K cycle, increasing available vitamin K.',
+    uncertaintyNoteZh: 'This side only shows the qualitative direction of cycle enzyme and vitamin K availability, unadjusted for dosage.',
   },
   {
     id: 'e-vitamin-k-factors',
@@ -1848,8 +1848,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '可供利用之維他命 K 支持凝血因子 II、VII、IX、X 活化。',
-    uncertaintyNoteZh: '因子活化仍受其他凝血條件影響；此邊只保存維他命 K 可利用率之方向。',
+    mechanismDetailZh: 'Available vitamin K supports the activation of coagulation factors II, VII, IX, and X.',
+    uncertaintyNoteZh: 'Factor activation remains influenced by other coagulation conditions; this edge only preserves the direction of vitamin K availability.',
   },
   {
     id: 'e-heparin-molecule-at',
@@ -1861,8 +1861,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '循環肝素增強抗凝血酶活性。',
-    uncertaintyNoteZh: '增強幅度未按劑量換算；此邊只保存定性促進方向。',
+    mechanismDetailZh: 'Circulating heparin enhances antithrombin activity.',
+    uncertaintyNoteZh: 'Enhancement magnitude not converted by dose; this side preserves only the qualitative promotion direction.',
   },
   {
     id: 'e-protamine-binding-heparin',
@@ -1875,8 +1875,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
     neutralizesRaisedPool: true,
-    mechanismDetailZh: '魚精蛋白與肝素結合後，中和已升高之循環肝素池。',
-    uncertaintyNoteZh: '中和取決於循環中是否已有肝素；未升高之肝素池不假設被推至基線以下。',
+    mechanismDetailZh: 'Protamine neutralizes the elevated circulating heparin pool upon binding.',
+    uncertaintyNoteZh: 'Neutralization depends on existing heparin in circulation; unelevated heparin pools are not assumed to be pushed below baseline.',
   },
   {
     id: 'e-factors-xa',
@@ -1888,7 +1888,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '維他命 K 依賴因子支持 Xa 生成。',
+    mechanismDetailZh: 'Vitamin K-dependent factors support Xa generation.',
   },
   {
     id: 'e-fviii-xa',
@@ -1900,7 +1900,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '因子 VIII 作為輔因子促進內源性路徑 Xa 生成。',
+    mechanismDetailZh: 'Factor VIII acts as a cofactor to promote intrinsic pathway Xa generation.',
   },
   {
     id: 'e-xa-thrombin',
@@ -1912,7 +1912,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'Xa 促進凝血酶原轉為凝血酶。',
+    mechanismDetailZh: 'Xa promotes the conversion of prothrombin to thrombin.',
   },
   {
     id: 'e-at-thrombin',
@@ -1924,7 +1924,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '抗凝血酶抑制凝血酶。',
+    mechanismDetailZh: 'Antithrombin inhibits thrombin.',
   },
   {
     id: 'e-at-xa',
@@ -1936,7 +1936,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '抗凝血酶抑制因子 Xa；Heparin 可增強此作用。',
+    mechanismDetailZh: 'Antithrombin inhibits factor Xa; heparin enhances this effect.',
   },
   {
     id: 'e-thrombin-clot',
@@ -1948,7 +1948,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '凝血酶促進纖維蛋白形成與凝塊穩定。',
+    mechanismDetailZh: 'Thrombin promotes fibrin formation and clot stabilization.',
   },
   {
     id: 'e-thrombin-plt',
@@ -1960,7 +1960,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Platelet',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '凝血酶活化血小板。',
+    mechanismDetailZh: 'Thrombin activates platelets.',
   },
   {
     id: 'e-p2y12-plt',
@@ -1972,7 +1972,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Platelet',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'P2Y12 訊號促進血小板聚集。',
+    mechanismDetailZh: 'P2Y12 signaling promotes platelet aggregation.',
   },
   {
     id: 'e-clot-bleed',
@@ -1984,7 +1984,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '纖維蛋白凝塊穩定度下降時，出血風險上升。',
+    mechanismDetailZh: 'Decreased fibrin clot stability increases bleeding risk.',
   },
   {
     id: 'e-clot-thrombosis',
@@ -1996,7 +1996,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '纖維蛋白凝塊穩定度上升時，血栓風險方向上升。',
+    mechanismDetailZh: 'Increased fibrin clot stability increases thrombus risk direction.',
   },
   {
     id: 'e-injury-sclerosis',
@@ -2008,8 +2008,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vein',
     sourceId: 'src-curated-coag-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '局部內皮損傷促進靜脈硬化閉塞之局部效益標記。',
-    uncertaintyNoteZh: '此模型只描述局部硬化，不能外推為全身凝血狀態改變。',
+    mechanismDetailZh: 'Local marker of efficacy for local endothelial injury promoting venous sclerosis and occlusion.',
+    uncertaintyNoteZh: 'This model describes only local sclerosis and cannot be extrapolated to systemic coagulation state changes.',
   },
 
   // === RESPIRATORY LIBRARY BATCH 1 ===
@@ -2023,7 +2023,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '氣道 M3 受體活化促進支氣管收縮。',
+    mechanismDetailZh: 'Airway M3 receptor activation promotes bronchoconstriction.',
   },
   {
     id: 'e-pde-airway',
@@ -2035,7 +2035,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '氣道 PDE 活性維持較低 cAMP，傾向維持氣道張力；抑制後張力下降。',
+    mechanismDetailZh: 'Airway PDE activity maintains lower cAMP to sustain tone; inhibition reduces tone.',
   },
   {
     id: 'e-cyslt1-airway',
@@ -2047,7 +2047,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'CysLT1 活化促進氣道平滑肌收縮。',
+    mechanismDetailZh: 'CysLT1 activation promotes airway smooth muscle contraction.',
   },
   {
     id: 'e-pde4-inflam',
@@ -2059,7 +2059,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'PDE4 活性支持氣道炎症細胞訊號。',
+    mechanismDetailZh: 'PDE4 activity supports airway inflammatory cell signaling.',
   },
   {
     id: 'e-inflam-broncho',
@@ -2071,8 +2071,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '氣道炎症上升時，支氣管痙攣風險候選方向上升。',
-    uncertaintyNoteZh: '炎症與急性痙攣並非等同；此邊只保存候選風險方向。',
+    mechanismDetailZh: 'Increased airway inflammation raises bronchospasm risk direction.',
+    uncertaintyNoteZh: 'Inflammation and acute spasm are not identical; only candidate risk directions are preserved on this side.',
   },
   {
     id: 'e-mu-cough',
@@ -2084,7 +2084,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '咳嗽通路 μ 受體活化抑制咳嗽反射。',
+    mechanismDetailZh: 'Activation of mu receptors in the cough pathway inhibits the cough reflex.',
   },
   {
     id: 'e-adocns-resp',
@@ -2096,8 +2096,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腦幹腺苷 A1 與 A2A 受體活化抑制中樞呼吸驅動。',
-    uncertaintyNoteZh: 'A2A 可經 GABA 中介；此邊只保存受體活化對呼吸驅動的淨抑制方向。',
+    mechanismDetailZh: 'Activation of brainstem adenosine A1 and A2A receptors inhibits central respiratory drive.',
+    uncertaintyNoteZh: 'A2A is mediated via GABA; this edge preserves only the net inhibitory direction of receptor activation on respiratory drive.',
   },
   {
     id: 'e-cough-suppress',
@@ -2109,7 +2109,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '咳嗽反射下降時，鎮咳效益標記上升。',
+    mechanismDetailZh: 'Increased antitussive efficacy marker when the cough reflex is decreased.',
   },
   {
     id: 'e-mucus-clear',
@@ -2121,7 +2121,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Airway',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '黏液黏稠度下降時，清除效益標記上升。',
+    mechanismDetailZh: 'Benefit biomarker increases when mucus viscosity decreases.',
   },
   {
     id: 'e-surface-rds',
@@ -2133,7 +2133,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Alveolus',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺泡表面張力下降時，呼吸窘迫相關效益標記上升。',
+    mechanismDetailZh: 'When alveolar surface tension decreases, respiratory distress-related benefit markers increase.',
   },
 
   {
@@ -2146,7 +2146,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-resp-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞呼吸驅動上升時，呼吸暫停相關效益標記上升。',
+    mechanismDetailZh: 'Increased apnea-related benefit marker when central respiratory drive increases.',
   },
 
   // === ENDOCRINE-DIABETES LIBRARY BATCH 1 ===
@@ -2160,7 +2160,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胰島素受體活化降低血糖。',
+    mechanismDetailZh: 'Insulin receptor activation lowers blood glucose.',
   },
   {
     id: 'e-insr-k',
@@ -2172,7 +2172,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胰島素促使鉀離子進入細胞，血鉀下降。',
+    mechanismDetailZh: 'Insulin drives potassium ions into cells, decreasing blood potassium.',
   },
   {
     id: 'e-hgp-glucose',
@@ -2184,7 +2184,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肝臟葡萄糖生成維持血糖。',
+    mechanismDetailZh: 'Hepatic gluconeogenesis maintains blood glucose.',
   },
   {
     id: 'e-katp-insulin',
@@ -2196,7 +2196,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pancreas',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'β 細胞 KATP 開放抑制胰島素分泌；關閉後分泌上升。',
+    mechanismDetailZh: 'β cell KATP channel opening inhibits insulin secretion; closure increases secretion.',
   },
   {
     id: 'e-insulinsec-insr',
@@ -2208,7 +2208,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胰島素分泌增加提高胰島素受體活化。',
+    mechanismDetailZh: 'Increased insulin secretion enhances insulin receptor activation.',
   },
   {
     id: 'e-sglt2-glucose',
@@ -2220,7 +2220,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'SGLT2 重吸收葡萄糖；抑制後尿糖增加，血糖下降。',
+    mechanismDetailZh: 'SGLT2 reabsorbs glucose; inhibition increases urinary glucose and decreases blood glucose.',
   },
   {
     id: 'e-sglt2-natriuresis',
@@ -2232,7 +2232,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'SGLT2 同時重吸收鈉；抑制後排鈉增加。',
+    mechanismDetailZh: 'SGLT2 co-reabsorbs sodium; inhibition increases natriuresis.',
   },
   {
     id: 'e-glp1-insulin',
@@ -2244,8 +2244,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pancreas',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'GLP-1 受體激動促進胰島素分泌。葡萄糖依賴性未能以現行情境欄位完整表達。',
-    uncertaintyNoteZh: '實際促胰島素作用具葡萄糖依賴；本圖只保存方向。',
+    mechanismDetailZh: 'GLP-1 receptor agonism promotes insulin secretion. Glucose dependence is not fully expressed by current context fields.',
+    uncertaintyNoteZh: 'Actual incretin action is glucose-dependent; this diagram only preserves direction.',
   },
   {
     id: 'e-gcgr-hgp',
@@ -2257,7 +2257,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '升糖素受體活化提高肝臟葡萄糖生成。',
+    mechanismDetailZh: 'Glucagon receptor activation increases hepatic glucose production.',
   },
   {
     id: 'e-ci-hgp',
@@ -2269,8 +2269,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肝細胞複合體 I 維持氧化磷酸化；活性下降時，耗能的肝糖生成候選方向下降。',
-    uncertaintyNoteZh: '臨床濃度下能量電荷改變與 AMPK 是否必要仍有爭議；此邊只保存複合體 I 活性與肝糖生成的候選方向。',
+    mechanismDetailZh: 'Hepatocyte complex I maintains oxidative phosphorylation; decreased activity leads to a downward candidate direction for energy-consuming hepatic gluconeogenesis.',
+    uncertaintyNoteZh: 'At clinical concentrations, changes in energy charge and AMPK necessity remain controversial; only the candidate directions for complex I activity and hepatic glycogen production are retained here.',
   },
   {
     id: 'e-tpo-t4',
@@ -2282,7 +2282,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Thyroid',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '甲狀腺過氧化酶促進甲狀腺激素合成。',
+    mechanismDetailZh: 'Thyroid peroxidase promotes thyroid hormone synthesis.',
   },
   {
     id: 'e-t4-tr',
@@ -2294,7 +2294,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '循環甲狀腺激素活化核受體。',
+    mechanismDetailZh: 'Circulating thyroid hormones activate nuclear receptors.',
   },
   {
     id: 'e-tr-hr',
@@ -2306,7 +2306,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '甲狀腺激素受體活化可提高心率。',
+    mechanismDetailZh: 'Thyroid hormone receptor activation increases heart rate.',
   },
   {
     id: 'e-gr-glucose',
@@ -2318,7 +2318,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '糖皮質激素受體活化提高血糖。',
+    mechanismDetailZh: 'Glucocorticoid receptor activation increases blood glucose.',
   },
   {
     id: 'e-cyp11b1-cortisol',
@@ -2330,7 +2330,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Adrenal',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '11-beta-hydroxylase 促進皮質醇合成。',
+    mechanismDetailZh: '11-beta-hydroxylase promotes cortisol synthesis.',
   },
   {
     id: 'e-cortisol-gr',
@@ -2342,7 +2342,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '皮質醇活化糖皮質激素受體。',
+    mechanismDetailZh: 'Cortisol activates glucocorticoid receptors.',
   },
   {
     id: 'e-d2-prolactin',
@@ -2354,7 +2354,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pituitary',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '垂體 D2 受體活化抑制泌乳素分泌。',
+    mechanismDetailZh: 'Pituitary D2 receptor activation inhibits prolactin secretion.',
   },
   {
     id: 'e-prolactin-benefit',
@@ -2366,7 +2366,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pituitary',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '泌乳素下降時，抑制泌乳素之效益標記上升。',
+    mechanismDetailZh: 'Decreased prolactin increases the efficacy marker for prolactin inhibition.',
   },
   {
     id: 'e-v2-water',
@@ -2378,7 +2378,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'V2 受體活化促進自由水重吸收。',
+    mechanismDetailZh: 'V2 receptor activation promotes free water reabsorption.',
   },
   {
     id: 'e-water-uo',
@@ -2390,7 +2390,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '自由水重吸收增加時尿量下降。',
+    mechanismDetailZh: 'Urine output decreases when free water reabsorption increases.',
   },
   {
     id: 'e-water-na',
@@ -2402,7 +2402,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '自由水滯留可稀釋血鈉。',
+    mechanismDetailZh: 'Free water retention dilutes serum sodium.',
   },
   {
     id: 'e-na-hypona',
@@ -2414,7 +2414,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鈉方向下降時低血鈉風險上升。',
+    mechanismDetailZh: 'Decreased blood sodium trend increases hyponatremia risk.',
   },
   {
     id: 'e-v1-vtone',
@@ -2426,7 +2426,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血管 V1 受體活化促進血管收縮。',
+    mechanismDetailZh: 'Vascular V1 receptor activation promotes vasoconstriction.',
   },
   {
     id: 'e-glucose-hyperglyc',
@@ -2438,7 +2438,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-endo-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血糖方向上升時高血糖風險上升。',
+    mechanismDetailZh: 'When blood glucose direction increases, hyperglycemia risk increases.',
   },
 
   // === FLUID-ELECTROLYTE LIBRARY BATCH 1 ===
@@ -2452,8 +2452,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細胞外鈉負荷增加時血鈉傾向上升。實際方向亦受自由水影響。',
-    uncertaintyNoteZh: '無劑量與張力模型，不能區分等張與高張含鈉液之血鈉效應強度。',
+    mechanismDetailZh: 'Increased extracellular sodium load tends to increase serum sodium. Actual direction is also affected by free water.',
+    uncertaintyNoteZh: 'Without dose and tonicity models, the sodium effect strength of isotonic and hypertonic sodium solutions cannot be distinguished.',
   },
   {
     id: 'e-naload-ecfv',
@@ -2465,7 +2465,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈉負荷增加支持細胞外液與有效循環血容量。',
+    mechanismDetailZh: 'Increased sodium load supports extracellular fluid and effective circulating blood volume.',
   },
   {
     id: 'e-kload-k',
@@ -2477,7 +2477,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '補鉀提高細胞外鉀負荷與血鉀。',
+    mechanismDetailZh: 'Potassium supplementation increases extracellular potassium load and serum potassium.',
   },
   {
     id: 'e-kbind-k',
@@ -2489,7 +2489,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道鉀結合增加時血鉀下降。',
+    mechanismDetailZh: 'Serum potassium decreases when intestinal potassium binding increases.',
   },
   {
     id: 'e-oncotic-ecfv',
@@ -2501,7 +2501,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膠體滲透壓上升有利血管內容量維持。',
+    mechanismDetailZh: 'Elevated colloid osmotic pressure facilitates the maintenance of intravascular volume.',
   },
   {
     id: 'e-casr-pth',
@@ -2513,7 +2513,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Parathyroid',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈣敏感受體活化抑制 PTH 分泌。',
+    mechanismDetailZh: 'Calcium-sensing receptor activation inhibits PTH secretion.',
   },
   {
     id: 'e-pth-ca',
@@ -2525,7 +2525,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'PTH 提高血鈣。',
+    mechanismDetailZh: 'PTH increases blood calcium.',
   },
   {
     id: 'e-ca-hyperca',
@@ -2537,7 +2537,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鈣方向上升時高血鈣風險上升。',
+    mechanismDetailZh: 'Increased blood calcium trend increases hypercalcemia risk.',
   },
   {
     id: 'e-mg-hypermg',
@@ -2549,7 +2549,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鎂方向上升時高血鎂風險上升。',
+    mechanismDetailZh: 'Increasing serum magnesium direction elevates hypermagnesemia risk.',
   },
   {
     id: 'e-mg-vtone',
@@ -2561,8 +2561,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鎂上升可降低血管平滑肌張力。',
-    uncertaintyNoteZh: '血管舒張效應較常見於靜脈注射鎂，口服補充未必出現相同幅度。',
+    mechanismDetailZh: 'Increased serum magnesium decreases vascular smooth muscle tone.',
+    uncertaintyNoteZh: 'Vasodilatory effects are more common with intravenous magnesium; oral supplementation may not achieve the same magnitude.',
   },
   {
     id: 'e-pbind-po4',
@@ -2574,7 +2574,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道磷酸鹽結合增加時血磷下降。',
+    mechanismDetailZh: 'Serum phosphate decreases when intestinal phosphate binding increases.',
   },
   {
     id: 'e-ecfv-overload',
@@ -2586,7 +2586,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '有效循環血容量上升時容量負荷風險上升。',
+    mechanismDetailZh: 'Increased risk of volume overload when effective circulating blood volume increases.',
   },
   {
     id: 'e-na-hyperna',
@@ -2598,7 +2598,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鈉方向上升時高血鈉風險上升。',
+    mechanismDetailZh: 'Increased blood sodium trend increases hypernatremia risk.',
   },
 
   {
@@ -2611,7 +2611,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血漿碳酸氫鹽上升時代謝性鹼中毒風險上升。',
+    mechanismDetailZh: 'Increased plasma bicarbonate increases metabolic alkalosis risk.',
   },
   {
     id: 'e-po4-hyperphos',
@@ -2623,7 +2623,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-fluid-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血磷方向上升時高磷風險上升。',
+    mechanismDetailZh: 'Rising serum phosphorus trend increases hyperphosphatemia risk.',
   },
 
   {
@@ -2636,7 +2636,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-resp',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '心臟 β2 受體活化可提高竇房結放電與心率。標籤亦記載 β2 激動劑可引起脈率上升。',
+    mechanismDetailZh: 'Cardiac β2 receptor activation can increase sinoatrial node firing and heart rate. Labels also note that β2 agonists can cause increased pulse rate.',
   },
 
   // === GI LIBRARY BATCH 2 ===
@@ -2650,7 +2650,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Stomach',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '壁細胞 H2 受體活化促進胃酸分泌。',
+    mechanismDetailZh: 'Parietal cell H2 receptor activation promotes gastric acid secretion.',
   },
   {
     id: 'e-hk-acid',
@@ -2662,7 +2662,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Stomach',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃 H+/K+ 酸泵將氫離子泵入胃腔，促進胃酸分泌。',
+    mechanismDetailZh: 'The gastric H+/K+ acid pump pumps hydrogen ions into the gastric lumen, promoting gastric acid secretion.',
   },
   {
     id: 'e-acid-luminal',
@@ -2674,7 +2674,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Stomach',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃酸分泌上升時，胃腔酸度上升。',
+    mechanismDetailZh: 'Increased gastric acid secretion leads to increased gastric acidity.',
   },
   {
     id: 'e-neutral-luminal',
@@ -2686,7 +2686,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Stomach',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃腔中和作用增強時，胃腔酸度下降；此路徑不改變壁細胞分泌。',
+    mechanismDetailZh: 'When gastric lumen neutralization increases, gastric acidity decreases; this pathway does not alter parietal cell secretion.',
   },
   {
     id: 'e-luminal-defense',
@@ -2698,7 +2698,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃腔酸度上升削弱黏膜屏障；酸度下降時屏障保護相對提高。',
+    mechanismDetailZh: 'Increased gastric acidity weakens the mucosal barrier; when acidity decreases, barrier protection is relatively enhanced.',
   },
   {
     id: 'e-luminal-dyspepsia',
@@ -2710,7 +2710,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃腔酸度下降時，消化不良緩解效益標記上升。',
+    mechanismDetailZh: 'When gastric acidity decreases, the dyspepsia relief benefit marker increases.',
   },
   {
     id: 'e-luminal-reflux',
@@ -2722,7 +2722,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Oesophagus',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃腔酸度上升時，食道酸性反流暴露傾向上升。',
+    mechanismDetailZh: 'When gastric acidity increases, the tendency for esophageal acid reflux exposure increases.',
   },
   {
     id: 'e-raft-reflux',
@@ -2734,7 +2734,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '藻酸鹽筏狀屏障減少酸性胃內容物上湧。',
+    mechanismDetailZh: 'Alginate raft barrier reduces upward surge of acidic gastric contents.',
   },
   {
     id: 'e-reflux-benefit',
@@ -2746,7 +2746,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Oesophagus',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '酸性反流暴露下降時，反流緩解效益標記上升。',
+    mechanismDetailZh: 'Biomarker of reflux relief benefit increases when acidic reflux exposure decreases.',
   },
   {
     id: 'e-sucralfate-defense',
@@ -2758,7 +2758,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '硫糖鋁黏附屏障提高黏膜局部保護。',
+    mechanismDetailZh: 'The sucralfate adhesive barrier enhances local mucosal protection.',
   },
   {
     id: 'e-defense-ulcer',
@@ -2770,7 +2770,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胃黏膜屏障上升時，潰瘍保護效益標記上升。',
+    mechanismDetailZh: 'Increased gastric mucosal barrier increases ulcer protection efficacy markers.',
   },
   {
     id: 'e-m3gi-tone',
@@ -2782,7 +2782,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸胃 M3 受體活化提高平滑肌張力。',
+    mechanismDetailZh: 'Gastrointestinal M3 receptor activation increases smooth muscle tone.',
   },
   {
     id: 'e-navgi-tone',
@@ -2794,8 +2794,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道平滑肌鈉通道開放促進收縮相關離子通透，提高平滑肌張力。',
-    uncertaintyNoteZh: '美貝維林的確切標的未完全確立；此邊只保存鈉通道活性與腸道張力的候選方向。',
+    mechanismDetailZh: 'Opening of intestinal smooth muscle sodium channels promotes contraction-associated ion permeability, increasing smooth muscle tone.',
+    uncertaintyNoteZh: 'The exact target of mebeverine is not fully established; only candidate directions involving sodium channel activity and intestinal tone are retained here.',
   },
   {
     id: 'e-cav12gi-tone',
@@ -2807,7 +2807,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道平滑肌 L 型鈣通道開放增加鈣內流，提高平滑肌張力。',
+    mechanismDetailZh: 'Opening of intestinal smooth muscle L-type calcium channels increases calcium influx, enhancing smooth muscle tone.',
   },
   {
     id: 'e-m3gi-motility',
@@ -2819,7 +2819,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸胃 M3 受體活化促進推進性蠕動。',
+    mechanismDetailZh: 'Gastrointestinal M3 receptor activation promotes propulsive peristalsis.',
   },
   {
     id: 'e-tone-spasm',
@@ -2831,7 +2831,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道平滑肌張力下降時，解痙效益標記上升。',
+    mechanismDetailZh: 'Decreased intestinal smooth muscle tone increases the spasmolytic benefit marker.',
   },
   {
     id: 'e-m3sal-saliva',
@@ -2843,7 +2843,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Salivary gland',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '唾液腺 M3 受體活化促進唾液分泌。',
+    mechanismDetailZh: 'Salivary gland M3 receptor activation promotes saliva secretion.',
   },
   {
     id: 'e-saliva-drymouth',
@@ -2855,7 +2855,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Salivary gland',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '唾液分泌下降時，口乾風險上升。',
+    mechanismDetailZh: 'Decreased salivary secretion increases dry mouth risk.',
   },
   {
     id: 'e-al-stool',
@@ -2867,7 +2867,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Colon',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鋁鹽腸腔結合增加時，糞便含水量下降。',
+    mechanismDetailZh: 'Increased intestinal binding by aluminum salts decreases fecal water content.',
   },
   {
     id: 'e-mgload-stool',
@@ -2879,7 +2879,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Colon',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '未完全吸收的鎂鹽提高腸腔滲透負荷，糞便含水量上升。',
+    mechanismDetailZh: 'Unabsorbed magnesium salts increase intestinal osmotic load, raising fecal water content.',
   },
   {
     id: 'e-mgload-serummg',
@@ -2891,8 +2891,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '口服鎂鹽部分吸收後可提高血清鎂。',
-    uncertaintyNoteZh: '吸收量受腎功能影響；情境欄位不能單獨表達鎂鹽相關腎功能限制。',
+    mechanismDetailZh: 'Partial absorption of oral magnesium salts can increase serum magnesium.',
+    uncertaintyNoteZh: 'Absorption is affected by renal function; scenario fields alone cannot express magnesium-related renal restrictions.',
   },
   {
     id: 'e-fibre-stool',
@@ -2904,7 +2904,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Colon',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膨鬆纖維保留糞便水分，糞便含水量上升。',
+    mechanismDetailZh: 'Bulk-forming fiber retains stool water, increasing stool water content.',
   },
   {
     id: 'e-osm-stool',
@@ -2916,7 +2916,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Colon',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '結腸滲透負荷增加時，糞便含水量上升。',
+    mechanismDetailZh: 'As colonic osmotic load increases, fecal water content rises.',
   },
   {
     id: 'e-stool-freq',
@@ -2928,7 +2928,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '糞便含水量上升時，排便頻率傾向上升。',
+    mechanismDetailZh: 'Increased fecal water content tends to increase defecation frequency.',
   },
   {
     id: 'e-stim-motility',
@@ -2940,7 +2940,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Colon',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '刺激性瀉藥提高結腸推進性蠕動。',
+    mechanismDetailZh: 'Stimulant laxatives enhance propulsive colonic peristalsis.',
   },
   {
     id: 'e-motility-freq',
@@ -2952,7 +2952,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸胃蠕動上升時，排便頻率傾向上升。',
+    mechanismDetailZh: 'Increased gastrointestinal motility tends to increase defecation frequency.',
   },
   {
     id: 'e-freq-laxation',
@@ -2964,7 +2964,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '排便頻率上升時，通便效益標記上升。',
+    mechanismDetailZh: 'Increased defecation frequency increases the laxative efficacy marker.',
   },
   {
     id: 'e-freq-constip',
@@ -2976,7 +2976,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '排便頻率下降時，便秘風險上升。',
+    mechanismDetailZh: 'Decreased defecation frequency increases the risk of constipation.',
   },
   {
     id: 'e-freq-diarrhoea',
@@ -2988,7 +2988,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '排便頻率上升時，腹瀉風險上升。',
+    mechanismDetailZh: 'Increased defecation frequency increases the risk of diarrhea.',
   },
   {
     id: 'e-mu-motility',
@@ -3000,7 +3000,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道 μ 受體活化抑制推進性蠕動。',
+    mechanismDetailZh: 'Intestinal mu receptor activation inhibits propulsive motility.',
   },
   {
     id: 'e-motility-diarrhoea-ctrl',
@@ -3012,7 +3012,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '推進性蠕動下降時，止瀉效益標記上升。',
+    mechanismDetailZh: 'Decreased propulsive peristalsis increases the antidiarrheal efficacy marker.',
   },
   {
     id: 'e-adsorb-motility',
@@ -3024,8 +3024,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '吸附劑提高糞便稠度並減少腸腔刺激，推進性蠕動候選方向下降。',
-    uncertaintyNoteZh: '蒙脫石主要改變糞便稠度，並非典型抗蠕動藥；此邊只保存止瀉相關之淨方向。',
+    mechanismDetailZh: 'Adsorbents increase stool consistency and reduce luminal irritation, leading to a decrease in propulsive motility candidate direction.',
+    uncertaintyNoteZh: 'Smectite primarily alters stool consistency and is not a typical antimotility drug; only the net anti-diarrheal direction is retained here.',
   },
   {
     id: 'e-5asa-inflam',
@@ -3037,7 +3037,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸黏膜 5-ASA 活性提高時，局部炎症活動下降。此邊以活性與炎症反向表示。',
+    mechanismDetailZh: 'Local inflammatory activity decreases when intestinal mucosal 5-ASA activity increases. This edge represents activity and inflammation inversely.',
   },
   {
     id: 'e-gr-inflam',
@@ -3049,8 +3049,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '糖皮質激素受體活化降低腸黏膜炎症活動。',
-    uncertaintyNoteZh: '口服腸溶布地奈德以局部腸道作用為主，全身糖皮質激素效應弱於全身製劑；引擎不能分開局部與全身暴露。',
+    mechanismDetailZh: 'Glucocorticoid receptor activation decreases intestinal mucosal inflammatory activity.',
+    uncertaintyNoteZh: 'Oral enteric-fed budesonide focuses on local intestinal action, systemic glucocorticoid effects are weaker than systemic formulations; engine cannot separate local and systemic exposure.',
   },
   {
     id: 'e-inflam-ibd',
@@ -3062,7 +3062,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸黏膜炎症下降時，炎症性腸病控制效益標記上升。',
+    mechanismDetailZh: 'Inflammatory bowel disease control benefit marker associated with decreased intestinal mucosal inflammation.',
   },
   {
     id: 'e-biliary-stone',
@@ -3074,7 +3074,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bile',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膽汁膽固醇飽和度下降時，結石溶解效益標記上升。',
+    mechanismDetailZh: 'Marker of gallstone dissolution efficacy increases when biliary cholesterol saturation decreases.',
   },
   {
     id: 'e-panc-fat',
@@ -3086,7 +3086,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸腔胰酶活性上升促進膳食脂肪消化與吸收。',
+    mechanismDetailZh: 'Increased luminal pancreatic enzyme activity promotes dietary fat digestion and absorption.',
   },
   {
     id: 'e-fat-benefit',
@@ -3098,7 +3098,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膳食脂肪吸收上升時，胰酶補充效益標記上升。',
+    mechanismDetailZh: 'Marker of pancreatic enzyme replacement efficacy increases when dietary fat absorption increases.',
   },
   {
     id: 'e-ht3-vomit',
@@ -3110,7 +3110,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '止嘔通路 5-HT3 受體活化提高嘔吐中樞活動。',
+    mechanismDetailZh: 'Activation of 5-HT3 receptors in anti-emetic pathway increases vomiting center activity.',
   },
   {
     id: 'e-d2ctz-vomit',
@@ -3122,7 +3122,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CTZ',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '化學感受器觸發區 D2 受體活化提高嘔吐驅動。',
+    mechanismDetailZh: 'Chemoreceptor trigger zone D2 receptor activation increases emetic drive.',
   },
   {
     id: 'e-vomit-antiemetic',
@@ -3134,7 +3134,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '嘔吐中樞活動下降時，止嘔效益標記上升。',
+    mechanismDetailZh: 'Decreased vomiting center activity increases antiemetic efficacy markers.',
   },
   {
     id: 'e-d2ctz-eps',
@@ -3146,8 +3146,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '止嘔相關 D2 受體被拮抗時，錐體外症狀風險候選方向上升。',
-    uncertaintyNoteZh: '此處以 CTZ D2 節點代表 D2 拮抗，未另建黑質紋狀體 D2。',
+    mechanismDetailZh: 'Candidate direction for extrapyramidal symptoms risk increases when anti-emetic D2 receptors are antagonized.',
+    uncertaintyNoteZh: 'Here the CTZ D2 node represents D2 antagonism, without establishing a separate nigrostriatal D2 node.',
   },
   {
     id: 'e-vestib-hist-drive',
@@ -3159,8 +3159,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Inner ear',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前庭組織胺通路活性上升時，前庭症狀驅動候選方向下降。',
-    uncertaintyNoteZh: '倍他司汀之 H1 弱激動與 H3 拮抗細節未完全確立，只保存眩暈症狀之候選方向。',
+    mechanismDetailZh: 'Increased vestibular histamine pathway activity decreases candidate direction for vestibular symptom drive.',
+    uncertaintyNoteZh: 'Betahistine H1 weak agonism and H3 antagonism details are not fully established; only candidate direction for vertigo symptoms is retained.',
   },
   {
     id: 'e-vestib-benefit',
@@ -3172,7 +3172,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-gi-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前庭症狀驅動下降時，眩暈控制效益標記上升。',
+    mechanismDetailZh: 'Increased vertigo control efficacy marker associated with decreased vestibular symptom drive.',
   },
 
   // === PSYCHIATRIC LIBRARY BATCH 2 ===
@@ -3186,7 +3186,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Mesolimbic pathway',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中腦邊緣 D2 受體訊號促進陽性精神病症狀驅動。',
+    mechanismDetailZh: 'Mesolimbic D2 receptor signaling promotes positive psychotic symptom drive.',
   },
   {
     id: 'e-ht2a-psychosis',
@@ -3198,8 +3198,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞 5-HT2A 受體訊號促進陽性精神病症狀驅動之候選方向。',
-    uncertaintyNoteZh: '5-HT2A 拮抗對精神病症狀之貢獻屬候選方向，並非所有抗精神病藥之必要條件。',
+    mechanismDetailZh: 'Central 5-HT2A receptor signaling promotes candidate pathways driving positive psychotic symptoms.',
+    uncertaintyNoteZh: '5-HT2A antagonism contribution to psychotic symptoms is a candidate direction and not a requirement for all antipsychotics.',
   },
   {
     id: 'e-psychosis-benefit',
@@ -3211,7 +3211,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '精神病症狀驅動下降時，抗精神病效益標記上升。',
+    mechanismDetailZh: 'When psychotic symptom drive decreases, the antipsychotic efficacy marker increases.',
   },
   {
     id: 'e-d2nigro-eps',
@@ -3223,7 +3223,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nigrostriatal pathway',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '黑質紋狀體 D2 受體被拮抗時，錐體外症狀風險上升。',
+    mechanismDetailZh: 'Antagonism of nigrostriatal D2 receptors increases extrapyramidal symptom risk.',
   },
   {
     id: 'e-prolactin-hyperprl',
@@ -3235,7 +3235,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pituitary',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '泌乳素分泌上升時，高泌乳素風險上升。',
+    mechanismDetailZh: 'Increased prolactin secretion increases the risk of hyperprolactinemia.',
   },
   {
     id: 'e-ht2c-glucose',
@@ -3247,8 +3247,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '5-HT2C 受體拮抗後，血糖候選方向上升。',
-    uncertaintyNoteZh: '抗精神病藥相關血糖上升屬多因素，包括食慾、體重與胰島素阻抗，並非單一受體即可完全決定。',
+    mechanismDetailZh: 'Blood glucose candidate trend increases following 5-HT2C receptor antagonism.',
+    uncertaintyNoteZh: 'Antipsychotic-induced hyperglycemia is multifactorial, involving appetite, weight, and insulin resistance, and is not determined by a single receptor alone.',
   },
   {
     id: 'e-h1-alert',
@@ -3260,7 +3260,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞 H1 受體活化促進警覺度。',
+    mechanismDetailZh: 'Central H1 receptor activation promotes alertness.',
   },
   {
     id: 'e-alert-sedation',
@@ -3272,7 +3272,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '警覺度下降時，鎮靜風險上升。',
+    mechanismDetailZh: 'Sedation risk increases when alertness decreases.',
   },
   {
     id: 'e-lithium-mania',
@@ -3284,8 +3284,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鋰鹽暴露降低躁狂症狀驅動。',
-    uncertaintyNoteZh: '鋰鹽之單一分子標的未完全確立，此處只保存抗躁狂之候選方向。',
+    mechanismDetailZh: 'Lithium exposure reduces manic symptom drive.',
+    uncertaintyNoteZh: 'Single molecular target of lithium salts is not fully established; only the antimanic candidate direction is preserved here.',
   },
   {
     id: 'e-mania-benefit',
@@ -3297,7 +3297,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '躁狂症狀驅動下降時，情緒穩定效益標記上升。',
+    mechanismDetailZh: 'Mood stabilization efficacy marker increases when manic symptom drive decreases.',
   },
   {
     id: 'e-lithium-water',
@@ -3309,8 +3309,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鋰鹽可降低集尿管自由水重吸收，屬腎性尿崩之候選方向。',
-    uncertaintyNoteZh: '並非所有使用鋰鹽者均出現腎性尿崩或血鈉上升，發生與否視乎療程與腎臟反應。',
+    mechanismDetailZh: 'Lithium salts reduce free water reabsorption in the collecting duct, a candidate mechanism for nephrogenic diabetes insipidus.',
+    uncertaintyNoteZh: 'Not all lithium-treated patients develop nephrogenic diabetes insipidus or hypernatremia; occurrence depends on treatment course and renal response.',
   },
   {
     id: 'e-sert-5ht',
@@ -3322,7 +3322,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS synapse',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血清素轉運體清除突觸血清素；轉運下降時突觸血清素上升。',
+    mechanismDetailZh: 'Serotonin transporter clears synaptic serotonin; decreased transport increases synaptic serotonin.',
   },
   {
     id: 'e-net-na',
@@ -3334,7 +3334,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS synapse',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '正腎上腺素轉運體清除突觸正腎上腺素；轉運下降時突觸正腎上腺素上升。',
+    mechanismDetailZh: 'Norepinephrine transporter clears synaptic norepinephrine; transporter reduction increases synaptic norepinephrine.',
   },
   {
     id: 'e-dat-da',
@@ -3346,7 +3346,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS synapse',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '多巴胺轉運體清除突觸多巴胺；轉運下降時突觸多巴胺上升。',
+    mechanismDetailZh: 'Dopamine transporter clears synaptic dopamine; decreased transport increases synaptic dopamine.',
   },
   {
     id: 'e-maoa-5ht',
@@ -3358,7 +3358,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'MAO-A 降解血清素；酶活性下降時突觸血清素上升。',
+    mechanismDetailZh: 'MAO-A degrades serotonin; decreased enzyme activity increases synaptic serotonin.',
   },
   {
     id: 'e-maoa-na',
@@ -3370,7 +3370,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'MAO-A 降解正腎上腺素；酶活性下降時突觸正腎上腺素上升。',
+    mechanismDetailZh: 'MAO-A degrades norepinephrine; decreased enzyme activity increases synaptic norepinephrine.',
   },
   {
     id: 'e-5ht-depress',
@@ -3382,8 +3382,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '突觸血清素上升時，抑鬱症狀驅動候選方向下降。',
-    uncertaintyNoteZh: '單胺上升與臨床抗抑鬱效益之間有延遲，引擎無時間軸，此處只保存候選方向。',
+    mechanismDetailZh: 'When synaptic serotonin increases, the candidate direction for depression symptom drive decreases.',
+    uncertaintyNoteZh: 'There is a delay between monoamine elevation and clinical antidepressant efficacy; the engine lacks a timeline, preserving candidate directions only.',
   },
   {
     id: 'e-na-depress',
@@ -3395,7 +3395,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '突觸正腎上腺素上升時，抑鬱症狀驅動候選方向下降。',
+    mechanismDetailZh: 'When synaptic norepinephrine increases, the candidate direction for depression symptom drive decreases.',
   },
   {
     id: 'e-depress-benefit',
@@ -3407,7 +3407,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '抑鬱症狀驅動下降時，抗抑鬱效益標記上升。',
+    mechanismDetailZh: 'Increased antidepressant efficacy marker associated with decreased depression symptom drive.',
   },
   {
     id: 'e-5ht-serum-na',
@@ -3419,8 +3419,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血清素路徑與血鈉之關係視乎抗利尿激素與患者因素，方向未定。',
-    uncertaintyNoteZh: '選擇性血清素再攝取抑制劑相關低血鈉並非必然出現，ContextState 亦無年齡或抗利尿激素欄位。',
+    mechanismDetailZh: 'Relationship between serotonin pathway and serum sodium depends on antidiuretic hormone and patient factors, direction undetermined.',
+    uncertaintyNoteZh: 'Selective serotonin reuptake inhibitor-associated hyponatremia does not necessarily occur, and ContextState lacks age or antidiuretic hormone fields.',
   },
   {
     id: 'e-gaba-alert',
@@ -3432,7 +3432,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'GABA-A 受體正向調節降低警覺度。',
+    mechanismDetailZh: 'GABA-A receptor positive modulation decreases alertness.',
   },
   {
     id: 'e-gaba-anxiety',
@@ -3444,7 +3444,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'GABA-A 受體正向調節降低焦慮驅動。',
+    mechanismDetailZh: 'GABA-A receptor positive modulation decreases anxiety drive.',
   },
   {
     id: 'e-gaba-sleep',
@@ -3456,7 +3456,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'GABA-A 受體正向調節提高入睡傾向。',
+    mechanismDetailZh: 'GABA-A receptor positive modulation increases sleep propensity.',
   },
   {
     id: 'e-mt-sleep',
@@ -3468,7 +3468,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '褪黑激素受體激動提高入睡傾向。',
+    mechanismDetailZh: 'Melatonin receptor agonism increases sleep onset propensity.',
   },
   {
     id: 'e-sleep-alert',
@@ -3480,7 +3480,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '入睡傾向上升時警覺度下降。',
+    mechanismDetailZh: 'Increased sleep propensity decreases alertness.',
   },
   {
     id: 'e-anxiety-benefit',
@@ -3492,7 +3492,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '焦慮驅動下降時，抗焦慮效益標記上升。',
+    mechanismDetailZh: 'Marker of anxiolytic efficacy increases as anxiety drive decreases.',
   },
   {
     id: 'e-sleep-hypnotic',
@@ -3504,7 +3504,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '入睡傾向上升時，催眠效益標記上升。',
+    mechanismDetailZh: 'Increased sleep propensity increases hypnotic efficacy markers.',
   },
   {
     id: 'e-na-attention',
@@ -3516,7 +3516,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '突觸正腎上腺素上升促進注意力調控。',
+    mechanismDetailZh: 'Increased synaptic norepinephrine promotes attention regulation.',
   },
   {
     id: 'e-da-attention',
@@ -3528,7 +3528,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '突觸多巴胺上升促進注意力調控。',
+    mechanismDetailZh: 'Increased synaptic dopamine promotes attention regulation.',
   },
   {
     id: 'e-attention-adhd',
@@ -3540,7 +3540,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '注意力調控上升時，專注力不足／過度活躍症狀控制效益標記上升。',
+    mechanismDetailZh: 'Increased attention regulation increases the efficacy marker for ADHD symptom control.',
   },
   {
     id: 'e-na-hr',
@@ -3552,8 +3552,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '突觸正腎上腺素上升提高心率之候選方向。',
-    uncertaintyNoteZh: '此邊不經過心臟 β1 節點，只保存興奮劑相關心率上升之可觀察方向。',
+    mechanismDetailZh: 'Candidate direction for increased synaptic norepinephrine increasing heart rate.',
+    uncertaintyNoteZh: 'This edge bypasses the cardiac β1 node, preserving only the observable direction of stimulant-associated heart rate increase.',
   },
   {
     id: 'e-na-alert',
@@ -3565,7 +3565,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '突觸正腎上腺素上升促進警覺度。',
+    mechanismDetailZh: 'Increased synaptic norepinephrine promotes alertness.',
   },
   {
     id: 'e-mu-reward',
@@ -3577,7 +3577,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞獎賞通路 μ 受體活化促進獎賞驅動。',
+    mechanismDetailZh: 'Central reward pathway $\\mu$ receptor activation promotes reward drive.',
   },
   {
     id: 'e-reward-benefit',
@@ -3589,7 +3589,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '獎賞驅動下降時，物質使用減少效益標記上升。',
+    mechanismDetailZh: 'Marker of substance use reduction efficacy increases as reward drive decreases.',
   },
   {
     id: 'e-nachr-withdraw',
@@ -3601,7 +3601,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '尼古丁受體激動降低戒斷驅動。',
+    mechanismDetailZh: 'Nicotinic receptor agonism decreases withdrawal drive.',
   },
   {
     id: 'e-withdraw-benefit',
@@ -3613,7 +3613,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '尼古丁戒斷驅動下降時，戒斷緩解效益標記上升。',
+    mechanismDetailZh: 'As nicotinic withdrawal drive decreases, the withdrawal relief benefit marker increases.',
   },
   {
     id: 'e-ache-ach',
@@ -3625,7 +3625,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS synapse',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '乙醯膽鹼酯酶降解乙醯膽鹼；酶活性下降時中樞膽鹼能傳遞上升。',
+    mechanismDetailZh: 'Acetylcholinesterase degrades acetylcholine; central cholinergic transmission increases when enzyme activity decreases.',
   },
   {
     id: 'e-ach-cognition',
@@ -3637,7 +3637,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞膽鹼能傳遞上升時，認知功能候選方向上升。',
+    mechanismDetailZh: 'When central cholinergic transmission increases, cognitive function candidate direction increases.',
   },
   {
     id: 'e-nmda-cognition',
@@ -3649,8 +3649,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '過度 NMDA 訊號受抑制時，認知功能候選方向上升。',
-    uncertaintyNoteZh: '美金剛之臨床認知效益幅度有限，此處只保存候選方向。',
+    mechanismDetailZh: 'Inhibition of excessive NMDA signaling increases the candidate direction for cognitive function.',
+    uncertaintyNoteZh: 'The magnitude of the clinical cognitive benefit of memantine is limited; only candidate directions are retained here.',
   },
   {
     id: 'e-cognition-benefit',
@@ -3662,7 +3662,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '認知功能上升時，認知效益標記上升。',
+    mechanismDetailZh: 'Cognitive benefit marker increases when cognitive function increases.',
   },
   {
     id: 'e-ach-hr',
@@ -3674,7 +3674,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膽鹼能傳遞上升可經迷走路徑降低心率。',
+    mechanismDetailZh: 'Increased cholinergic transmission can lower heart rate via the vagal pathway.',
   },
   {
     id: 'e-ach-motility',
@@ -3686,7 +3686,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-psych-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膽鹼能傳遞上升促進腸胃推進性蠕動。',
+    mechanismDetailZh: 'Increased cholinergic transmission promotes gastrointestinal propulsive motility.',
   },
 
   // === NEUROLOGY LIBRARY BATCH 2 ===
@@ -3700,7 +3700,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS neuron',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞神經元鈉通道活性促進重複放電與癲癇發作驅動。',
+    mechanismDetailZh: 'Central neuronal sodium channel activity promotes repetitive firing and seizure drive.',
   },
   {
     id: 'e-sv2a-seizure',
@@ -3712,7 +3712,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS synapse',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'SV2A 相關囊泡釋放促進癲癇發作驅動；釋放活性下降時發作驅動下降。',
+    mechanismDetailZh: 'SV2A-related vesicle release promotes seizure drive; reduced release activity decreases seizure drive.',
   },
   {
     id: 'e-vpa-seizure',
@@ -3724,8 +3724,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '丙戊酸鹽暴露降低癲癇發作驅動。單一分子路徑未完全確立。',
-    uncertaintyNoteZh: '丙戊酸鹽可能涉及鈉通道、GABA 與其他細胞作用，此處只保存抗癲癇候選方向。',
+    mechanismDetailZh: 'Valproate exposure decreases seizure drive. Single molecular pathways are not fully established.',
+    uncertaintyNoteZh: 'Valproate may involve sodium channels, GABA, and other cellular actions; only antiepileptic candidate directions are retained here.',
   },
   {
     id: 'e-seizure-benefit',
@@ -3737,7 +3737,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '癲癇發作驅動下降時，發作控制效益標記上升。',
+    mechanismDetailZh: 'Decrease in seizure drive increases seizure control benefit markers.',
   },
   {
     id: 'e-ldopa-striatal',
@@ -3749,7 +3749,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Striatum',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞左旋多巴供應上升時，紋狀體多巴胺傳遞上升。',
+    mechanismDetailZh: 'When central levodopa supply increases, striatal dopamine transmission increases.',
   },
   {
     id: 'e-maob-striatal',
@@ -3761,7 +3761,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Striatum',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'MAO-B 降解紋狀體多巴胺；酶活性下降時紋狀體多巴胺傳遞上升。',
+    mechanismDetailZh: 'MAO-B degrades striatal dopamine; decreased enzyme activity increases striatal dopaminergic transmission.',
   },
   {
     id: 'e-striatal-d2nigro',
@@ -3773,7 +3773,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nigrostriatal pathway',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '紋狀體多巴胺傳遞上升促進黑質紋狀體 D2 受體訊號。',
+    mechanismDetailZh: 'Increased striatal dopamine transmission promotes nigrostriatal D2 receptor signaling.',
   },
   {
     id: 'e-d2nigro-pd',
@@ -3785,7 +3785,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nigrostriatal pathway',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '黑質紋狀體 D2 受體訊號上升時，柏金遜運動症狀驅動下降。',
+    mechanismDetailZh: 'Increased nigrostriatal D2 receptor signaling decreases Parkinsonian motor symptom drive.',
   },
   {
     id: 'e-pd-benefit',
@@ -3797,7 +3797,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '柏金遜運動症狀驅動下降時，症狀控制效益標記上升。',
+    mechanismDetailZh: 'As Parkinsonian motor symptom drive decreases, symptom control benefit marker increases.',
   },
   {
     id: 'e-achenmj-nmj',
@@ -3809,7 +3809,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Neuromuscular junction',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '神經肌肉接頭乙醯膽鹼酯酶降解乙醯膽鹼；酶活性下降時接頭膽鹼能傳遞上升。',
+    mechanismDetailZh: 'Neuromuscular junction acetylcholinesterase degrades acetylcholine; decreased enzyme activity increases junctional cholinergic transmission.',
   },
   {
     id: 'e-nmj-strength',
@@ -3821,7 +3821,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skeletal muscle',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '神經肌肉接頭膽鹼能傳遞上升時，骨骼肌力量上升。',
+    mechanismDetailZh: 'Increased neuromuscular junction cholinergic transmission increases skeletal muscle strength.',
   },
   {
     id: 'e-strength-mg',
@@ -3833,7 +3833,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skeletal muscle',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨骼肌力量上升時，重症肌無力控制效益標記上升。',
+    mechanismDetailZh: 'Increased skeletal muscle strength raises the myasthenia gravis control benefit biomarker.',
   },
   {
     id: 'e-nmj-motility',
@@ -3845,7 +3845,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'GI',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '周邊膽鹼能傳遞上升促進腸胃推進性蠕動。',
+    mechanismDetailZh: 'Increased peripheral cholinergic transmission promotes gastrointestinal propulsive motility.',
   },
   {
     id: 'e-nmj-hr',
@@ -3857,7 +3857,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cardiac',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '周邊膽鹼能傳遞上升可經迷走路徑降低心率。',
+    mechanismDetailZh: 'Increased peripheral cholinergic transmission can decrease heart rate via vagal pathways.',
   },
   {
     id: 'e-nmj-saliva',
@@ -3869,7 +3869,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Salivary gland',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '周邊膽鹼能傳遞上升促進唾液分泌。',
+    mechanismDetailZh: 'Increased peripheral cholinergic transmission promotes salivary secretion.',
   },
   {
     id: 'e-gabab-spasm',
@@ -3881,7 +3881,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Spinal cord',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'GABA-B 受體激動降低痙攣驅動。',
+    mechanismDetailZh: 'GABA-B receptor agonism reduces spasticity drive.',
   },
   {
     id: 'e-spasm-benefit',
@@ -3893,7 +3893,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '痙攣驅動下降時，痙攣控制效益標記上升。',
+    mechanismDetailZh: 'Biomarker of spasm control efficacy increases as spasm drive decreases.',
   },
   {
     id: 'e-gabab-alert',
@@ -3905,7 +3905,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'GABA-B 受體激動降低警覺度。',
+    mechanismDetailZh: 'GABA-B receptor agonism decreases alertness.',
   },
   {
     id: 'e-pyritinol-cognition',
@@ -3917,8 +3917,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-neuro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '吡硫醇與認知功能之關係方向未定，現有證據不足以保存促進或抑制符號。',
-    uncertaintyNoteZh: '吡硫醇曾用於認知障礙之對症處理，但分子機制與臨床效益方向未完全確立。',
+    mechanismDetailZh: 'The direction of the relationship between pyritinol and cognitive function is undetermined; current evidence is insufficient to retain stimulating or inhibiting symbols.',
+    uncertaintyNoteZh: 'Pyritinol has been used for symptomatic treatment of cognitive impairment, but the molecular mechanisms and clinical benefit direction are not fully established.',
   },
 
   // === PAIN-ANAESTHESIA LIBRARY BATCH 2 ===
@@ -3932,7 +3932,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鎮痛通路 μ 受體活化抑制痛覺傳入驅動。',
+    mechanismDetailZh: 'Analgesic pathway mu-receptor activation inhibits nociceptive transmission drive.',
   },
   {
     id: 'e-pcm-noci',
@@ -3944,8 +3944,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '撲熱息痛中樞鎮痛作用降低痛覺傳入驅動。單一分子路徑未完全確立。',
-    uncertaintyNoteZh: '撲熱息痛可能涉及中樞環氧合酶、內源性大麻素或其他路徑，此處只保存鎮痛候選方向。',
+    mechanismDetailZh: 'Paracetamol central analgesic effect reduces pain afferent drive. Single molecular pathway not fully established.',
+    uncertaintyNoteZh: 'Paracetamol may involve central cyclooxygenase, endocannabinoid, or other pathways, preserving only analgesic candidate directions here.',
   },
   {
     id: 'e-conduct-noci',
@@ -3957,7 +3957,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Peripheral nerve',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '周邊神經傳導促進痛覺傳入驅動；傳導下降時痛覺驅動下降。',
+    mechanismDetailZh: 'Peripheral nerve conduction promotes nociceptive afferent drive; decreased conduction reduces nociceptive drive.',
   },
   {
     id: 'e-noci-benefit',
@@ -3969,7 +3969,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '痛覺傳入驅動下降時，鎮痛效益標記上升。',
+    mechanismDetailZh: 'Biomarker of analgesic efficacy increases as nociceptive afferent drive decreases.',
   },
   {
     id: 'e-mu-resp',
@@ -3981,7 +3981,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鎮痛通路 μ 受體活化降低中樞呼吸驅動。',
+    mechanismDetailZh: 'Analgesic pathway mu-receptor activation reduces central respiratory drive.',
   },
   {
     id: 'e-resp-deprisk',
@@ -3993,7 +3993,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中樞呼吸驅動下降時，呼吸抑制風險上升。',
+    mechanismDetailZh: 'Increased risk of respiratory depression when central respiratory drive decreases.',
   },
   {
     id: 'e-ht1bd-migraine',
@@ -4005,7 +4005,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cranial / trigeminal',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '顱血管及三叉神經 5-HT1B／1D 受體激動降低偏頭痛症狀驅動。',
+    mechanismDetailZh: 'Agonism of cranial vascular and trigeminal 5-HT1B/1D receptors reduces migraine symptom drive.',
   },
   {
     id: 'e-migraine-benefit',
@@ -4017,7 +4017,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '偏頭痛症狀驅動下降時，偏頭痛緩解效益標記上升。',
+    mechanismDetailZh: 'When migraine symptom drive decreases, migraine relief benefit marker increases.',
   },
   {
     id: 'e-ht1bd-coronary',
@@ -4029,8 +4029,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Coronary',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '5-HT1B 相關血管收縮可降低冠脈血流候選方向。',
-    uncertaintyNoteZh: '舒馬曲坦相關冠脈收縮屬候選風險方向，並非每位使用者都會出現心肌缺血。',
+    mechanismDetailZh: '5-HT1B-related vasoconstriction may decrease coronary blood flow candidate direction.',
+    uncertaintyNoteZh: 'Sumatriptan-associated coronary vasoconstriction is a candidate risk direction and does not cause myocardial ischemia in every user.',
   },
   {
     id: 'e-gabanaes-depth',
@@ -4042,7 +4042,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '麻醉相關 GABA-A 受體正向調節提高麻醉深度。',
+    mechanismDetailZh: 'Anesthesia-related GABA-A receptor positive modulation increases anesthetic depth.',
   },
   {
     id: 'e-volatile-depth',
@@ -4054,8 +4054,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '吸入麻醉藥中樞作用提高麻醉深度。單一分子路徑未完全確立。',
-    uncertaintyNoteZh: '吸入麻醉藥可能涉及 GABA、甘氨酸、NMDA 及鉀通道等多個標的。',
+    mechanismDetailZh: 'Central effects of inhaled anesthetics increase anesthesia depth. Single molecular pathways are not fully established.',
+    uncertaintyNoteZh: 'Inhaled anesthetics may involve multiple targets including GABA, glycine, NMDA, and potassium channels.',
   },
   {
     id: 'e-depth-alert',
@@ -4067,7 +4067,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '麻醉深度上升降低警覺度。',
+    mechanismDetailZh: 'Increased anesthetic depth reduces alertness.',
   },
   {
     id: 'e-depth-resp',
@@ -4079,7 +4079,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '麻醉深度上升降低中樞呼吸驅動。',
+    mechanismDetailZh: 'Increased anesthetic depth reduces central respiratory drive.',
   },
   {
     id: 'e-depth-vtone',
@@ -4091,8 +4091,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vascular',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '麻醉深度上升降低血管張力候選方向。',
-    uncertaintyNoteZh: '全身麻醉藥之低血壓可來自血管舒張、心肌抑制或交感抑制，此邊只保存血管張力候選方向。',
+    mechanismDetailZh: 'Candidate direction: increased anesthetic depth reduces vascular tone.',
+    uncertaintyNoteZh: 'Hypotension from general anesthetics can result from vasodilation, myocardial depression, or sympathetic inhibition; this edge only retains the candidate direction for vascular tone.',
   },
   {
     id: 'e-depth-benefit',
@@ -4104,7 +4104,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'CNS',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '麻醉深度上升時，全身麻醉效益標記上升。',
+    mechanismDetailZh: 'General anesthesia effect marker increases as anesthesia depth increases.',
   },
   {
     id: 'e-nachrnmj-strength',
@@ -4116,7 +4116,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Neuromuscular junction',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '神經肌肉接頭尼古丁受體活化促進骨骼肌力量。不接到周邊膽鹼能傳遞節點，以免神經肌肉阻斷被誤接到腸胃蠕動、心率與唾液路徑。',
+    mechanismDetailZh: 'Neuromuscular junction nicotinic receptor activation promotes skeletal muscle strength. Not connected to peripheral cholinergic transmission nodes to prevent neuromuscular blockade from misconnecting to gastrointestinal motility, heart rate, and salivation pathways.',
   },
   {
     id: 'e-strength-nmb',
@@ -4128,7 +4128,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skeletal muscle',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨骼肌力量下降時，神經肌肉阻斷效益標記上升。',
+    mechanismDetailZh: 'Decreased skeletal muscle strength raises the neuromuscular blockade benefit biomarker.',
   },
   {
     id: 'e-navperi-conduct',
@@ -4140,7 +4140,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Peripheral nerve',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '周邊神經鈉通道活性促進神經傳導。',
+    mechanismDetailZh: 'Peripheral nerve sodium channel activity promotes nerve conduction.',
   },
   {
     id: 'e-conduct-benefit',
@@ -4152,7 +4152,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Peripheral nerve',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '周邊神經傳導下降時，局部麻醉效益標記上升。',
+    mechanismDetailZh: 'When peripheral nerve conduction decreases, the local anesthetic efficacy marker increases.',
   },
   {
     id: 'e-ino-pvr',
@@ -4164,7 +4164,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pulmonary vascular',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '吸入一氧化氮降低肺血管阻力。',
+    mechanismDetailZh: 'Inhaled nitric oxide decreases pulmonary vascular resistance.',
   },
   {
     id: 'e-pvr-phbenefit',
@@ -4176,7 +4176,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pulmonary vascular',
     sourceId: 'src-curated-pain-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺血管阻力下降時，肺高壓緩解效益標記上升。',
+    mechanismDetailZh: 'Pulmonary hypertension relief benefit biomarker increases when pulmonary vascular resistance decreases.',
   },
 
   // === URO-OBGYN LIBRARY BATCH 2 ===
@@ -4190,7 +4190,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膀胱 M3 受體活化提高逼尿肌張力。',
+    mechanismDetailZh: 'Bladder M3 receptor activation increases detrusor tone.',
   },
   {
     id: 'e-detrusor-oab',
@@ -4202,7 +4202,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '逼尿肌張力上升時，膀胱過動症狀驅動上升。',
+    mechanismDetailZh: 'Increased detrusor tone drives increased overactive bladder symptoms.',
   },
   {
     id: 'e-oab-benefit',
@@ -4214,7 +4214,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膀胱過動症狀驅動下降時，控制效益標記上升。',
+    mechanismDetailZh: 'Increased control benefit marker with decreased OAB symptom drive.',
   },
   {
     id: 'e-detrusor-retention',
@@ -4226,7 +4226,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '逼尿肌張力下降時，尿瀦留風險上升。',
+    mechanismDetailZh: 'Decreased detrusor tone increases the risk of urinary retention.',
   },
   {
     id: 'e-a1pros-tone',
@@ -4238,7 +4238,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Prostate',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前列腺 α1 受體訊號提高前列腺平滑肌張力。',
+    mechanismDetailZh: 'Prostatic alpha-1 receptor signaling increases prostatic smooth muscle tone.',
   },
   {
     id: 'e-ptone-outlet',
@@ -4250,7 +4250,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder outlet',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前列腺平滑肌張力上升時，膀胱出口阻力上升。',
+    mechanismDetailZh: 'Increased prostatic smooth muscle tone increases bladder outlet resistance.',
   },
   {
     id: 'e-outlet-bph',
@@ -4262,7 +4262,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder outlet',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '膀胱出口阻力下降時，良性前列腺增生排尿效益標記上升。',
+    mechanismDetailZh: 'Increased BPH micturition benefit marker with decreased bladder outlet resistance.',
   },
   {
     id: 'e-cgmp-cavernosal',
@@ -4274,7 +4274,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Corpus cavernosum',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'cGMP 降低海綿體平滑肌張力。因此提高 cGMP 之藥物亦可降低海綿體張力。',
+    mechanismDetailZh: 'cGMP decreases corpus cavernosum smooth muscle tone. Therefore, drugs increasing cGMP also decrease cavernosal tone.',
   },
   {
     id: 'e-cavernosal-erect',
@@ -4286,7 +4286,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Corpus cavernosum',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '海綿體平滑肌張力下降時，勃起功能效益標記上升。',
+    mechanismDetailZh: 'Decreased corpus cavernosum smooth muscle tone increases erectile function benefit markers.',
   },
   {
     id: 'e-otr-uterus',
@@ -4298,7 +4298,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uterus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '催產素受體活化促進子宮收縮。',
+    mechanismDetailZh: 'Oxytocin receptor activation promotes uterine contraction.',
   },
   {
     id: 'e-ep-uterus',
@@ -4310,7 +4310,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uterus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '子宮前列腺素 EP 受體活化促進子宮收縮。',
+    mechanismDetailZh: 'Activation of uterine prostaglandin EP receptors promotes uterine contraction.',
   },
   {
     id: 'e-ep-cervix',
@@ -4322,7 +4322,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cervix',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '宮頸前列腺素 EP 受體活化促進宮頸成熟。',
+    mechanismDetailZh: 'Cervical prostaglandin EP receptor activation promotes cervical ripening.',
   },
   {
     id: 'e-uterus-labour',
@@ -4334,7 +4334,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uterus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '子宮收縮上升時，引產效益標記上升。',
+    mechanismDetailZh: 'Marker of labor induction benefit increases as uterine contractions increase.',
   },
   {
     id: 'e-cervix-benefit',
@@ -4346,7 +4346,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Cervix',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '宮頸成熟上升時，宮頸成熟效益標記上升。',
+    mechanismDetailZh: 'As cervical ripening increases, the cervical ripening benefit marker increases.',
   },
   {
     id: 'e-uterus-hyperstim',
@@ -4358,7 +4358,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uterus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '子宮收縮上升時，子宮過度刺激風險上升。',
+    mechanismDetailZh: 'Risk of uterine hyperstimulation increases as uterine contractions increase.',
   },
   {
     id: 'e-uterus-pph',
@@ -4370,7 +4370,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uterus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '子宮收縮上升時，產後出血控制效益標記上升。',
+    mechanismDetailZh: 'Marker of postpartum hemorrhage control benefit increases as uterine contractions increase.',
   },
   {
     id: 'e-uterus-toco',
@@ -4382,7 +4382,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uterus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '子宮收縮下降時，安胎效益標記上升。',
+    mechanismDetailZh: 'Marker of tocolytic benefit increases as uterine contractions decrease.',
   },
   {
     id: 'e-er-activity',
@@ -4394,7 +4394,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雌激素受體活化提高全身雌激素活性。',
+    mechanismDetailZh: 'Estrogen receptor activation increases systemic estrogen activity.',
   },
   {
     id: 'e-oa-thrombosis',
@@ -4406,7 +4406,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '全身雌激素活性上升時，血栓風險方向上升。',
+    mechanismDetailZh: 'When whole-body estrogen activity increases, the direction of thrombosis risk increases.',
   },
   {
     id: 'e-oa-replace',
@@ -4418,7 +4418,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '全身雌激素活性上升時，雌激素補充效益標記上升。',
+    mechanismDetailZh: 'When whole-body estrogen activity increases, the estrogen supplementation benefit marker increases.',
   },
   {
     id: 'e-oa-ovulation',
@@ -4430,7 +4430,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hypothalamus',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雌激素負回饋抑制促性腺激素與排卵驅動。',
+    mechanismDetailZh: 'Estrogen negative feedback inhibits gonadotropin and ovulation drive.',
   },
   {
     id: 'e-pr-activity',
@@ -4442,7 +4442,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '孕激素受體活化提高全身孕激素活性。',
+    mechanismDetailZh: 'Activation of progesterone receptors increases systemic progestin activity.',
   },
   {
     id: 'e-pa-ovulation',
@@ -4454,7 +4454,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hypothalamus / ovary',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '孕激素活性上升抑制排卵驅動。',
+    mechanismDetailZh: 'Increased progestin activity inhibits ovulation drive.',
   },
   {
     id: 'e-ovulation-contra',
@@ -4466,7 +4466,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ovary',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '排卵驅動下降時，避孕效益標記上升。',
+    mechanismDetailZh: 'Decreased ovulation drive increases the contraception efficacy marker.',
   },
   {
     id: 'e-srd5a-dht',
@@ -4478,7 +4478,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Prostate',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '5α-還原酶催化生成雙氫睪酮。',
+    mechanismDetailZh: '5α-reductase catalyzes the production of dihydrotestosterone.',
   },
   {
     id: 'e-dht-volume',
@@ -4490,7 +4490,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Prostate',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雙氫睪酮支持前列腺體積。',
+    mechanismDetailZh: 'DHT supports prostate volume.',
   },
   {
     id: 'e-volume-outlet',
@@ -4502,7 +4502,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bladder outlet',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '前列腺體積上升時，膀胱出口阻力上升。',
+    mechanismDetailZh: 'Increased prostate volume increases bladder outlet resistance.',
   },
   {
     id: 'e-cyp51-membrane',
@@ -4514,7 +4514,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vaginal mucosa',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '真菌 CYP51 參與麥角固醇合成，維持細胞膜完整性。',
+    mechanismDetailZh: 'Fungal CYP51 is involved in ergosterol synthesis, maintaining cell membrane integrity.',
   },
   {
     id: 'e-membrane-candida',
@@ -4526,7 +4526,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vaginal mucosa',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '真菌細胞膜完整性下降時，陰道念珠菌控制效益標記上升。',
+    mechanismDetailZh: 'When fungal cell membrane integrity decreases, vaginal candidiasis control benefit markers increase.',
   },
   {
     id: 'e-vag-oest-troph',
@@ -4538,7 +4538,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vaginal mucosa',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '陰道局部雌激素作用提高上皮營養狀態。',
+    mechanismDetailZh: 'Local vaginal estrogen action increases epithelial nutritional status.',
   },
   {
     id: 'e-troph-atrophy',
@@ -4550,7 +4550,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Vaginal mucosa',
     sourceId: 'src-curated-uro-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '陰道上皮營養上升時，萎縮緩解效益標記上升。',
+    mechanismDetailZh: 'When vaginal epithelial nutrition increases, the atrophy relief efficacy marker increases.',
   },
 
   // === BONE-RHEUM LIBRARY BATCH 2 ===
@@ -4564,7 +4564,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '破骨細胞 FPPS 活性支持破骨細胞功能。',
+    mechanismDetailZh: 'Osteoclast FPPS activity supports osteoclast function.',
   },
   {
     id: 'e-rankl-oc',
@@ -4576,7 +4576,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'RANKL 促進破骨細胞形成與活性。',
+    mechanismDetailZh: 'RANKL promotes osteoclast formation and activity.',
   },
   {
     id: 'e-oc-resorp',
@@ -4588,7 +4588,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '破骨細胞活性提高骨吸收。',
+    mechanismDetailZh: 'Osteoclast activity increases bone resorption.',
   },
   {
     id: 'e-pth1-form',
@@ -4600,8 +4600,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '間歇性 PTH1 受體激動促進骨形成。',
-    uncertaintyNoteZh: '持續 PTH 暴露傾向提高骨吸收；引擎無間歇給藥時間軸，本邊只保存間歇促成骨方向。',
+    mechanismDetailZh: 'Intermittent PTH1 receptor agonism promotes bone formation.',
+    uncertaintyNoteZh: 'Continuous PTH exposure tends to increase bone resorption; without an intermittent dosing timeline in the engine, this edge retains only the intermittent osteoanabolic direction.',
   },
   {
     id: 'e-resorp-ca',
@@ -4613,7 +4613,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨吸收向血中釋放鈣，骨吸收下降時血鈣傾向下降。',
+    mechanismDetailZh: 'Bone resorption releases calcium into the blood; when bone resorption decreases, blood calcium tends to decrease.',
   },
   {
     id: 'e-resorp-fx',
@@ -4625,7 +4625,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨吸收上升時骨折風險上升。',
+    mechanismDetailZh: 'When bone resorption increases, fracture risk increases.',
   },
   {
     id: 'e-form-fx',
@@ -4637,7 +4637,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨形成上升時骨折風險下降。',
+    mechanismDetailZh: 'When bone formation increases, fracture risk decreases.',
   },
   {
     id: 'e-fx-prevent',
@@ -4649,7 +4649,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨折風險下降時預防效益標記上升。',
+    mechanismDetailZh: 'When fracture risk decreases, the preventive efficacy marker increases.',
   },
   {
     id: 'e-ca-hypoca',
@@ -4661,7 +4661,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血鈣方向下降時低血鈣風險上升。',
+    mechanismDetailZh: 'Decreased blood calcium trend increases hypocalcemia risk.',
   },
   {
     id: 'e-coxj-pg',
@@ -4673,7 +4673,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '關節環氧合酶合成促炎前列腺素樣介質。',
+    mechanismDetailZh: 'Joint cyclooxygenase synthesis of pro-inflammatory prostaglandin-like mediators.',
   },
   {
     id: 'e-pgj-joint',
@@ -4685,7 +4685,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '關節促炎前列腺素樣介質提高關節炎症活動。',
+    mechanismDetailZh: 'Joint pro-inflammatory prostaglandin-like mediators increase joint inflammation activity.',
   },
   {
     id: 'e-pgj-gout',
@@ -4697,7 +4697,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '關節促炎前列腺素樣介質提高痛風相關炎症驅動。',
+    mechanismDetailZh: 'Joint pro-inflammatory prostaglandin-like mediators increase gout-related inflammation drive.',
   },
   {
     id: 'e-gr-joint',
@@ -4709,7 +4709,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '糖皮質激素受體活化降低關節炎症活動。',
+    mechanismDetailZh: 'Glucocorticoid receptor activation decreases joint inflammatory activity.',
   },
   {
     id: 'e-gr-gout',
@@ -4721,7 +4721,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '糖皮質激素受體活化降低痛風相關炎症驅動。',
+    mechanismDetailZh: 'Glucocorticoid receptor activation decreases gout-related inflammatory drive.',
   },
   {
     id: 'e-gr-soft',
@@ -4733,7 +4733,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Soft tissue',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '糖皮質激素受體活化降低軟組織炎症活動。',
+    mechanismDetailZh: 'Glucocorticoid receptor activation decreases soft tissue inflammatory activity.',
   },
   {
     id: 'e-joint-ra',
@@ -4745,7 +4745,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '關節炎症下降時風濕病控制效益標記上升。',
+    mechanismDetailZh: 'When joint inflammation decreases, rheumatic disease control benefit markers increase.',
   },
   {
     id: 'e-xo-urate',
@@ -4757,7 +4757,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '黃嘌呤氧化酶促進尿酸生成。',
+    mechanismDetailZh: 'Xanthine oxidase promotes uric acid production.',
   },
   {
     id: 'e-urate-gout',
@@ -4769,8 +4769,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血清尿酸上升提高痛風相關炎症驅動。',
-    uncertaintyNoteZh: '降尿酸開始時可短暫增加急性發作；引擎無時間軸，本邊只保存長期尿酸與炎症驅動同向關係。',
+    mechanismDetailZh: 'Increased serum uric acid drives gout-related inflammation.',
+    uncertaintyNoteZh: 'Initiation of urate-lowering therapy may transiently increase acute flares; the engine lacks a timeline, so this edge only preserves the long-term co-directional relationship between uric acid and inflammation drive.',
   },
   {
     id: 'e-gout-benefit',
@@ -4782,7 +4782,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '痛風炎症驅動下降時控制效益標記上升。',
+    mechanismDetailZh: 'Decrease in gout inflammation drive increases control benefit markers.',
   },
   {
     id: 'e-dhfr-joint',
@@ -4794,8 +4794,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Joint',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '二氫葉酸還原酶受抑後關節炎症活動下降。此邊以酶活性與炎症同向表示。',
-    uncertaintyNoteZh: '甲氨蝶呤於類風濕之抗炎機制不完全等同葉酸拮抗，尚涉及腺苷等路徑。',
+    mechanismDetailZh: 'Decrease in joint inflammation activity following dihydrofolate reductase inhibition. Direction here is represented as concordant with enzyme activity and inflammation.',
+    uncertaintyNoteZh: 'The anti-inflammatory mechanism of methotrexate in rheumatoid arthritis is not entirely equivalent to folate antagonism, also involving adenosine pathways.',
   },
   {
     id: 'e-dhfr-marrow',
@@ -4807,7 +4807,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '二氫葉酸還原酶活性支持骨髓造血功能。',
+    mechanismDetailZh: 'Dihydrofolate reductase activity supports bone marrow hematopoiesis.',
   },
   {
     id: 'e-marrow-myelo',
@@ -4819,7 +4819,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '骨髓功能下降時骨髓抑制風險上升。',
+    mechanismDetailZh: 'Decreased bone marrow function increases the risk of myelosuppression.',
   },
   {
     id: 'e-coxst-pg',
@@ -4831,7 +4831,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Soft tissue',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '軟組織局部環氧合酶合成促炎介質。',
+    mechanismDetailZh: 'Soft tissue local cyclooxygenase synthesizes pro-inflammatory mediators.',
   },
   {
     id: 'e-pgst-inflam',
@@ -4843,7 +4843,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Soft tissue',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '軟組織促炎介質提高局部炎症活動。',
+    mechanismDetailZh: 'Soft tissue pro-inflammatory mediators increase local inflammatory activity.',
   },
   {
     id: 'e-soft-benefit',
@@ -4855,7 +4855,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Soft tissue',
     sourceId: 'src-curated-bone-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '軟組織炎症下降時緩解效益標記上升。',
+    mechanismDetailZh: 'Resolution benefit marker increases as soft tissue inflammation decreases.',
   },
   {
     id: 'e-h1p-allergy',
@@ -4867,7 +4867,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin and mucosa',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '外周 H1 受體活化提高過敏症狀驅動。',
+    mechanismDetailZh: 'Peripheral H1 receptor activation increases allergic symptom drive.',
   },
   {
     id: 'e-allergy-benefit',
@@ -4879,7 +4879,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin and mucosa',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '過敏症狀驅動下降時控制效益標記上升。',
+    mechanismDetailZh: 'Decreased allergy symptom drive increases control benefit marker.',
   },
   {
     id: 'e-cn-il2',
@@ -4891,7 +4891,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'T lymphocyte',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈣調神經磷酸酶促進介白素-2 相關 T 細胞活化訊號。',
+    mechanismDetailZh: 'Calcineurin promotes interleukin-2-related T-cell activation signaling.',
   },
   {
     id: 'e-il2-immune',
@@ -4903,7 +4903,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'T lymphocyte',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '介白素-2 促進適應性免疫活動。',
+    mechanismDetailZh: 'Interleukin-2 promotes adaptive immune activity.',
   },
   {
     id: 'e-impdh-immune',
@@ -4915,7 +4915,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lymphocyte',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肌苷單磷酸脫氫酶支持淋巴細胞增殖與適應性免疫活動。',
+    mechanismDetailZh: 'Inosine monophosphate dehydrogenase supports lymphocyte proliferation and adaptive immune activity.',
   },
   {
     id: 'e-purine-immune',
@@ -4927,7 +4927,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lymphocyte',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '淋巴細胞嘌呤合成支持適應性免疫活動。',
+    mechanismDetailZh: 'Lymphocyte purine synthesis supports adaptive immune activity.',
   },
   {
     id: 'e-impdh-marrow',
@@ -4939,8 +4939,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肌苷單磷酸脫氫酶活性支持骨髓造血相關核苷酸合成。',
-    uncertaintyNoteZh: '嗎替麥考酚酯之骨髓抑制程度因人而異，此邊只保存候選方向。',
+    mechanismDetailZh: 'Inosine monophosphate dehydrogenase activity supports nucleotide synthesis related to bone marrow hematopoiesis.',
+    uncertaintyNoteZh: 'The degree of myelosuppression by mycophenolate mofetil varies among individuals; only candidate directions are preserved here.',
   },
   {
     id: 'e-purine-marrow',
@@ -4952,7 +4952,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '嘌呤合成受抑可降低骨髓造血功能。',
+    mechanismDetailZh: 'Inhibition of purine synthesis can reduce bone marrow hematopoiesis.',
   },
   {
     id: 'e-immune-benefit',
@@ -4964,7 +4964,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lymphocyte',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '適應性免疫活動下降時免疫抑制治療效益標記上升。',
+    mechanismDetailZh: 'Decreased adaptive immune activity increases the benefit marker of immunosuppressive therapy.',
   },
   {
     id: 'e-immune-infection',
@@ -4976,7 +4976,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '適應性免疫活動下降時感染風險上升。',
+    mechanismDetailZh: 'Decreased adaptive immune activity increases infection risk.',
   },
   {
     id: 'e-igg-humoral',
@@ -4988,7 +4988,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '循環免疫球蛋白 G 提高體液免疫防禦。',
+    mechanismDetailZh: 'Circulating immunoglobulin G enhances humoral immune defense.',
   },
   {
     id: 'e-humoral-infection',
@@ -5000,8 +5000,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '體液免疫防禦上升時感染風險下降。此邊只保存抗體補充方向。',
-    uncertaintyNoteZh: '高劑量免疫球蛋白之免疫調節機制屬多因素，未以本邊表達。',
+    mechanismDetailZh: 'Increased humoral immune defense decreases infection risk. This edge only retains antibody supplementation direction.',
+    uncertaintyNoteZh: 'Multifactorial immunomodulatory mechanisms of high-dose immunoglobulin are not represented by this edge.',
   },
   {
     id: 'e-humoral-benefit',
@@ -5013,7 +5013,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-allergy-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '體液免疫防禦上升時抗體補充效益標記上升。',
+    mechanismDetailZh: 'Increased antibody supplementation benefit marker when humoral immune defense increases.',
   },
   {
     id: 'e-pbp-wall',
@@ -5025,7 +5025,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterial cell wall',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '青黴素結合蛋白參與肽聚醣交聯，維持細菌細胞壁完整性。',
+    mechanismDetailZh: 'Penicillin-binding proteins participate in peptidoglycan cross-linking to maintain bacterial cell wall integrity.',
   },
   {
     id: 'e-wall-bactvia',
@@ -5037,7 +5037,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterium',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細菌細胞壁完整性支持細菌存活能力。',
+    mechanismDetailZh: 'Bacterial cell wall integrity supports bacterial viability.',
   },
   {
     id: 'e-30s-prot',
@@ -5049,7 +5049,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterial ribosome',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細菌 30S 核糖體亞基支持蛋白質合成。',
+    mechanismDetailZh: 'Bacterial 30S ribosomal subunit supports protein synthesis.',
   },
   {
     id: 'e-prot-bactvia',
@@ -5061,7 +5061,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterium',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細菌蛋白質合成支持細菌存活能力。',
+    mechanismDetailZh: 'Bacterial protein synthesis supports bacterial viability.',
   },
   {
     id: 'e-gyr-dna',
@@ -5073,7 +5073,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterial nucleoid',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'DNA 旋轉酶支持細菌 DNA 複製。',
+    mechanismDetailZh: 'DNA gyrase supports bacterial DNA replication.',
   },
   {
     id: 'e-dna-bactvia',
@@ -5085,7 +5085,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterium',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細菌 DNA 複製支持細菌存活能力。',
+    mechanismDetailZh: 'Bacterial DNA replication supports bacterial viability.',
   },
   {
     id: 'e-bactvia-benefit',
@@ -5097,7 +5097,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bacterium',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細菌存活能力下降時，細菌感染控制效益標記上升。',
+    mechanismDetailZh: 'Decreased bacterial viability increases the marker of bacterial infection control efficacy.',
   },
   {
     id: 'e-vdnapol-genome',
@@ -5109,7 +5109,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Herpesvirus-infected cell',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '疱疹病毒 DNA 聚合酶支持病毒基因組合成。',
+    mechanismDetailZh: 'Herpes virus DNA polymerase supports viral genome synthesis.',
   },
   {
     id: 'e-vrt-genome',
@@ -5121,7 +5121,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Retrovirus-infected cell',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '病毒逆轉錄酶支持病毒 DNA 合成。',
+    mechanismDetailZh: 'Viral reverse transcriptase supports viral DNA synthesis.',
   },
   {
     id: 'e-genome-vrepl',
@@ -5133,7 +5133,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Virus',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '病毒基因組合成支持病毒複製。',
+    mechanismDetailZh: 'Viral genome synthesis supports viral replication.',
   },
   {
     id: 'e-na-release',
@@ -5145,7 +5145,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Influenza-infected cell',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '神經氨酸酶支持流感病毒顆粒釋放。',
+    mechanismDetailZh: 'Neuraminidase supports influenza virus particle release.',
   },
   {
     id: 'e-release-vrepl',
@@ -5157,7 +5157,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Influenza',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '病毒顆粒釋放支持流感病毒傳播與複製能力。',
+    mechanismDetailZh: 'Viral particle release supports influenza virus transmission and replication capacity.',
   },
   {
     id: 'e-vrepl-benefit',
@@ -5169,7 +5169,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Virus',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '病毒複製下降時，病毒感染控制效益標記上升。',
+    mechanismDetailZh: 'Biomarker of viral infection control efficacy increases as viral replication decreases.',
   },
   {
     id: 'e-ergo-membrane',
@@ -5181,7 +5181,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Fungal membrane',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '麥角固醇維持真菌細胞膜完整性。此邊重用既有真菌細胞膜完整性節點。',
+    mechanismDetailZh: 'Ergosterol maintains fungal cell membrane integrity (reusing existing fungal cell membrane integrity node).',
   },
   {
     id: 'e-glucan-wall',
@@ -5193,7 +5193,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Fungal cell wall',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'β-葡聚糖合成酶維持真菌細胞壁完整性。',
+    mechanismDetailZh: 'β-glucan synthase maintains fungal cell wall integrity.',
   },
   {
     id: 'e-membrane-fungalbenefit',
@@ -5205,7 +5205,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Fungus',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '真菌細胞膜完整性下降時，真菌感染控制效益標記上升。既有陰道念珠菌控制路徑保持不變。',
+    mechanismDetailZh: 'When fungal cell membrane integrity decreases, fungal infection control benefit markers increase. Existing vaginal candidiasis control pathway remains unchanged.',
   },
   {
     id: 'e-wall-fungalbenefit',
@@ -5217,7 +5217,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Fungus',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '真菌細胞壁完整性下降時，真菌感染控制效益標記上升。',
+    mechanismDetailZh: 'When fungal cell wall integrity decreases, fungal infection control benefit markers increase.',
   },
   {
     id: 'e-haem-protvia',
@@ -5229,7 +5229,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasmodium',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血紅素聚合解毒支持瘧原蟲存活能力。',
+    mechanismDetailZh: 'Hemoglobin polymerization detoxification supports Plasmodium survival capacity.',
   },
   {
     id: 'e-artemisinin-protvia',
@@ -5241,7 +5241,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasmodium',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '青蒿素類在瘧原蟲內活化上升時，原蟲存活能力下降。',
+    mechanismDetailZh: 'Increased activation of artemisinins within Plasmodium decreases parasite survival.',
   },
   {
     id: 'e-protvia-benefit',
@@ -5253,7 +5253,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Protozoon',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '原蟲存活能力下降時，原蟲感染控制效益標記上升。',
+    mechanismDetailZh: 'Decreased protozoan survival increases the protozoan infection control benefit marker.',
   },
   {
     id: 'e-tubulin-mt',
@@ -5265,7 +5265,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Helminth cytoskeleton',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'β-微管蛋白支持蠕蟲微管功能。',
+    mechanismDetailZh: 'β-tubulin supports helminth microtubule function.',
   },
   {
     id: 'e-mt-helmvia',
@@ -5277,7 +5277,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Helminth',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '微管功能支持蠕蟲存活能力。',
+    mechanismDetailZh: 'Microtubule function supports helminth survival capability.',
   },
   {
     id: 'e-glucl-helmvia',
@@ -5289,7 +5289,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Helminth',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '穀氨酸門控氯通道被激動後，蟲體麻痺，存活能力下降。',
+    mechanismDetailZh: 'Glutamate-gated chloride channel agonism causes parasite paralysis and reduced survival.',
   },
   {
     id: 'e-ca-helmvia',
@@ -5301,7 +5301,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Helminth',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '體被鈣通透性上升後，蟲體麻痺，存活能力下降。',
+    mechanismDetailZh: 'Increased integumentary calcium permeability leads to parasite paralysis and decreased survival.',
   },
   {
     id: 'e-helmvia-benefit',
@@ -5313,7 +5313,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Helminth',
     sourceId: 'src-curated-antiinfective-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '蠕蟲存活能力下降時，蠕蟲感染控制效益標記上升。',
+    mechanismDetailZh: 'Biomarker of helminth infection control efficacy increases upon decreased worm viability.',
   },
   {
     id: 'e-ts-dnasyn',
@@ -5325,7 +5325,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胸苷酸合成酶支持腫瘤細胞 DNA 合成。',
+    mechanismDetailZh: 'Thymidylate synthase supports tumor cell DNA synthesis.',
   },
   {
     id: 'e-alkyl-dnasyn',
@@ -5337,8 +5337,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'DNA 烷化上升時，腫瘤細胞 DNA 合成下降。',
-    uncertaintyNoteZh: '環磷酰胺須經肝活化，引擎不能表達前藥轉換與代謝差異。',
+    mechanismDetailZh: 'Increased DNA alkylation decreases tumor cell DNA synthesis.',
+    uncertaintyNoteZh: 'Cyclophosphamide requires hepatic activation; the engine cannot express prodrug conversion and metabolic differences.',
   },
   {
     id: 'e-dnasyn-division',
@@ -5350,7 +5350,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'DNA 合成支持腫瘤細胞分裂。',
+    mechanismDetailZh: 'DNA synthesis supports tumor cell division.',
   },
   {
     id: 'e-topo2-division',
@@ -5362,7 +5362,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '拓撲異構酶 II 支持腫瘤細胞分裂所需之 DNA 拓撲調控。',
+    mechanismDetailZh: 'Topoisomerase II supports the DNA topological regulation required for tumor cell division.',
   },
   {
     id: 'e-division-via',
@@ -5374,7 +5374,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '細胞分裂支持腫瘤細胞存活能力。此變數不是腫瘤負荷。',
+    mechanismDetailZh: 'Cell division supports tumor cell viability. This variable is not tumor burden.',
   },
   {
     id: 'e-via-cytobenefit',
@@ -5386,7 +5386,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Tumour',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腫瘤細胞存活能力下降時，細胞毒治療控制效益標記上升。',
+    mechanismDetailZh: 'When tumor cell viability decreases, the cytotoxicity treatment control benefit marker increases.',
   },
   {
     id: 'e-ts-marrow',
@@ -5398,7 +5398,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '胸苷酸合成酶活性支持骨髓造血所需之核苷酸合成。此邊重用既有骨髓功能節點。',
+    mechanismDetailZh: 'Thymidylate synthase activity supports nucleotide synthesis required for bone marrow hematopoiesis, reusing existing bone marrow function nodes.',
   },
   {
     id: 'e-topo2-marrow',
@@ -5410,8 +5410,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '拓撲異構酶 II 活性支持骨髓增殖細胞之 DNA 拓撲調控。',
-    uncertaintyNoteZh: '骨髓抑制程度因藥物與劑量而異，此邊只保存候選方向。',
+    mechanismDetailZh: 'Topoisomerase II activity supports DNA topological regulation in myeloproliferative cells.',
+    uncertaintyNoteZh: 'Degree of myelosuppression varies by drug and dosage; only candidate direction is stored here.',
   },
   {
     id: 'e-alkyl-marrow',
@@ -5423,7 +5423,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'DNA 烷化上升時，骨髓造血功能下降。',
+    mechanismDetailZh: 'Increased DNA alkylation decreases bone marrow hematopoietic function.',
   },
   {
     id: 'e-arom-btoe',
@@ -5435,7 +5435,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Breast tissue',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '芳香化酶提高乳腺組織局部雌激素供應。',
+    mechanismDetailZh: 'Aromatase increases local estrogen supply in breast tissue.',
   },
   {
     id: 'e-btoe-ersig',
@@ -5447,7 +5447,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hormone-sensitive tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '乳腺組織雌激素供應提高腫瘤雌激素受體訊號。',
+    mechanismDetailZh: 'Increased estrogen supply in breast tissue enhances tumor estrogen receptor signaling.',
   },
   {
     id: 'e-ter-ersig',
@@ -5459,7 +5459,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hormone-sensitive tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腫瘤雌激素受體活化提高受體訊號。',
+    mechanismDetailZh: 'Tumor estrogen receptor activation increases receptor signaling.',
   },
   {
     id: 'e-ersig-oedrive',
@@ -5471,8 +5471,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hormone-sensitive tumour',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腫瘤雌激素受體訊號支持雌激素依賴性腫瘤生長驅動。',
-    uncertaintyNoteZh: '只適用於雌激素受體陽性情境；引擎沒有受體狀態欄位。',
+    mechanismDetailZh: 'Tumor estrogen receptor signaling supports estrogen-dependent tumor growth drive.',
+    uncertaintyNoteZh: 'Applicable only to estrogen receptor-positive contexts; the engine lacks a receptor status field.',
   },
   {
     id: 'e-oedrive-benefit',
@@ -5484,7 +5484,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hormone-sensitive tumour',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雌激素依賴性腫瘤驅動下降時，控制效益標記上升。',
+    mechanismDetailZh: 'Benefit biomarker increases when estrogen-dependent tumor drive decreases.',
   },
   {
     id: 'e-ar-arsig',
@@ -5496,7 +5496,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Androgen-sensitive tumour cell',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雄激素受體活化提高下游訊號。',
+    mechanismDetailZh: 'Androgen receptor activation increases downstream signaling.',
   },
   {
     id: 'e-arsig-ardrive',
@@ -5508,7 +5508,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Androgen-sensitive tumour',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雄激素受體訊號支持雄激素依賴性腫瘤生長驅動。',
+    mechanismDetailZh: 'Androgen receptor signaling supports androgen-dependent tumor growth drive.',
   },
   {
     id: 'e-ardrive-benefit',
@@ -5520,7 +5520,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Androgen-sensitive tumour',
     sourceId: 'src-curated-oncology-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '雄激素依賴性腫瘤驅動下降時，控制效益標記上升。',
+    mechanismDetailZh: 'Benefit biomarker increases when androgen-dependent tumor drive decreases.',
   },
 
   // === EYE-ENT LIBRARY BATCH 3 ===
@@ -5534,7 +5534,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ciliary body',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '睫狀體 β 受體活化支持房水生成。',
+    mechanismDetailZh: 'Ciliary body beta receptor activation supports aqueous humor production.',
   },
   {
     id: 'e-cacb-aq',
@@ -5546,7 +5546,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ciliary epithelium',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '睫狀上皮碳酸酐酶支持房水生成。',
+    mechanismDetailZh: 'Ciliary epithelium carbonic anhydrase supports aqueous humor production.',
   },
   {
     id: 'e-aq-iop',
@@ -5558,7 +5558,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Eye',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '房水生成下降時，眼內壓傾向下降。',
+    mechanismDetailZh: 'Reduced aqueous humor production tends to decrease intraocular pressure.',
   },
   {
     id: 'e-fp-outflow',
@@ -5570,7 +5570,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Uveoscleral pathway',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '葡萄膜鞏膜途徑 FP 受體激動提高房水流出。',
+    mechanismDetailZh: 'Uveoscleral pathway FP receptor agonism increases aqueous humor outflow.',
   },
   {
     id: 'e-outflow-iop',
@@ -5582,7 +5582,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Eye',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '葡萄膜鞏膜流出提高時，眼內壓傾向下降。',
+    mechanismDetailZh: 'When uveoscleral outflow increases, intraocular pressure tends to decrease.',
   },
   {
     id: 'e-iop-benefit',
@@ -5594,7 +5594,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Eye',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '眼內壓下降時，青光眼控制效益標記上升。',
+    mechanismDetailZh: 'Glaucoma control benefit marker increases as intraocular pressure decreases.',
   },
   {
     id: 'e-car-bicarb',
@@ -5606,7 +5606,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Renal tubule',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腎小管碳酸酐酶支持碳酸氫鹽重吸收。抑制後血漿碳酸氫鹽傾向下降。',
+    mechanismDetailZh: 'Tubular carbonic anhydrase supports bicarbonate reabsorption. Inhibition tends to decrease plasma bicarbonate.',
   },
   {
     id: 'e-bicarb-acidosis',
@@ -5618,7 +5618,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血漿碳酸氫鹽下降時，代謝性酸中毒風險上升。',
+    mechanismDetailZh: 'Decreased plasma bicarbonate increases metabolic acidosis risk.',
   },
   {
     id: 'e-moc-sphincter',
@@ -5630,7 +5630,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Iris',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '眼部毒蕈鹼受體活化提高瞳孔括約肌張力。',
+    mechanismDetailZh: 'Ocular muscarinic receptor activation increases sphincter pupillae tone.',
   },
   {
     id: 'e-sphincter-pupil',
@@ -5642,7 +5642,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Iris',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '瞳孔括約肌張力下降時，瞳孔直徑上升。',
+    mechanismDetailZh: 'Decreased sphincter pupillae tone leads to increased pupil diameter.',
   },
   {
     id: 'e-a1iris-pupil',
@@ -5654,7 +5654,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Iris dilator',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '虹膜開大肌 α1 受體激動提高瞳孔直徑。',
+    mechanismDetailZh: 'Iris dilator muscle alpha-1 receptor agonism increases pupil diameter.',
   },
   {
     id: 'e-pupil-mydriasis',
@@ -5666,7 +5666,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Iris',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '瞳孔直徑上升時，散瞳效益標記上升。',
+    mechanismDetailZh: 'Mydriatic efficacy marker increases as pupil diameter increases.',
   },
   {
     id: 'e-moc-ciliary',
@@ -5678,7 +5678,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ciliary body',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '眼部毒蕈鹼受體活化提高睫狀肌張力。',
+    mechanismDetailZh: 'Ocular muscarinic receptor activation increases ciliary muscle tone.',
   },
   {
     id: 'e-ciliary-accom',
@@ -5690,7 +5690,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ciliary body / lens',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '睫狀肌張力支持晶狀體調節。',
+    mechanismDetailZh: 'Ciliary muscle tone supports lens accommodation.',
   },
   {
     id: 'e-accom-cyclo',
@@ -5702,7 +5702,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ciliary body',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '調節力下降時，睫狀肌麻痺效益標記上升。',
+    mechanismDetailZh: 'Cycloplegic benefit marker increases when accommodation decreases.',
   },
   {
     id: 'e-anasal-cong',
@@ -5714,7 +5714,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nasal mucosa',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鼻黏膜 α 受體激動使黏膜血管收縮，鼻塞傾向下降。',
+    mechanismDetailZh: 'Nasal mucosal alpha-receptor agonism causes mucosal vasoconstriction and decreases nasal congestion tendency.',
   },
   {
     id: 'e-cong-relief',
@@ -5726,7 +5726,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nasal mucosa',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鼻黏膜充血下降時，鼻塞緩解效益標記上升。',
+    mechanismDetailZh: 'Decreased nasal mucosal congestion increases the nasal congestion relief efficacy marker.',
   },
   {
     id: 'e-grnasal-ninflam',
@@ -5738,7 +5738,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nasal mucosa',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鼻黏膜糖皮質激素受體活化降低鼻黏膜炎症。',
+    mechanismDetailZh: 'Nasal mucosal glucocorticoid receptor activation reduces nasal mucosal inflammation.',
   },
   {
     id: 'e-ninflam-rhinitis',
@@ -5750,7 +5750,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Nasal mucosa',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鼻黏膜炎症下降時，過敏性鼻炎控制效益標記上升。',
+    mechanismDetailZh: 'Decreased nasal mucosal inflammation increases the allergic rhinitis control efficacy marker.',
   },
   {
     id: 'e-vegf-vegfr',
@@ -5762,7 +5762,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ocular endothelium',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'VEGF-A 活化 VEGF 受體訊號。',
+    mechanismDetailZh: 'VEGF-A activates VEGF receptor signaling.',
   },
   {
     id: 'e-vegfr-cnv',
@@ -5774,7 +5774,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Choroid / macula',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'VEGF 受體訊號支持脈絡膜新生血管驅動。',
+    mechanismDetailZh: 'VEGF receptor signaling supports choroidal neovascularization driving.',
   },
   {
     id: 'e-cnv-benefit',
@@ -5786,7 +5786,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Macula',
     sourceId: 'src-curated-eyeent-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '脈絡膜新生血管驅動下降時，控制效益標記上升。',
+    mechanismDetailZh: 'Decreased choroidal neovascularization drive increases control efficacy markers.',
   },
   {
     id: 'e-grskin-sinflam',
@@ -5798,7 +5798,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '皮膚糖皮質激素受體活化降低皮膚炎症活動。',
+    mechanismDetailZh: 'Activation of cutaneous glucocorticoid receptors reduces skin inflammation activity.',
   },
   {
     id: 'e-cns-sinflam',
@@ -5810,7 +5810,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '皮膚局部鈣調神經磷酸酶活性支持皮膚炎症活動。',
+    mechanismDetailZh: 'Skin-local calcineurin activity supports skin inflammatory activity.',
   },
   {
     id: 'e-il17-il17r',
@@ -5822,7 +5822,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '介白素-17A 活化 IL-17 受體訊號。',
+    mechanismDetailZh: 'Interleukin-17A activates IL-17 receptor signaling.',
   },
   {
     id: 'e-il17r-sinflam',
@@ -5834,7 +5834,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'IL-17 受體訊號提高皮膚炎症活動。',
+    mechanismDetailZh: 'IL-17 receptor signaling enhances skin inflammatory activity.',
   },
   {
     id: 'e-sinflam-eczema',
@@ -5846,7 +5846,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '皮膚炎症下降時，濕疹控制效益標記上升。',
+    mechanismDetailZh: 'As skin inflammation decreases, the eczema control benefit marker increases.',
   },
   {
     id: 'e-sinflam-pso',
@@ -5858,7 +5858,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Skin',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '皮膚炎症下降時，銀屑病控制效益標記上升。',
+    mechanismDetailZh: 'As skin inflammation decreases, the psoriasis control benefit marker increases.',
   },
   {
     id: 'e-vdrs-kprolif',
@@ -5870,7 +5870,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Epidermis',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '角質形成細胞維生素 D 受體活化降低角質形成細胞增殖。',
+    mechanismDetailZh: 'Keratinocyte vitamin D receptor activation reduces keratinocyte proliferation.',
   },
   {
     id: 'e-kprolif-pso',
@@ -5882,7 +5882,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Epidermis',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '角質形成細胞增殖下降時，銀屑病控制效益標記上升。',
+    mechanismDetailZh: 'Psoriasis control benefit marker increases when keratinocyte proliferation decreases.',
   },
   {
     id: 'e-rar-fhk',
@@ -5894,7 +5894,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pilosebaceous unit',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '視黃酸受體激動降低毛囊角化異常。',
+    mechanismDetailZh: 'Retinoic acid receptor agonism reduces abnormal follicular keratinization.',
   },
   {
     id: 'e-rar-sebum',
@@ -5906,7 +5906,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Sebaceous gland',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '視黃酸受體激動降低皮脂腺活動。',
+    mechanismDetailZh: 'Retinoic acid receptor agonism reduces sebaceous gland activity.',
   },
   {
     id: 'e-fhk-acne',
@@ -5918,7 +5918,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Pilosebaceous unit',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '毛囊角化異常下降時，痤瘡控制效益標記上升。',
+    mechanismDetailZh: 'When follicular keratosis abnormality decreases, the acne control benefit marker increases.',
   },
   {
     id: 'e-sebum-acne',
@@ -5930,7 +5930,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Sebaceous gland',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '皮脂腺活動下降時，痤瘡控制效益標記上升。',
+    mechanismDetailZh: 'When sebaceous gland activity decreases, acne control benefit marker increases.',
   },
   {
     id: 'e-grocular-oinflam',
@@ -5942,7 +5942,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ocular surface',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '眼表糖皮質激素受體活化降低眼表炎症。',
+    mechanismDetailZh: 'Ocular surface glucocorticoid receptor activation reduces ocular surface inflammation.',
   },
   {
     id: 'e-h1oc-oinflam',
@@ -5954,7 +5954,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ocular surface',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '眼表 H1 受體活化提高眼表炎症活動。',
+    mechanismDetailZh: 'Ocular surface H1 receptor activation increases ocular surface inflammatory activity.',
   },
   {
     id: 'e-oinflam-benefit',
@@ -5966,7 +5966,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Ocular surface',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '眼表炎症下降時，控制效益標記上升。',
+    mechanismDetailZh: 'Control benefit marker increases when ocular surface inflammation decreases.',
   },
   {
     id: 'e-gtnanal-tone',
@@ -5978,7 +5978,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Internal anal sphincter',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肛門內括約肌硝酸酯生物活化後降低括約肌張力。',
+    mechanismDetailZh: 'Decreased sphincter tone following internal anal sphincter nitrate bioactivation.',
   },
   {
     id: 'e-tone-fissure',
@@ -5990,7 +5990,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Internal anal sphincter',
     sourceId: 'src-curated-skin-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肛門內括約肌張力下降時，肛裂緩解效益標記上升。',
+    mechanismDetailZh: 'Increased anal fissure relief efficacy marker upon decreased internal anal sphincter tone.',
   },
 
   // === NUTRITION-BLOOD LIBRARY BATCH 3 ===
@@ -6004,7 +6004,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '可供紅系造血使用之鐵增加時，紅系造血活動上升。',
+    mechanismDetailZh: 'As iron available for erythropoiesis increases, erythropoiesis activity rises.',
   },
   {
     id: 'e-folate-eryth',
@@ -6016,7 +6016,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '葉酸支持紅系核苷酸合成時，紅系造血活動上升。',
+    mechanismDetailZh: 'When folate supports erythroid nucleotide synthesis, erythropoietic activity increases.',
   },
   {
     id: 'e-cbl-eryth',
@@ -6028,7 +6028,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鈷胺支持紅系核苷酸合成時，紅系造血活動上升。',
+    mechanismDetailZh: 'When cobalamin supports erythroid nucleotide synthesis, erythroid hematopoiesis increases.',
   },
   {
     id: 'e-epor-eryth',
@@ -6040,7 +6040,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '紅細胞生成素受體活化支持紅系造血活動。',
+    mechanismDetailZh: 'Erythropoietin receptor activation supports erythropoiesis.',
   },
   {
     id: 'e-eryth-anaemia',
@@ -6052,7 +6052,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '紅系造血活動上升時，貧血控制效益標記上升。',
+    mechanismDetailZh: 'Increased erythropoiesis increases the marker of anemia control benefit.',
   },
   {
     id: 'e-phd-hif',
@@ -6064,7 +6064,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '脯氨醯羥化酶促進低氧誘導因子降解；酶活性下降時低氧誘導因子穩定程度上升。',
+    mechanismDetailZh: 'Prolyl hydroxylase promotes HIF degradation; decreased enzyme activity increases HIF stability.',
   },
   {
     id: 'e-hif-epo',
@@ -6076,7 +6076,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '低氧誘導因子穩定後促進內源性紅細胞生成素生成。',
+    mechanismDetailZh: 'Stabilization of hypoxia-inducible factor promotes endogenous erythropoietin production.',
   },
   {
     id: 'e-epo-epor',
@@ -6088,7 +6088,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Erythroid progenitor',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '內源性紅細胞生成素激動紅系祖細胞受體。',
+    mechanismDetailZh: 'Endogenous erythropoietin stimulates erythroid progenitor cell receptors.',
   },
   {
     id: 'e-chel-ironburden',
@@ -6100,7 +6100,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '鐵螯合增加時，組織鐵負荷下降。',
+    mechanismDetailZh: 'Tissue iron burden decreases when iron chelation increases.',
   },
   {
     id: 'e-ironburden-overload',
@@ -6112,7 +6112,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Systemic',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '組織鐵負荷下降時，鐵過載控制效益標記上升。',
+    mechanismDetailZh: 'When tissue iron load decreases, the iron overload control efficacy marker increases.',
   },
   {
     id: 'e-gcsfr-neut',
@@ -6124,7 +6124,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '粒細胞集落刺激因子受體活化支持中性粒細胞生成。',
+    mechanismDetailZh: 'Granulocyte colony-stimulating factor receptor activation supports neutrophil production.',
   },
   {
     id: 'e-neut-recover',
@@ -6136,7 +6136,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '中性粒細胞生成上升時，恢復效益標記上升。',
+    mechanismDetailZh: 'Increased neutrophil production increases recovery benefit markers.',
   },
   {
     id: 'e-tpor-plt',
@@ -6148,7 +6148,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血小板生成素受體活化支持血小板生成。',
+    mechanismDetailZh: 'Thrombopoietin receptor activation supports thrombopoiesis.',
   },
   {
     id: 'e-plt-tcp',
@@ -6160,7 +6160,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血小板生成上升時，血小板減少控制效益標記上升。',
+    mechanismDetailZh: 'When platelet production increases, the platelet reduction control benefit marker increases.',
   },
   {
     id: 'e-mega-thrombocy',
@@ -6172,7 +6172,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '巨核細胞成熟支持血小板過多驅動。',
+    mechanismDetailZh: 'Megakaryocyte maturation supporting thrombocytosis driver.',
   },
   {
     id: 'e-thrombocy-benefit',
@@ -6184,7 +6184,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Bone marrow',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '血小板過多驅動下降時，控制效益標記上升。',
+    mechanismDetailZh: 'When thrombocytosis drive decreases, the control benefit marker increases.',
   },
   {
     id: 'e-vkf-benefit',
@@ -6196,7 +6196,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Plasma',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '維他命 K 依賴凝血因子活性上升時，支持效益標記上升。此邊重用既有凝血因子節點。',
+    mechanismDetailZh: 'Increased vitamin K-dependent coagulation factor activity supports increased benefit markers, reusing existing coagulation factor nodes.',
   },
   {
     id: 'e-vdr-ica',
@@ -6208,7 +6208,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '全身維生素 D 受體活化提高腸道鈣吸收。',
+    mechanismDetailZh: 'Systemic vitamin D receptor activation increases intestinal calcium absorption.',
   },
   {
     id: 'e-ica-ca',
@@ -6220,8 +6220,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Intestine',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '腸道鈣吸收增加時，血鈣定性方向上升。此邊重用既有血鈣節點。',
-    uncertaintyNoteZh: '血鈣上升幅度取決於維生素 D 狀態、腎功能與副甲狀腺素，引擎不能表達這些條件。',
+    mechanismDetailZh: 'Qualitative direction of blood calcium increases when intestinal calcium absorption increases. This edge reuses existing blood calcium node.',
+    uncertaintyNoteZh: 'Magnitude of blood calcium increase depends on vitamin D status, renal function, and parathyroid hormone, which cannot be expressed by the engine.',
   },
   {
     id: 'e-lfrtk-lfb',
@@ -6233,7 +6233,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lung fibroblast',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺纖維母細胞受體酪氨酸激酶訊號支持纖維母細胞活動。',
+    mechanismDetailZh: 'Pulmonary fibroblast receptor tyrosine kinase signaling supports fibroblast activity.',
   },
   {
     id: 'e-lfb-pfd',
@@ -6245,7 +6245,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lung interstitium',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺纖維母細胞活動上升時，肺纖維化驅動上升。',
+    mechanismDetailZh: 'Pulmonary fibrosis driver increases when pulmonary fibroblast activity increases.',
   },
   {
     id: 'e-pfd-benefit',
@@ -6257,7 +6257,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lung interstitium',
     sourceId: 'src-curated-nutrition-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺纖維化驅動下降時，控制效益標記上升。',
+    mechanismDetailZh: 'Control benefit biomarker increases when pulmonary fibrosis driver decreases.',
   },
 
   // === OXYGEN LIBRARY PATH ===
@@ -6271,8 +6271,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Lung',
     sourceId: 'src-curated-oxygen-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺泡氧上升時，動脈血氧定性方向上升。',
-    uncertaintyNoteZh: '此邊只傳遞上升方向。幅度限制由另行標示的限制邊處理，不把限制寫成相反方向。',
+    mechanismDetailZh: 'When alveolar oxygen increases, arterial blood oxygen qualitatively increases.',
+    uncertaintyNoteZh: 'This edge transmits only the upward direction. Magnitude limitations are handled by separately labeled limit edges, without converting limits into opposite directions.',
   },
   {
     id: 'e-artox-benefit',
@@ -6284,7 +6284,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Arterial blood',
     sourceId: 'src-curated-oxygen-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '動脈血氧上升時，低氧緩解效益標記上升。',
+    mechanismDetailZh: 'Increased arterial blood oxygen increases the marker of hypoxia relief benefit.',
   },
   {
     id: 'e-alvox-hbbind',
@@ -6296,7 +6296,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Blood',
     sourceId: 'src-curated-oxygen-library',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肺泡氧上升時，血紅蛋白結合氧之定性方向上升。',
+    mechanismDetailZh: 'When alveolar oxygen increases, hemoglobin oxygen binding qualitatively increases.',
   },
   {
     id: 'e-hbbind-co2carry',
@@ -6312,10 +6312,10 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下啟用血紅蛋白氧結合與二氧化碳攜帶之反向關係；無此情境或未指定時不傳遞。',
+      noteZh: 'Enable the inverse relationship between hemoglobin oxygen binding and carbon dioxide carriage only in the context of chronic obstructive pulmonary disease (present); do not transmit if absent or unspecified.',
     },
-    mechanismDetailZh: '血紅蛋白結合氧上升時，二氧化碳攜帶定性方向下降。',
-    uncertaintyNoteZh: '此關係本身不限於慢性阻塞性肺病；本圖只在該情境下保留其對動脈二氧化碳之臨床路徑。',
+    mechanismDetailZh: 'Increased hemoglobin-oxygen binding decreases the qualitative trend of CO2 transport.',
+    uncertaintyNoteZh: 'This relationship is not limited to COPD; this diagram only retains its clinical pathway for arterial carbon dioxide in this context.',
   },
   {
     id: 'e-co2carry-artco2',
@@ -6331,10 +6331,10 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下，把二氧化碳攜帶下降連到動脈二氧化碳上升。',
+      noteZh: 'Connect decreased carbon dioxide carriage to increased arterial carbon dioxide only in the context of chronic obstructive pulmonary disease (present).',
     },
-    mechanismDetailZh: '血紅蛋白二氧化碳攜帶下降時，動脈血二氧化碳定性方向上升。',
-    uncertaintyNoteZh: '無慢性阻塞性肺病時通氣代償能否抵消此方向，引擎不能另行表達。',
+    mechanismDetailZh: 'Decreased hemoglobin CO2 transport leads to increased arterial CO2 qualitative trend.',
+    uncertaintyNoteZh: 'Whether ventilatory compensation can offset this direction in the absence of chronic obstructive pulmonary disease cannot be separately expressed by the engine.',
   },
   {
     id: 'e-alvox-hpv',
@@ -6350,9 +6350,9 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下啟用肺泡氧減弱缺氧性肺血管收縮之路徑。',
+      noteZh: 'Enable the pathway of alveolar oxygen attenuating hypoxic pulmonary vasoconstriction only in the context of chronic obstructive pulmonary disease (present).',
     },
-    mechanismDetailZh: '肺泡氧上升時，缺氧性肺血管收縮定性方向下降。',
+    mechanismDetailZh: 'When alveolar oxygen increases, hypoxic pulmonary vasoconstriction qualitatively decreases.',
   },
   {
     id: 'e-hpv-shunt',
@@ -6368,9 +6368,9 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下，把缺氧性肺血管收縮減弱連到肺內分流上升。',
+      noteZh: 'Connect weakened hypoxic pulmonary vasoconstriction to increased intrapulmonary shunt only in the context of chronic obstructive pulmonary disease (present).',
     },
-    mechanismDetailZh: '缺氧性肺血管收縮減弱時，低通氣肺單位血流相對增加，肺內分流定性方向上升。',
+    mechanismDetailZh: 'Attenuation of hypoxic pulmonary vasoconstriction relatively increases blood flow in hypoventilating lung units, qualitatively increasing intrapulmonary shunt direction.',
   },
   {
     id: 'e-shunt-artco2',
@@ -6386,9 +6386,9 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下，把肺內分流上升連到動脈二氧化碳上升。',
+      noteZh: 'Connect increased intrapulmonary shunt to increased arterial carbon dioxide only in the context of chronic obstructive pulmonary disease (present).',
     },
-    mechanismDetailZh: '肺內分流與通氣血流配合失衡上升時，動脈血二氧化碳定性方向上升。',
+    mechanismDetailZh: 'When intrapulmonary shunt and ventilation-perfusion mismatch increase, arterial blood carbon dioxide qualitatively increases.',
   },
   {
     id: 'e-shunt-artox-limit',
@@ -6405,10 +6405,10 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下，把肺內分流上升作為動脈血氧升幅限制。',
+      noteZh: 'Treat increased intrapulmonary shunt as a limitation on arterial blood oxygen increase only in the context of chronic obstructive pulmonary disease (present).',
     },
-    mechanismDetailZh: '肺內分流上升時，動脈血氧仍可上升，但升幅受限。此限制不當作相反方向輸入。',
-    uncertaintyNoteZh: '不保存分流分數或動脈氧分壓數值，故只標示升幅受限，不計算受限後的數值。',
+    mechanismDetailZh: 'When intrapulmonary shunt increases, arterial blood oxygen can still increase, but the magnitude is limited. This limitation is not treated as a reverse directional input.',
+    uncertaintyNoteZh: 'Shunt fraction or arterial partial pressure of oxygen values are not preserved; only limited increase is indicated without calculating the restricted value.',
   },
   {
     id: 'e-artco2-risk',
@@ -6424,9 +6424,9 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
       contextKey: 'copd',
       allowedValues: ['present'],
       unmetBehavior: 'inactive',
-      noteZh: '僅於慢性阻塞性肺病（present）情境下啟用二氧化碳瀦留風險標記。',
+      noteZh: 'Enable CO2 retention risk marker only in the context of chronic obstructive pulmonary disease (present).',
     },
-    mechanismDetailZh: '動脈血二氧化碳上升時，瀦留風險標記上升。',
+    mechanismDetailZh: 'Increased retention risk marker when arterial blood carbon dioxide rises.',
   },
   {
     id: 'e-cyp2c19-clop-activation',
@@ -6439,7 +6439,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'CYP2C19 活性支持前藥活化步驟。',
+    mechanismDetailZh: 'CYP2C19 activity supports prodrug activation.',
   },
   {
     id: 'e-clop-activation-metabolite',
@@ -6451,7 +6451,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '活化步驟提高活性代謝物量。',
+    mechanismDetailZh: 'Activation step increases active metabolite levels.',
   },
   {
     id: 'e-clop-active-p2y12',
@@ -6463,7 +6463,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Platelet',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '活性代謝物拮抗血小板 P2Y12。作用變弱仍是拮抗，不是轉為促進。',
+    mechanismDetailZh: 'Active metabolite antagonizes platelet P2Y12. Weakened effect remains antagonism, not agonism.',
   },
   {
     id: 'e-cyp2c19-oxidative-clearance',
@@ -6476,7 +6476,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'CYP2C19 活性支持氧化清除步驟。',
+    mechanismDetailZh: 'CYP2C19 activity supports oxidative clearance.',
   },
   {
     id: 'e-omeprazole-cyp2c19-clearance',
@@ -6488,7 +6488,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'CYP2C19 清除步驟降低 omeprazole 暴露。基線清除不把未升高的暴露推到基線以下。',
+    mechanismDetailZh: 'CYP2C19 clearance reduces omeprazole exposure. Baseline clearance does not push unelevated exposure below baseline.',
   },
   {
     id: 'e-cyp3a4-oxidative-clearance',
@@ -6501,7 +6501,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-pharm-bulletin-ddi',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'CYP3A4 活性支持氧化清除步驟。',
+    mechanismDetailZh: 'CYP3A4 activity supports oxidative clearance.',
   },
   {
     id: 'e-apixaban-cyp3a4-clearance',
@@ -6513,7 +6513,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-pharm-bulletin-ddi',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'CYP3A4 清除步驟降低 apixaban 暴露。',
+    mechanismDetailZh: 'CYP3A4 clearance reduces apixaban exposure.',
   },
   {
     id: 'e-ugt-glucuronidation',
@@ -6526,7 +6526,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: '葡萄糖醛酸化過程支持清除步驟。',
+    mechanismDetailZh: 'Glucuronidation process supports the clearance step.',
   },
   {
     id: 'e-ugt-lamotrigine-exposure',
@@ -6538,7 +6538,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '葡萄糖醛酸化清除降低 lamotrigine 原藥暴露。',
+    mechanismDetailZh: 'Glucuronidation clearance decreases lamotrigine parent drug exposure.',
   },
   {
     id: 'e-ugt-lamotrigine-glucuronide',
@@ -6550,7 +6550,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Liver',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '葡萄糖醛酸化生成無活性 2-N-glucuronide。',
+    mechanismDetailZh: 'Glucuronidation yields inactive 2-N-glucuronide.',
   },
   {
     id: 'e-lamotrigine-glucuronide-renal',
@@ -6562,7 +6562,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '無活性葡萄糖醛酸結合物可經尿排除。',
+    mechanismDetailZh: 'No active glucuronide conjugate can be eliminated via urine.',
   },
   {
     id: 'e-p-gp-efflux',
@@ -6575,7 +6575,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'P-gp 活性支持外排步驟。',
+    mechanismDetailZh: 'P-gp activity supports the efflux step.',
   },
   {
     id: 'e-pgp-digoxin-exposure',
@@ -6587,7 +6587,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Membrane',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'P-gp 外排降低 digoxin 暴露。',
+    mechanismDetailZh: 'P-gp efflux decreases digoxin exposure.',
   },
   {
     id: 'e-pgp-apixaban-exposure',
@@ -6599,7 +6599,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Membrane',
     sourceId: 'src-pharm-bulletin-ddi',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'P-gp 外排降低 apixaban 暴露。',
+    mechanismDetailZh: 'P-gp efflux decreases apixaban exposure.',
   },
   {
     id: 'e-oatp1b1-uptake',
@@ -6612,7 +6612,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'OATP1B1 活性支持肝臟攝入步驟。',
+    mechanismDetailZh: 'OATP1B1 activity supports hepatic uptake.',
   },
   {
     id: 'e-oatp-atorvastatin-exposure',
@@ -6624,8 +6624,8 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Hepatocyte',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '肝臟攝入步驟支持 atorvastatin 進入肝細胞相關暴露。第一版不把攝入下降直接寫成藥效改變。',
-    uncertaintyNoteZh: '攝入與全身暴露的方向關係未在第一版拆成濃度模型。',
+    mechanismDetailZh: 'Hepatic uptake step supporting atorvastatin exposure relevant to hepatocyte entry. Version 1 does not directly attribute decreased uptake to pharmacodynamic changes.',
+    uncertaintyNoteZh: 'The directional relationship between intake and systemic exposure was not separated into a concentration model in the first version.',
   },
   {
     id: 'e-oct2-transport',
@@ -6638,7 +6638,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'OCT2 活性支持腎臟轉運步驟。',
+    mechanismDetailZh: 'OCT2 activity supports renal transport.',
   },
   {
     id: 'e-oct2-metformin-exposure',
@@ -6650,7 +6650,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'OCT2 相關腎臟排除降低 metformin 暴露。',
+    mechanismDetailZh: 'OCT2-related renal elimination decreases metformin exposure.',
   },
   {
     id: 'e-metformin-renal-excretion',
@@ -6662,7 +6662,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '經 OCT2 排除的 metformin 進入腎臟排除步驟。',
+    mechanismDetailZh: 'Metformin eliminated via OCT2 enters renal elimination steps.',
   },
   {
     id: 'e-bcrp-efflux',
@@ -6675,7 +6675,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     reactionRole: 'enzyme',
-    mechanismDetailZh: 'BCRP 活性支持外排步驟。',
+    mechanismDetailZh: 'BCRP activity supports the efflux step.',
   },
   {
     id: 'e-bcrp-apixaban-exposure',
@@ -6687,7 +6687,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Membrane',
     sourceId: 'src-pharm-bulletin-ddi',
     reviewStatus: 'unverified',
-    mechanismDetailZh: 'BCRP 外排降低 apixaban 暴露。',
+    mechanismDetailZh: 'BCRP efflux decreases apixaban exposure.',
   },
   {
     id: 'e-apixaban-renal-excretion',
@@ -6699,7 +6699,7 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
     tissue: 'Kidney',
     sourceId: 'src-pharm-bulletin-ddi',
     reviewStatus: 'unverified',
-    mechanismDetailZh: '部分 apixaban 以原藥經尿排除。',
+    mechanismDetailZh: 'Part of apixaban is eliminated unchanged in the urine.',
   },
 ];
 

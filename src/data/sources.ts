@@ -13,7 +13,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: true,
     notesZh:
-      '保留 ChEMBL 原始 ACTION_TYPE 與版本。自動對應為單字動詞不等於經人手核對之因果方向；未核對項目須於介面標示「未核對」。',
+      'Retains original ChEMBL ACTION_TYPE and version. Automatic mapping to single verbs does not imply manually verified causal direction; unverified items must be labeled "unverified" in the interface.',
     url: 'https://www.ebi.ac.uk/chembl/',
   },
   {
@@ -27,7 +27,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: true,
     notesZh:
-      '第一版僅保存參考親和力供日後階段盤點，不換算成劑量依賴或作用強度，亦不以結合親和力推測激動或拮抗方向。',
+      'Version 1 only preserves reference affinity for future inventory, without converting to dose-dependency or potency, nor inferring agonist or antagonist direction from binding affinity.',
     url: 'https://www.bindingdb.org/',
   },
   {
@@ -39,7 +39,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: true,
     notesZh:
-      '需先核對下載、再分發及商業授權範圍。僅作為標的與藥代参考欄位索引，未人手核對項目維持標示「未核對」。',
+      'Requires download verification, distribution check, and commercial authorization. Used solely as an index for target and pharmacokinetic reference fields; items not manually verified remain labeled "Unverified".',
     url: 'https://go.drugbank.com/',
   },
   {
@@ -51,7 +51,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'insufficient',
     requiresNetwork: true,
     notesZh:
-      'PrimeKG 可用來尋找候選關聯，但缺乏完整組織位置與促進／抑制方向，不能直接作為已驗證之因果圖。',
+      'PrimeKG can be used to find candidate associations, but lacks complete tissue localization and promotion/inhibition directions, and cannot directly serve as a validated causal graph.',
     url: 'https://zitniklab.hms.harvard.edu/projects/PrimeKG/',
   },
   {
@@ -64,7 +64,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'verified',
     requiresNetwork: false,
     notesZh:
-      '整理自腎臟生理與標準藥理學教科書（ACE/Ang II/AT1 出球小動脈、NKCC2 利尿與管球回饋、COX/PGE2 入球小動脈舒張）。僅定性方向，非臨床數值預測。',
+      'Compiled from renal physiology and standard pharmacology textbooks (ACE/Ang II/AT1 efferent arteriole, NKCC2 diuresis and tubuloglomerular feedback, COX/PGE2 afferent arteriole dilation). Qualitative direction only, not a clinical numerical prediction.',
   },
   {
     id: 'src-curated-cv',
@@ -76,7 +76,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'verified',
     requiresNetwork: false,
     notesZh:
-      '整理自血管平滑肌 Cav1.2 阻斷、總外周阻力下降、血壓下降引發之動脈壓力反射與交感 β1 心率路徑。心率上升不等同必然出現臨床心動過速。',
+      'Compiled from vascular smooth muscle Cav1.2 blockade, decreased total peripheral resistance, and arterial baroreflex and sympathetic beta1 heart rate pathways triggered by blood pressure reduction. Increased heart rate does not necessarily equate to clinical tachycardia.',
   },
   {
     id: 'src-curated-resp',
@@ -88,7 +88,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'verified',
     requiresNetwork: false,
     notesZh:
-      '涵蓋非選擇性 β 阻斷劑阻斷氣道 β2 並於哮喘情境提升支氣管痙攣風險之定性路徑，以及 ACE 紅線 degrade Bradykinin 之乾咳路徑。',
+      'Covers the qualitative pathway where non-selective $\\beta$-blockers block airway $\\beta_2$ and increase bronchospasm risk in asthma, and the ACE redline bradykinin-degrading dry cough pathway.',
   },
   {
     id: 'src-curated-cv-library',
@@ -100,7 +100,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊心血管類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary cardiovascular category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-diuretic-library',
@@ -112,7 +112,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊利尿劑類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary diuretics category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-lipid-library',
@@ -124,7 +124,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊血脂調節類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism based on HA Drug Formulary lipid-regulating category. Retains only directions and relationships, without manual line-by-line verification; interface remains "unverified".',
   },
   {
     id: 'src-curated-coag-library',
@@ -136,7 +136,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊凝血相關類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary coagulation category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-resp-library',
@@ -148,7 +148,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊呼吸系統類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary respiratory category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-endo-library',
@@ -160,7 +160,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊糖尿病及內分泌類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary diabetes and endocrinology category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-fluid-library',
@@ -172,7 +172,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊液體、電解質及礦物質類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary fluids, electrolytes, and minerals category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-gi-library',
@@ -184,7 +184,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊腸胃類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism based on HA Drug Formulary gastrointestinal category. Retains only directions and relationships, without manual line-by-line verification; interface remains "unverified".',
   },
   {
     id: 'src-curated-psych-library',
@@ -196,7 +196,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊精神科類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary psychiatry category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-neuro-library',
@@ -208,7 +208,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊神經科類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary neurology category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-pain-library',
@@ -220,7 +220,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊疼痛及麻醉類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary pain and anesthesia category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-uro-library',
@@ -232,7 +232,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊泌尿及婦產類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary genitourinary and obstetrics category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-bone-library',
@@ -244,7 +244,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊骨代謝、風濕疾病及痛風、軟組織炎症類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism based on HA Drug Formulary bone metabolism, rheumatic diseases, gout, and soft tissue inflammation categories. Retains only directions and relationships, without manual line-by-line verification; interface remains "unverified".',
   },
   {
     id: 'src-curated-allergy-library',
@@ -256,7 +256,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊抗組織胺、免疫反應藥物及免疫球蛋白類別整理之定性機制初稿。只保存方向與關係，未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary antihistamines, immune agents, and immunoglobulins category. Preserves only direction and relationships; not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-antiinfective-library',
@@ -268,7 +268,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊抗感染類別整理之定性機制初稿。只保存病原體標的與感染控制方向，未逐條人手核對，介面維持「未核對」。不把體溫、白細胞或其他宿主徵狀寫入圖譜。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary anti-infective category. Preserves only pathogen targets and infection control direction; not manually verified line by line, interface remains unverified. Body temperature, leukocyte count, and other host symptoms are excluded from the graph.',
   },
   {
     id: 'src-curated-oncology-library',
@@ -280,7 +280,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊腫瘤類別整理之定性機制初稿。只保存標的、腫瘤細胞過程與控制效益方向，未逐條人手核對，介面維持「未核對」。不把腫瘤負荷、存活期或週期時序寫入圖譜。',
+      'Draft qualitative mechanism based on HA Drug Formulary oncology category. Retains only targets, tumor cellular processes, and control benefit directions, without manual line-by-line verification; interface remains "unverified". Tumor burden, survival time, and cyclic timing are not mapped.',
   },
   {
     id: 'src-curated-eyeent-library',
@@ -292,7 +292,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊眼耳鼻喉類別整理之定性機制初稿。只保存引擎可表達之標的、局部生理與效益方向，未逐條人手核對，介面維持「未核對」。不把視力、視野、聽力或製劑暴露寫入圖譜。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary ophthalmology, ENT category. Preserves only engine-expressible targets, local physiological directions, and efficacy; not manually verified line by line, interface remains unverified. Visual acuity, visual field, hearing, and formulation exposure are excluded from the graph.',
   },
   {
     id: 'src-curated-skin-library',
@@ -304,7 +304,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊皮膚及局部類別整理之定性機制初稿。只保存引擎可表達之標的、局部生理與效益方向，未逐條人手核對，介面維持「未核對」。不把皮膚部位、製劑、暴露面積、斑塊評分或吸收程度寫入圖譜。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary dermatological and topical category. Preserves only engine-expressible targets, local physiological directions, and efficacy; not manually verified line by line, interface remains unverified. Skin site, formulation, exposure area, plaque score, and absorption extent are excluded from the graph.',
   },
   {
     id: 'src-curated-nutrition-library',
@@ -316,7 +316,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊營養及血液類別整理之定性機制初稿。只保存引擎可表達之標的、生理與效益方向，未逐條人手核對，介面維持「未核對」。不把血紅蛋白、鐵蛋白、血小板或中性粒細胞計數、熱量或製劑組成寫入圖譜。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary nutrition and blood category. Preserves only engine-expressible targets, physiological directions, and efficacy; not manually verified line by line, interface remains unverified. Hemoglobin, ferritin, platelet count, neutrophil count, caloric content, and formulation composition are excluded from the graph.',
   },
   {
     id: 'src-curated-oxygen-library',
@@ -328,7 +328,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依醫院管理局藥物名冊氧氣項目整理之定性機制初稿。只保存方向與關係，不寫入氧分壓、二氧化碳分壓、血氧飽和度或分流分數。慢性阻塞性肺病情境下之血紅蛋白二氧化碳攜帶與通氣血流配合路徑未逐條人手核對，介面維持「未核對」。',
+      'Draft qualitative mechanism compiled from the Hospital Authority Drug Formulary oxygen category. Preserves only direction and relationships; excludes partial pressure of oxygen, partial pressure of carbon dioxide, oxygen saturation, and shunt fraction. Hemoglobin carbon dioxide transport and ventilation-perfusion matching pathways in COPD scenarios are not manually verified line by line, interface remains unverified.',
   },
   {
     id: 'src-curated-unverified-ext',
@@ -340,7 +340,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '中樞、消化、代謝與凝血等跨系統延伸路徑之初稿，仍待逐條人手核對臨床條件與文獻來源，推導結果標示為「未核對」。',
+      'Preliminary draft of cross-system extension pathways including central nervous, digestive, metabolic, and coagulation systems; clinical conditions and literature sources still require manual verification item by item, and derived results are labeled as "unverified".',
   },
   {
     id: 'src-katzung-14-metabolism',
@@ -352,7 +352,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依已上傳 Katzung 第 14 版整理之定性代謝、腎排泄與轉運體關係。只保存自身作用與共用途徑，未逐條人手核對，介面維持「未核對」。不換算濃度、半衰期倍數或劑量。',
+      'Compiled from uploaded Katzung 14th Edition regarding qualitative metabolism, renal excretion, and transporter relationships. Only self-effects and shared pathways are retained, without manual verification per item; interface remains "unverified". Concentrations, half-life multipliers, or dosages are not converted.',
   },
   {
     id: 'src-oxford-clinical-pharmacy-2',
@@ -364,7 +364,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依已上傳 Oxford Handbook of Clinical Pharmacy 整理。質子泵抑制劑阻斷胃酸泵；部分質子泵抑制劑可競爭性抑制 CYP2C19 並減少 clopidogrel 活化。pantoprazole 的記述與其他來源不一致，本庫不把 pantoprazole 寫成已確認的 CYP2C19 抑制路徑。未逐條人手核對。',
+      'Compiled from uploaded Oxford Handbook of Clinical Pharmacy. Proton pump inhibitors block the gastric acid pump; some proton pump inhibitors competitively inhibit CYP2C19 and reduce clopidogrel activation. Descriptions for pantoprazole are inconsistent with other sources; this database does not list pantoprazole as a confirmed CYP2C19 inhibition pathway. Not manually verified item by item.',
   },
   {
     id: 'src-oxford-pdt-interactions',
@@ -376,7 +376,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依已上傳 Oxford Handbook of Practical Drug Therapy 整理。Clopidogrel 為前藥，經 CYP2C19 轉成活性代謝物；抑制 CYP2C19 的藥物可降低其作用。Sodium valproate 可提高 lamotrigine 濃度。來源寫出濃度變化，但未在已摘錄段落寫明 valproate 抑制葡萄糖醛酸化。未逐條人手核對。',
+      'Compiled from uploaded Oxford Handbook of Practical Drug Therapy. Clopidogrel is a prodrug converted to its active metabolite by CYP2C19; drugs inhibiting CYP2C19 can reduce its effect. Sodium valproate can increase lamotrigine concentrations. The source states concentration changes but does not specify in the excerpted paragraph that valproate inhibits glucuronidation. Not manually verified item by item.',
   },
   {
     id: 'src-pharm-bulletin-ddi',
@@ -388,7 +388,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依已上傳藥劑部簡報整理。簡報記載 omeprazole 可經抑制 CYP2C19 影響其他藥物；apixaban 主要由 CYP3A4 代謝，並為 P-gp 與 BCRP 底物，部分以原藥經尿排出。未逐條人手核對。不把西柚或食物效應寫入因果圖。',
+      'Compiled from uploaded pharmacy presentation. Notes that omeprazole affects other drugs via CYP2C19 inhibition; apixaban is primarily metabolized by CYP3A4, is a P-gp and BCRP substrate, and is partially excreted unchanged in urine. Not manually verified line by line. Grapefruit and food effects are excluded from the causal graph.',
   },
   {
     id: 'src-pathway-answer-intake',
@@ -400,7 +400,7 @@ export const DATA_SOURCES: SourceReference[] = [
     reviewStatus: 'unverified',
     requiresNetwork: false,
     notesZh:
-      '依已接受的途徑答案收件紀錄整理第 2 至第 5 欄節點與邊。假說鏈與 Others 作用點一併記入。只保存自身作用與共用途徑，不寫藥物配對。未逐條人手核對，介面維持「未核對」。',
+      'Compiled nodes and edges in columns 2 to 5 based on accepted pathway answer records. Includes hypothesis chains and Others interaction points. Preserves only direct effects and co-used pathways, excluding drug pairs. Not manually verified line by line; interface remains unverified.',
   },
 ];
 

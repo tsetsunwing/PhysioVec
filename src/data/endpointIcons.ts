@@ -37,7 +37,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: 'Lucide 無解剖腎臟圖示，採用水滴（Droplets）代表腎臟濾過與體液端點；未自行繪製腎臟 SVG。',
+    rationaleZh: 'Lucide lacks anatomical kidney icon; uses Droplets to represent renal filtration and fluid endpoints; does not custom-draw kidney SVG.',
   },
   hyperkalemia_risk: {
     endpointId: 'hyperkalemia_risk',
@@ -46,7 +46,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血清電解質（血鉀升高風險）實驗指標。',
+    rationaleZh: 'Indicates serum electrolyte (hyperkalemia risk) laboratory marker.',
   },
   hypokalemia_risk: {
     endpointId: 'hypokalemia_risk',
@@ -55,7 +55,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血清電解質（血鉀降低風險）實驗指標。',
+    rationaleZh: 'Indicates serum electrolyte (hypokalemia risk) laboratory marker.',
   },
   dry_cough_risk: {
     endpointId: 'dry_cough_risk',
@@ -64,7 +64,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: 'Lucide 無解剖肺部圖示，採用氣流（Wind）代表氣道／乾咳風險。',
+    rationaleZh: 'Lucide lacks anatomical lung icon; uses Wind to represent airway/dry cough risk.',
   },
   bronchospasm_risk: {
     endpointId: 'bronchospasm_risk',
@@ -73,7 +73,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: 'Lucide 無解剖支氣管圖示，採用氣流（Wind）代表支氣管痙攣／氣道阻力風險。',
+    rationaleZh: 'Lucide lacks anatomical bronchus icon; uses Wind to represent bronchospasm/airway resistance risk.',
   },
   tachycardia_risk: {
     endpointId: 'tachycardia_risk',
@@ -82,7 +82,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/heart-pulse',
-    rationaleZh: '代表心率加快／心動過速心血管風險。',
+    rationaleZh: 'Indicates cardiovascular risk of increased heart rate / tachycardia.',
   },
   bradycardia_risk: {
     endpointId: 'bradycardia_risk',
@@ -91,7 +91,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/heart-pulse',
-    rationaleZh: '代表心率減慢／心動過緩心血管風險。',
+    rationaleZh: 'Indicates cardiovascular risk of decreased heart rate / bradycardia.',
   },
   arrhythmia_risk: {
     endpointId: 'arrhythmia_risk',
@@ -100,7 +100,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表心律波形／心律不整風險。',
+    rationaleZh: 'Indicates risk of cardiac rhythm waveform abnormalities / arrhythmia.',
   },
   headache_risk: {
     endpointId: 'headache_risk',
@@ -109,7 +109,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '以通用警示圖示代表頭痛風險；未自行繪製 SVG。',
+    rationaleZh: 'Represents headache risk with a generic warning icon; SVG not custom-drawn.',
   },
   angioedema_risk: {
     endpointId: 'angioedema_risk',
@@ -118,7 +118,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表氣道／血管性水腫相關風險。',
+    rationaleZh: 'Indicates risk related to airway / angioedema.',
   },
   myocardial_ischemia_risk: {
     endpointId: 'myocardial_ischemia_risk',
@@ -127,7 +127,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/heart-pulse',
-    rationaleZh: '代表心肌缺血風險。',
+    rationaleZh: 'Indicates risk of myocardial ischemia.',
   },
   qt_prolongation_risk: {
     endpointId: 'qt_prolongation_risk',
@@ -136,7 +136,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表心電復極／QT 延長風險。',
+    rationaleZh: 'Indicates risk of cardiac repolarization / QT prolongation.',
   },
   reperfusion_benefit: {
     endpointId: 'reperfusion_benefit',
@@ -145,7 +145,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/heart-pulse',
-    rationaleZh: '代表冠脈再灌注效益標記。',
+    rationaleZh: 'Indicates coronary revascularization efficacy marker.',
   },
   digoxin_toxicity_risk: {
     endpointId: 'digoxin_toxicity_risk',
@@ -154,7 +154,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表藥物毒性／濃度相關風險指標。',
+    rationaleZh: 'Indicates drug toxicity or concentration-related risk marker.',
   },
   hf_worsening_risk: {
     endpointId: 'hf_worsening_risk',
@@ -163,7 +163,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/heart-pulse',
-    rationaleZh: '代表心衰竭惡化風險。',
+    rationaleZh: 'Indicates risk of heart failure worsening.',
   },
   orthostatic_hypotension_risk: {
     endpointId: 'orthostatic_hypotension_risk',
@@ -172,7 +172,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/gauge',
-    rationaleZh: '代表動脈血壓下降／姿勢性低血壓風險。',
+    rationaleZh: 'Indicates risk of arterial blood pressure decrease / postural hypotension.',
   },
   peripheral_edema_risk: {
     endpointId: 'peripheral_edema_risk',
@@ -181,7 +181,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/waves',
-    rationaleZh: '代表微血管靜水壓與組織液滯留／周邊水腫風險。',
+    rationaleZh: 'Indicates risk of microvascular hydrostatic pressure and interstitial fluid retention / peripheral edema.',
   },
   gi_bleeding_risk: {
     endpointId: 'gi_bleeding_risk',
@@ -190,7 +190,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表胃腸道出血風險。',
+    rationaleZh: 'Indicates risk of gastrointestinal bleeding.',
   },
   bleeding_risk: {
     endpointId: 'bleeding_risk',
@@ -199,7 +199,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表全身出血／凝血風險。',
+    rationaleZh: 'Represents systemic bleeding/coagulation risk.',
   },
   hypoglycemia_risk: {
     endpointId: 'hypoglycemia_risk',
@@ -208,7 +208,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/trending-down',
-    rationaleZh: '代表血糖下降／低血糖風險。',
+    rationaleZh: 'Indicates blood glucose reduction or hypoglycemia risk.',
   },
 
   volume_depletion_risk: {
@@ -218,7 +218,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: '代表體液容量不足風險。',
+    rationaleZh: 'Represents risk of fluid volume deficit.',
   },
 
   ldl_lowering_benefit: {
@@ -228,7 +228,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/trending-down',
-    rationaleZh: '代表 LDL-C 下降效益標記。',
+    rationaleZh: 'Represents a biomarker for LDL-C reduction benefit.',
   },
   myopathy_risk: {
     endpointId: 'myopathy_risk',
@@ -237,7 +237,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表肌肉病變風險。',
+    rationaleZh: 'Indicates risk of myopathy.',
   },
 
   thrombosis_risk: {
@@ -247,7 +247,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表血栓形成風險。',
+    rationaleZh: 'Indicates thrombosis risk.',
   },
   local_sclerosis_benefit: {
     endpointId: 'local_sclerosis_benefit',
@@ -256,7 +256,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表局部靜脈硬化效益標記。',
+    rationaleZh: 'Indicates risk of localized phlebosclerosis.',
   },
 
   mucus_clearance_benefit: {
@@ -266,7 +266,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表氣道黏液清除效益標記。',
+    rationaleZh: 'Indicates efficacy marker for airway mucus clearance.',
   },
   cough_suppression_benefit: {
     endpointId: 'cough_suppression_benefit',
@@ -275,7 +275,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表鎮咳效益標記。',
+    rationaleZh: 'Represents antitussive benefit marker.',
   },
   neonatal_rds_benefit: {
     endpointId: 'neonatal_rds_benefit',
@@ -284,7 +284,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表新生兒呼吸窘迫相關效益標記。',
+    rationaleZh: 'Indicates efficacy marker related to neonatal respiratory distress.',
   },
 
   apnoea_benefit: {
@@ -294,7 +294,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表中樞呼吸驅動相關效益標記。',
+    rationaleZh: 'Represents a biomarker for central respiratory drive-related benefit.',
   },
 
   hyperglycemia_risk: {
@@ -304,7 +304,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/trending-down',
-    rationaleZh: '代表血糖偏離相關風險；圖示庫無專屬上升箭頭時沿用代謝趨勢圖示。',
+    rationaleZh: 'Indicates blood glucose deviation risk; uses the metabolic trend icon when no dedicated upward arrow is available in the icon library.',
   },
   hyponatremia_risk: {
     endpointId: 'hyponatremia_risk',
@@ -313,7 +313,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血鈉降低風險。',
+    rationaleZh: 'Indicates hyponatremia risk.',
   },
   prolactin_suppression_benefit: {
     endpointId: 'prolactin_suppression_benefit',
@@ -322,7 +322,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表泌乳素抑制效益標記。',
+    rationaleZh: 'Indicates efficacy marker for prolactin suppression.',
   },
 
   fluid_overload_risk: {
@@ -332,7 +332,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/waves',
-    rationaleZh: '代表容量負荷風險。',
+    rationaleZh: 'Indicates risk of volume overload.',
   },
   hypernatremia_risk: {
     endpointId: 'hypernatremia_risk',
@@ -341,7 +341,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血鈉升高風險。',
+    rationaleZh: 'Indicates hypernatremia risk.',
   },
   hypercalcemia_risk: {
     endpointId: 'hypercalcemia_risk',
@@ -350,7 +350,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血鈣升高風險。',
+    rationaleZh: 'Indicates hypercalcemia risk.',
   },
   hypermagnesemia_risk: {
     endpointId: 'hypermagnesemia_risk',
@@ -359,7 +359,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血鎂升高風險。',
+    rationaleZh: 'Indicates hypermagnesemia risk.',
   },
   metabolic_alkalosis_risk: {
     endpointId: 'metabolic_alkalosis_risk',
@@ -368,7 +368,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表代謝性鹼中毒風險。',
+    rationaleZh: 'Represents metabolic alkalosis risk.',
   },
   hyperphosphatemia_risk: {
     endpointId: 'hyperphosphatemia_risk',
@@ -377,7 +377,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血磷升高風險。',
+    rationaleZh: 'Indicates hyperphosphatemia risk.',
   },
 
   dyspepsia_relief_benefit: {
@@ -387,7 +387,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/trending-down',
-    rationaleZh: '代表胃腔酸度下降相關之消化不良緩解效益標記。',
+    rationaleZh: 'Indicates dyspepsia relief efficacy via reduced gastric acidity.',
   },
   reflux_relief_benefit: {
     endpointId: 'reflux_relief_benefit',
@@ -396,7 +396,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/trending-down',
-    rationaleZh: '代表酸性反流暴露下降之效益標記。',
+    rationaleZh: 'Represents acid reflux exposure reduction benefit marker.',
   },
   ulcer_protection_benefit: {
     endpointId: 'ulcer_protection_benefit',
@@ -405,7 +405,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表胃黏膜保護相關效益標記。',
+    rationaleZh: 'Indicates gastric mucosal protection benefit.',
   },
   antispasmodic_benefit: {
     endpointId: 'antispasmodic_benefit',
@@ -414,7 +414,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表腸道平滑肌張力下降之解痙效益標記。',
+    rationaleZh: 'Indicates antispasmodic benefit by reducing intestinal smooth muscle tone.',
   },
   constipation_risk: {
     endpointId: 'constipation_risk',
@@ -423,7 +423,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表便秘風險。',
+    rationaleZh: 'Represents constipation risk.',
   },
   laxation_benefit: {
     endpointId: 'laxation_benefit',
@@ -432,7 +432,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/waves',
-    rationaleZh: '代表通便效益標記。',
+    rationaleZh: 'Represents laxative benefit marker.',
   },
   diarrhoea_risk: {
     endpointId: 'diarrhoea_risk',
@@ -441,7 +441,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: '代表腹瀉風險。',
+    rationaleZh: 'Indicates diarrhea risk.',
   },
   diarrhoea_control_benefit: {
     endpointId: 'diarrhoea_control_benefit',
@@ -450,7 +450,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: '代表止瀉效益標記。',
+    rationaleZh: 'Indicates efficacy marker for antidiarrheal effect.',
   },
   ibd_control_benefit: {
     endpointId: 'ibd_control_benefit',
@@ -459,7 +459,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表炎症性腸病控制效益標記。',
+    rationaleZh: 'Indicates efficacy marker for inflammatory bowel disease control.',
   },
   antiemetic_benefit: {
     endpointId: 'antiemetic_benefit',
@@ -468,7 +468,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表止嘔效益標記。',
+    rationaleZh: 'Indicates efficacy marker for antiemetic effect.',
   },
   vertigo_control_benefit: {
     endpointId: 'vertigo_control_benefit',
@@ -477,7 +477,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表眩暈控制效益標記。',
+    rationaleZh: 'Indicates vertigo control efficacy.',
   },
   dry_mouth_risk: {
     endpointId: 'dry_mouth_risk',
@@ -486,7 +486,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表唾液分泌下降之口乾風險。',
+    rationaleZh: 'Indicates risk of dry mouth due to decreased salivary secretion.',
   },
   extrapyramidal_risk: {
     endpointId: 'extrapyramidal_risk',
@@ -495,7 +495,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表錐體外症狀風險。',
+    rationaleZh: 'Represents extrapyramidal symptom risk.',
   },
   gallstone_dissolution_benefit: {
     endpointId: 'gallstone_dissolution_benefit',
@@ -504,7 +504,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表膽固醇結石溶解效益標記。',
+    rationaleZh: 'Indicates cholesterol gallstone dissolution benefit.',
   },
   pancreatic_enzyme_benefit: {
     endpointId: 'pancreatic_enzyme_benefit',
@@ -513,7 +513,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表胰酶補充效益標記。',
+    rationaleZh: 'Indicates pancreatic enzyme replacement benefit.',
   },
   antipsychotic_benefit: {
     endpointId: 'antipsychotic_benefit',
@@ -522,7 +522,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表抗精神病效益標記。',
+    rationaleZh: 'Indicates efficacy marker for antipsychotic effect.',
   },
   mood_stabilisation_benefit: {
     endpointId: 'mood_stabilisation_benefit',
@@ -531,7 +531,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表情緒穩定效益標記。',
+    rationaleZh: 'Indicates efficacy marker for mood stabilization.',
   },
   antidepressant_benefit: {
     endpointId: 'antidepressant_benefit',
@@ -540,7 +540,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表抗抑鬱效益標記。',
+    rationaleZh: 'Indicates efficacy marker for antidepressant effect.',
   },
   anxiolytic_benefit: {
     endpointId: 'anxiolytic_benefit',
@@ -549,7 +549,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表抗焦慮效益標記。',
+    rationaleZh: 'Indicates efficacy marker for anxiolytic effect.',
   },
   hypnotic_benefit: {
     endpointId: 'hypnotic_benefit',
@@ -558,7 +558,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表催眠效益標記。',
+    rationaleZh: 'Represents a biomarker for hypnotic benefit.',
   },
   sedation_risk: {
     endpointId: 'sedation_risk',
@@ -567,7 +567,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表鎮靜風險。',
+    rationaleZh: 'Represents sedation risk.',
   },
   hyperprolactinemia_risk: {
     endpointId: 'hyperprolactinemia_risk',
@@ -576,7 +576,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表泌乳素上升風險。',
+    rationaleZh: 'Indicates risk of elevated prolactin.',
   },
   adhd_control_benefit: {
     endpointId: 'adhd_control_benefit',
@@ -585,7 +585,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/gauge',
-    rationaleZh: '代表專注力症狀控制效益標記。',
+    rationaleZh: 'Indicates attention deficit symptom control efficacy marker.',
   },
   substance_use_reduction_benefit: {
     endpointId: 'substance_use_reduction_benefit',
@@ -594,7 +594,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/trending-down',
-    rationaleZh: '代表物質使用減少效益標記。',
+    rationaleZh: 'Indicates efficacy marker for substance use reduction.',
   },
   nicotine_withdrawal_relief_benefit: {
     endpointId: 'nicotine_withdrawal_relief_benefit',
@@ -603,7 +603,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表尼古丁戒斷緩解效益標記。',
+    rationaleZh: 'Indicates nicotine withdrawal relief efficacy marker.',
   },
   cognitive_benefit: {
     endpointId: 'cognitive_benefit',
@@ -612,7 +612,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表認知效益標記。',
+    rationaleZh: 'Represents cognitive benefit marker.',
   },
   seizure_control_benefit: {
     endpointId: 'seizure_control_benefit',
@@ -621,7 +621,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表癲癇發作控制效益標記。',
+    rationaleZh: 'Indicates seizure control efficacy.',
   },
   parkinsonism_control_benefit: {
     endpointId: 'parkinsonism_control_benefit',
@@ -630,7 +630,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表柏金遜症狀控制效益標記。',
+    rationaleZh: 'Indicates efficacy marker for Parkinson\'s symptom control.',
   },
   myasthenia_control_benefit: {
     endpointId: 'myasthenia_control_benefit',
@@ -639,7 +639,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表重症肌無力控制效益標記。',
+    rationaleZh: 'Represents myasthenia gravis control benefit marker.',
   },
   spasticity_control_benefit: {
     endpointId: 'spasticity_control_benefit',
@@ -648,7 +648,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表痙攣控制效益標記。',
+    rationaleZh: 'Indicates spasm control efficacy.',
   },
   analgesia_benefit: {
     endpointId: 'analgesia_benefit',
@@ -657,7 +657,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表鎮痛效益標記。',
+    rationaleZh: 'Represents analgesic benefit marker.',
   },
   migraine_relief_benefit: {
     endpointId: 'migraine_relief_benefit',
@@ -666,7 +666,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表偏頭痛緩解效益標記。',
+    rationaleZh: 'Represents a biomarker for migraine relief benefit.',
   },
   general_anaesthesia_benefit: {
     endpointId: 'general_anaesthesia_benefit',
@@ -675,7 +675,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表全身麻醉效益標記。',
+    rationaleZh: 'Indicates general anesthesia efficacy marker.',
   },
   local_anaesthesia_benefit: {
     endpointId: 'local_anaesthesia_benefit',
@@ -684,7 +684,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表局部麻醉效益標記。',
+    rationaleZh: 'Indicates local anesthesia efficacy marker.',
   },
   neuromuscular_block_benefit: {
     endpointId: 'neuromuscular_block_benefit',
@@ -693,7 +693,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表神經肌肉阻斷效益標記。',
+    rationaleZh: 'Indicates neuromuscular blockade efficacy.',
   },
   respiratory_depression_risk: {
     endpointId: 'respiratory_depression_risk',
@@ -702,7 +702,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: 'Lucide 無解剖肺部圖示，採用氣流（Wind）代表呼吸抑制風險。',
+    rationaleZh: 'Lucide lacks anatomical lung icon; uses Wind to represent respiratory depression risk.',
   },
   pulmonary_hypertension_relief_benefit: {
     endpointId: 'pulmonary_hypertension_relief_benefit',
@@ -711,7 +711,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/gauge',
-    rationaleZh: '代表肺血管阻力下降相關之肺高壓緩解效益標記。',
+    rationaleZh: 'Indicates pulmonary hypertension relief efficacy via reduced pulmonary vascular resistance.',
   },
   overactive_bladder_control_benefit: {
     endpointId: 'overactive_bladder_control_benefit',
@@ -720,7 +720,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: 'Lucide 無解剖膀胱圖示，採用水滴（Droplets）代表膀胱過動控制效益。',
+    rationaleZh: 'Lucide lacks anatomical bladder icon; uses Droplets to represent overactive bladder control efficacy.',
   },
   urinary_retention_risk: {
     endpointId: 'urinary_retention_risk',
@@ -729,7 +729,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: 'Lucide 無解剖膀胱圖示，採用水滴（Droplets）代表尿瀦留風險。',
+    rationaleZh: 'Lucide lacks anatomical bladder icon; uses Droplets to represent urinary retention risk.',
   },
   bph_voiding_benefit: {
     endpointId: 'bph_voiding_benefit',
@@ -738,7 +738,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: 'Lucide 無解剖前列腺圖示，採用水滴（Droplets）代表排尿效益。',
+    rationaleZh: 'Lucide lacks anatomical prostate icon; uses Droplets to represent urinary efficacy.',
   },
   erectile_function_benefit: {
     endpointId: 'erectile_function_benefit',
@@ -747,7 +747,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表勃起功能效益標記。',
+    rationaleZh: 'Indicates erectile function efficacy marker.',
   },
   labour_induction_benefit: {
     endpointId: 'labour_induction_benefit',
@@ -756,7 +756,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表引產效益標記。',
+    rationaleZh: 'Indicates labor induction efficacy marker.',
   },
   cervical_ripening_benefit: {
     endpointId: 'cervical_ripening_benefit',
@@ -765,7 +765,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表宮頸成熟效益標記。',
+    rationaleZh: 'Indicates cervical ripening efficacy marker.',
   },
   uterine_hyperstimulation_risk: {
     endpointId: 'uterine_hyperstimulation_risk',
@@ -774,7 +774,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表子宮過度刺激風險。',
+    rationaleZh: 'Indicates risk of uterine hyperstimulation.',
   },
   postpartum_haemorrhage_control_benefit: {
     endpointId: 'postpartum_haemorrhage_control_benefit',
@@ -783,7 +783,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表產後出血控制效益標記。',
+    rationaleZh: 'Indicates postpartum hemorrhage control efficacy.',
   },
   tocolysis_benefit: {
     endpointId: 'tocolysis_benefit',
@@ -792,7 +792,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表安胎效益標記。',
+    rationaleZh: 'Indicates tocolysis efficacy marker.',
   },
   oestrogen_replacement_benefit: {
     endpointId: 'oestrogen_replacement_benefit',
@@ -801,7 +801,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表雌激素補充效益標記。',
+    rationaleZh: 'Represents estrogen replacement benefit marker.',
   },
   contraception_benefit: {
     endpointId: 'contraception_benefit',
@@ -810,7 +810,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表避孕效益標記。',
+    rationaleZh: 'Represents contraceptive benefit marker.',
   },
   vaginal_candidiasis_control_benefit: {
     endpointId: 'vaginal_candidiasis_control_benefit',
@@ -819,7 +819,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表陰道念珠菌控制效益標記。',
+    rationaleZh: 'Represents vaginal candidiasis control benefit marker.',
   },
   vaginal_atrophy_relief_benefit: {
     endpointId: 'vaginal_atrophy_relief_benefit',
@@ -828,7 +828,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表陰道萎縮緩解效益標記。',
+    rationaleZh: 'Represents vaginal atrophy relief benefit marker.',
   },
   fracture_risk: {
     endpointId: 'fracture_risk',
@@ -837,7 +837,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表骨折風險端點。',
+    rationaleZh: 'Represents fracture risk endpoint.',
   },
   fracture_prevention_benefit: {
     endpointId: 'fracture_prevention_benefit',
@@ -846,7 +846,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表骨折預防效益標記。',
+    rationaleZh: 'Represents fracture prevention benefit marker.',
   },
   hypocalcemia_risk: {
     endpointId: 'hypocalcemia_risk',
@@ -855,7 +855,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表血鈣下降相關實驗指標風險。',
+    rationaleZh: 'Indicates hypocalcemia-related laboratory marker risk.',
   },
   rheumatic_control_benefit: {
     endpointId: 'rheumatic_control_benefit',
@@ -864,7 +864,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表風濕病控制效益標記。',
+    rationaleZh: 'Represents rheumatism control benefit marker.',
   },
   gout_control_benefit: {
     endpointId: 'gout_control_benefit',
@@ -873,7 +873,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表痛風控制效益標記。',
+    rationaleZh: 'Indicates gout control efficacy.',
   },
   soft_tissue_relief_benefit: {
     endpointId: 'soft_tissue_relief_benefit',
@@ -882,7 +882,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表軟組織炎症緩解效益標記。',
+    rationaleZh: 'Represents soft tissue inflammation relief benefit marker.',
   },
   myelosuppression_risk: {
     endpointId: 'myelosuppression_risk',
@@ -891,7 +891,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表骨髓抑制風險端點。',
+    rationaleZh: 'Represents myelosuppression risk endpoint.',
   },
   allergy_control_benefit: {
     endpointId: 'allergy_control_benefit',
@@ -900,7 +900,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表過敏症狀控制效益標記。',
+    rationaleZh: 'Represents allergy symptom control benefit marker.',
   },
   immune_control_benefit: {
     endpointId: 'immune_control_benefit',
@@ -909,7 +909,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表免疫疾病控制效益標記。',
+    rationaleZh: 'Represents a biomarker for immune disease control benefit.',
   },
   infection_risk: {
     endpointId: 'infection_risk',
@@ -918,7 +918,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表感染風險端點。',
+    rationaleZh: 'Indicates infection risk endpoint.',
   },
   antibody_replacement_benefit: {
     endpointId: 'antibody_replacement_benefit',
@@ -927,7 +927,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表抗體補充效益標記。',
+    rationaleZh: 'Indicates efficacy marker for antibody supplementation.',
   },
   bacterial_infection_control_benefit: {
     endpointId: 'bacterial_infection_control_benefit',
@@ -936,7 +936,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表細菌感染控制效益標記。',
+    rationaleZh: 'Indicates bacterial infection control efficacy.',
   },
   viral_infection_control_benefit: {
     endpointId: 'viral_infection_control_benefit',
@@ -945,7 +945,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表病毒感染控制效益標記。',
+    rationaleZh: 'Indicates viral infection control efficacy.',
   },
   fungal_infection_control_benefit: {
     endpointId: 'fungal_infection_control_benefit',
@@ -954,7 +954,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表真菌感染控制效益標記。',
+    rationaleZh: 'Indicates fungal infection control efficacy.',
   },
   protozoal_infection_control_benefit: {
     endpointId: 'protozoal_infection_control_benefit',
@@ -963,7 +963,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表原蟲感染控制效益標記。',
+    rationaleZh: 'Indicates protozoal infection control efficacy marker.',
   },
   helminth_infection_control_benefit: {
     endpointId: 'helminth_infection_control_benefit',
@@ -972,7 +972,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表蠕蟲感染控制效益標記。',
+    rationaleZh: 'Indicates helminthic infection control benefit.',
   },
   cytotoxic_tumour_control_benefit: {
     endpointId: 'cytotoxic_tumour_control_benefit',
@@ -981,7 +981,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表細胞毒治療控制效益標記。',
+    rationaleZh: 'Indicates cytotoxic therapy efficacy.',
   },
   oestrogen_dependent_tumour_control_benefit: {
     endpointId: 'oestrogen_dependent_tumour_control_benefit',
@@ -990,7 +990,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表雌激素依賴性腫瘤控制效益標記。',
+    rationaleZh: 'Represents estrogen-dependent tumor control benefit marker.',
   },
   androgen_dependent_tumour_control_benefit: {
     endpointId: 'androgen_dependent_tumour_control_benefit',
@@ -999,7 +999,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表雄激素依賴性腫瘤控制效益標記。',
+    rationaleZh: 'Represents androgen-dependent tumor control benefit marker.',
   },
   glaucoma_iop_control_benefit: {
     endpointId: 'glaucoma_iop_control_benefit',
@@ -1008,7 +1008,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表青光眼眼內壓控制效益標記。',
+    rationaleZh: 'Represents glaucoma intraocular pressure control benefit marker.',
   },
   mydriasis_benefit: {
     endpointId: 'mydriasis_benefit',
@@ -1017,7 +1017,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表散瞳效益標記。',
+    rationaleZh: 'Indicates efficacy marker for mydriasis.',
   },
   cycloplegia_benefit: {
     endpointId: 'cycloplegia_benefit',
@@ -1026,7 +1026,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表睫狀肌麻痺效益標記。',
+    rationaleZh: 'Indicates cycloplegic efficacy.',
   },
   nasal_congestion_relief_benefit: {
     endpointId: 'nasal_congestion_relief_benefit',
@@ -1035,7 +1035,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表鼻塞緩解效益標記。',
+    rationaleZh: 'Represents nasal congestion relief benefit marker.',
   },
   allergic_rhinitis_control_benefit: {
     endpointId: 'allergic_rhinitis_control_benefit',
@@ -1044,7 +1044,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表過敏性鼻炎控制效益標記。',
+    rationaleZh: 'Represents allergic rhinitis control benefit marker.',
   },
   macular_neovascular_control_benefit: {
     endpointId: 'macular_neovascular_control_benefit',
@@ -1053,7 +1053,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表黃斑新生血管控制效益標記。',
+    rationaleZh: 'Represents macular neovascularization control benefit marker.',
   },
   metabolic_acidosis_risk: {
     endpointId: 'metabolic_acidosis_risk',
@@ -1062,7 +1062,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表代謝性酸中毒風險實驗指標。',
+    rationaleZh: 'Represents an experimental laboratory indicator for metabolic acidosis risk.',
   },
   eczema_control_benefit: {
     endpointId: 'eczema_control_benefit',
@@ -1071,7 +1071,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表濕疹控制效益標記。',
+    rationaleZh: 'Indicates efficacy marker for eczema control.',
   },
   psoriasis_control_benefit: {
     endpointId: 'psoriasis_control_benefit',
@@ -1080,7 +1080,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表銀屑病控制效益標記。',
+    rationaleZh: 'Represents psoriasis control benefit marker.',
   },
   acne_control_benefit: {
     endpointId: 'acne_control_benefit',
@@ -1089,7 +1089,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表痤瘡控制效益標記。',
+    rationaleZh: 'Indicates acne control efficacy.',
   },
   ocular_inflammation_control_benefit: {
     endpointId: 'ocular_inflammation_control_benefit',
@@ -1098,7 +1098,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表眼表炎症控制效益標記。',
+    rationaleZh: 'Indicates ocular surface inflammation control efficacy.',
   },
   anal_fissure_relief_benefit: {
     endpointId: 'anal_fissure_relief_benefit',
@@ -1107,7 +1107,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表肛裂緩解效益標記。',
+    rationaleZh: 'Indicates anal fissure relief efficacy.',
   },
   anaemia_control_benefit: {
     endpointId: 'anaemia_control_benefit',
@@ -1116,7 +1116,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表貧血控制效益標記。',
+    rationaleZh: 'Represents anemia control benefit marker.',
   },
   iron_overload_control_benefit: {
     endpointId: 'iron_overload_control_benefit',
@@ -1125,7 +1125,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/flask-conical',
-    rationaleZh: '代表鐵過載控制效益標記。',
+    rationaleZh: 'Represents iron overload control benefit marker.',
   },
   neutrophil_recovery_benefit: {
     endpointId: 'neutrophil_recovery_benefit',
@@ -1134,7 +1134,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/activity',
-    rationaleZh: '代表中性粒細胞恢復效益標記。',
+    rationaleZh: 'Represents a biomarker for neutrophil recovery benefit.',
   },
   thrombocytopenia_control_benefit: {
     endpointId: 'thrombocytopenia_control_benefit',
@@ -1143,7 +1143,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表血小板減少控制效益標記。',
+    rationaleZh: 'Indicates thrombocytopenia control benefit.',
   },
   thrombocytosis_control_benefit: {
     endpointId: 'thrombocytosis_control_benefit',
@@ -1152,7 +1152,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplet',
-    rationaleZh: '代表血小板過多控制效益標記。',
+    rationaleZh: 'Indicates thrombocytosis control benefit.',
   },
   vitamin_k_clotting_benefit: {
     endpointId: 'vitamin_k_clotting_benefit',
@@ -1161,7 +1161,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/droplets',
-    rationaleZh: '代表維他命 K 依賴凝血支持效益標記。',
+    rationaleZh: 'Indicates vitamin K-dependent coagulation support efficacy.',
   },
   pulmonary_fibrosis_control_benefit: {
     endpointId: 'pulmonary_fibrosis_control_benefit',
@@ -1170,7 +1170,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表肺纖維化控制效益標記。',
+    rationaleZh: 'Indicates pulmonary fibrosis control efficacy.',
   },
   hypoxaemia_relief_benefit: {
     endpointId: 'hypoxaemia_relief_benefit',
@@ -1179,7 +1179,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/wind',
-    rationaleZh: '代表低氧緩解效益標記。',
+    rationaleZh: 'Represents a biomarker for hypoxia relief benefit.',
   },
   carbon_dioxide_retention_risk: {
     endpointId: 'carbon_dioxide_retention_risk',
@@ -1188,7 +1188,7 @@ export const ENDPOINT_ICON_REGISTRY: Record<string, EndpointIconMeta> = {
     library: LIBRARY,
     license: LICENSE,
     sourceUrl: 'https://lucide.dev/icons/circle-alert',
-    rationaleZh: '代表二氧化碳瀦留風險標記。',
+    rationaleZh: 'Represents a biomarker for carbon dioxide retention risk.',
   },
 };
 
@@ -1199,7 +1199,7 @@ export const FALLBACK_ENDPOINT_ICON: EndpointIconMeta = {
   library: LIBRARY,
   license: LICENSE,
   sourceUrl: 'https://lucide.dev/icons/circle-alert',
-  rationaleZh: '通用臨床風險端點圖示（當端點未指定專屬 Lucide 圖示時使用）。',
+  rationaleZh: 'Generic clinical risk endpoint icon (used when endpoint lacks a dedicated Lucide icon).',
 };
 
 export function getEndpointIconMeta(endpointId: string): EndpointIconMeta {

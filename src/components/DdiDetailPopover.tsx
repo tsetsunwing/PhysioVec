@@ -48,12 +48,11 @@ export function DdiDetailPopover({ detail, onClose }: DdiDetailPopoverProps) {
             </ul>
           </div>
         )}
-        <p className="leading-relaxed text-[#6B5B4D]">{detail.comparisonBaselineZh}</p>
         {detail.conditionsZh && <p className="leading-relaxed text-[#6B5B4D]">{detail.conditionsZh}</p>}
         {detail.limitsZh && <p className="leading-relaxed text-[#6B5B4D]">{detail.limitsZh}</p>}
         {detail.uncertaintyZh && <p className="leading-relaxed text-[#8A5311]">{detail.uncertaintyZh}</p>}
         <p className="leading-relaxed text-[#6B5B4D]">
-          來源：{detail.sourceTitles.length > 0 ? detail.sourceTitles.join('；') : '無組合來源'}
+          Source: {detail.sourceTitles.length > 0 ? detail.sourceTitles.join('; ') : 'No combination source'}
           . Entered main graph: {detail.enteredMainGraph ? 'yes' : 'no'}.
         </p>
       </div>

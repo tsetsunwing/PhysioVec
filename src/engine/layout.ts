@@ -157,6 +157,7 @@ export function computeSingleNodeHeight(
   node: CausalNode,
   forceEvidenceBadge = false,
   extraLineCount = 0,
+  nameOnly = false,
 ): number {
   const isDrug = node.nodeClass === 'drug';
   const isEndpoint = node.kind === 'endpoint' || node.nodeClass === 'endpoint';
@@ -179,6 +180,10 @@ export function computeSingleNodeHeight(
 
   const unverifiedExtra = node.reviewStatus !== 'verified' || forceEvidenceBadge ? 14 : 0;
   const extraLinesHeight = extraLineCount > 0 ? 4 + extraLineCount * (SECONDARY_LINE_HEIGHT + 1) : 0;
+
+  if (nameOnly) {
+    return BOX_PADDING_Y * 2 + nameLines.length * NAME_LINE_HEIGHT + extraLinesHeight;
+  }
 
   // Clinical endpoints: site only, NO abbreviation row!
   if (isEndpoint) {
@@ -276,9 +281,9 @@ function distributePortsAlongSide(count: number, start: number, span: number): n
   );
 }
 
-function requiredSpanForPortCount(count: number, cornerPad = 6): number {
+function requiredSpanForPortCount(count: number, cornerPad = 6, spacing = MIN_PORT_SPACING): number {
   if (count <= 1) return 0;
-  return cornerPad * 2 + (count + 1) * MIN_PORT_SPACING;
+  return cornerPad * 2 + (count + 1) * spacing;
 }
 
 function roundCoord(v: number): number {
@@ -668,6 +673,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       n,
       Boolean(options.extraBadgeNodeIds?.has(n.id)),
       options.extraLineCounts?.[n.id] ?? 0,
+      (nodeRanks.get(n.id) ?? 1) === 0 && n.nodeClass !== 'drug',
     );
     const box: LayoutNodeBox = {
       id: `box:${n.id}`,
@@ -692,6 +698,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
         n,
         Boolean(options.extraBadgeNodeIds?.has(n.id)),
         options.extraLineCounts?.[n.id] ?? 0,
+        (nodeRanks.get(n.id) ?? 1) === 0 && n.nodeClass !== 'drug',
       );
       const box: LayoutNodeBox = {
         id: `box:${n.id}`,
@@ -1099,7 +1106,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       }
     } else {
       fallbackSideSameColEdges.push(e);
-      routingExceptions.push(`同欄連線 ${e.id} 受限於多組織區塊或順序，無法使用下出上入`);
+      routingExceptions.push(`Same-column connection ${e.id} is restricted by multi-tissue blocks or sequence, unable to use top-out bottom-in`);
     }
   });
 
@@ -1244,7 +1251,9 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       const m = box.members[0];
       const counts = nodeSideCounts.get(m.nodeId);
       const maxLR = counts ? Math.max(counts.left, counts.right) : 0;
-      const expandedH = Math.max(box.height, requiredSpanForPortCount(maxLR, 8));
+      const leftwardPorts = crossColLeftward.some((edge) => edge.from === m.nodeId || edge.to === m.nodeId);
+      const spacing = leftwardPorts && maxLR >= 2 ? 18 : MIN_PORT_SPACING;
+      const expandedH = Math.max(box.height, requiredSpanForPortCount(maxLR, 8, spacing));
       box.height = expandedH;
       m.height = expandedH;
     } else {
@@ -1260,7 +1269,9 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       box.members.forEach((m) => {
         const counts = nodeSideCounts.get(m.nodeId);
         const maxLR = counts ? Math.max(counts.left, counts.right) : 0;
-        m.height = Math.max(m.height, requiredSpanForPortCount(maxLR, 8));
+        const leftwardPorts = crossColLeftward.some((edge) => edge.from === m.nodeId || edge.to === m.nodeId);
+        const spacing = leftwardPorts && maxLR >= 2 ? 18 : MIN_PORT_SPACING;
+        m.height = Math.max(m.height, requiredSpanForPortCount(maxLR, 8, spacing));
         m.yOffset = yOff;
         yOff += m.height;
       });
@@ -1328,11 +1339,20 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
           : 0;
       leftGutterWidth[l + 1] = nextLW;
 
-      const crossCount = (crossCountByGap.get(l) ?? 0) + crossColLeftward.filter((e) => {
+      const leftwardInGap = crossColLeftward.filter((e) => {
         const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
         return tLayer === l;
-      }).length;
-      const crossW = Math.max(168, crossCount * LANE_SPACING_X + 78);
+      });
+      const crossCount = (crossCountByGap.get(l) ?? 0) + leftwardInGap.length;
+      const leftwardLabelW = leftwardInGap.reduce((max, edge) => {
+        const label = edge.displayLabel ?? edge.verb;
+        return Math.max(max, label.length * 6.2 + 18);
+      }, 0);
+      const leftwardLaneSpan = Math.max(0, leftwardInGap.length - 1) * LANE_SPACING_X;
+      const crossW =
+        leftwardInGap.length > 0
+          ? Math.max(168, leftwardLabelW + leftwardLaneSpan + 96, crossCount * LANE_SPACING_X + 78)
+          : Math.max(168, crossCount * LANE_SPACING_X + 78);
       gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
       gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
       cursorX += BOX_WIDTH + rW + crossW + nextLW;
@@ -2314,21 +2334,38 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   });
 
   // 7a-left. Column 1 to Column 0 metabolism edges use left source ports and right target ports
-  const leftwardLaneUsed = new Map<number, number>();
+  const leftwardByGap = new Map<number, CausalEdge[]>();
   crossColLeftward.forEach((edge) => {
+    const tInfo = nodeToBox[edge.to];
+    const tBox = boxMap.get(tInfo.boxId)!;
+    const gapIdx = Math.min(tBox.layer, Math.max(0, columnCount - 2));
+    const list = leftwardByGap.get(gapIdx) ?? [];
+    list.push(edge);
+    leftwardByGap.set(gapIdx, list);
+  });
+  leftwardByGap.forEach((gapEdges, gapIdx) => {
+    gapEdges.sort((a, b) => {
+      const fa = fromPorts.get(a.id)!.y;
+      const fb = fromPorts.get(b.id)!.y;
+      if (Math.abs(fa - fb) > 0.5) return fa - fb;
+      return toPorts.get(a.id)!.y - toPorts.get(b.id)!.y;
+    });
+    const gapLabelW = gapEdges.reduce((max, edge) => {
+      const label = edge.displayLabel ?? edge.verb;
+      return Math.max(max, label.length * 6.2 + 18);
+    }, 0);
+    gapEdges.forEach((edge, laneIdx) => {
     const fInfo = nodeToBox[edge.from];
     const tInfo = nodeToBox[edge.to];
     const fBox = boxMap.get(fInfo.boxId)!;
     const tBox = boxMap.get(tInfo.boxId)!;
     const fromPort = fromPorts.get(edge.id)!;
     const toPort = toPorts.get(edge.id)!;
-    const gapIdx = Math.min(tBox.layer, Math.max(0, columnCount - 2));
-    const laneIdx = leftwardLaneUsed.get(gapIdx) ?? 0;
-    leftwardLaneUsed.set(gapIdx, laneIdx + 1);
     const startX = gapCrossStartX[gapIdx] ?? tBox.x + tBox.width + 20;
     const endX = gapCrossEndX[gapIdx] ?? fromPort.x - 20;
-    const usable = Math.max(16, endX - startX);
-    const midGapX = startX + ((laneIdx + 1) / (Math.max(1, crossColLeftward.length) + 1)) * usable;
+    // Keep a drug-side stub long enough for the widest label in this gap, then step lanes left.
+    const preferredMidX = fromPort.x - gapLabelW - 22 - laneIdx * LANE_SPACING_X;
+    const midGapX = Math.min(endX - 10, Math.max(startX + 10, preferredMidX));
     let points: LayoutPoint[];
     if (Math.abs(fromPort.y - toPort.y) < 0.9) {
       points = [fromPort, toPort];
@@ -2355,6 +2392,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       labelPoint: { x: (fromPort.x + toPort.x) / 2, y: (fromPort.y + toPort.y) / 2 },
       bridges: [],
       isFeedback: false,
+    });
     });
   });
 
@@ -2719,7 +2757,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
               epA.bridges!.push({ x: vx, y: hy });
             } else {
               unsafeCrossingMessages.push(
-                `交叉點過於接近節點或箭頭 (${epA.edgeId} × ${epB.edgeId})`,
+                `Intersection point too close to node or arrow (${epA.edgeId} × ${epB.edgeId})`,
               );
             }
           }
@@ -2777,6 +2815,20 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
         continue;
       }
       const isHoriz = Math.abs(a.y - b.y) < 0.5;
+      // Leftward metabolism labels are wider than the vertical lane, so keep them on a horizontal run.
+      if (
+        leftwardIds.has(ep.edgeId) &&
+        !isHoriz &&
+        ep.points.some(
+          (p, idx) =>
+            idx < ep.points.length - 1 &&
+            Math.abs(p.y - ep.points[idx + 1].y) < 0.5 &&
+            Math.hypot(ep.points[idx + 1].x - p.x, ep.points[idx + 1].y - p.y) >= estW,
+        )
+      ) {
+        cumDist += segLen;
+        continue;
+      }
       const stepSize = segLen < 80 ? 4 : 10;
       const steps = Math.max(2, Math.floor(segLen / stepSize));
       const ts = new Set<number>([0.5]);
@@ -2902,7 +2954,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       }
     }
     if (bestScore >= 1200) {
-      labelIssues.push(`標籤位置緊湊或受限：${ep.edgeId} (${ep.edge.verb})`);
+      labelIssues.push(`Compact or restricted label position: ${ep.edgeId} (${ep.edge.verb})`);
     }
 
     ep.labelPoint = { x: best.x, y: best.y };
@@ -2938,7 +2990,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     if (n.nodeClass !== 'drug') {
       const k = `${n.name}::${n.site}`;
       if (seenKeys.has(k)) {
-        validationIssues.push(`發現重複之標的與組織節點：${n.name} (${n.site})`);
+        validationIssues.push(`Duplicate target and tissue node found: ${n.name} (${n.site})`);
       }
       seenKeys.add(k);
     }
@@ -2946,15 +2998,15 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
 
   edgePaths.forEach((ep) => {
     if (!nodeToBox[ep.fromNodeId] || !nodeToBox[ep.toNodeId]) {
-      validationIssues.push(`連線 ${ep.edgeId} 缺少有效起終點節點`);
+      validationIssues.push(`Connection ${ep.edgeId} lacks valid source and target nodes.`);
     }
     ep.points.forEach((p) => {
       if (p.x < 0 || p.y < 0 || p.x > totalWidth || p.y > totalHeight) {
-        validationIssues.push(`連線 ${ep.edgeId} 座標超出畫布範圍`);
+        validationIssues.push(`Connection ${ep.edgeId} coordinates exceed canvas boundaries.`);
       }
     });
     if (pathHitsAnyOtherBox(ep.points, allBoxRects, ep.fromBoxId, ep.toBoxId)) {
-      validationIssues.push(`連線 ${ep.edgeId} 路徑仍可能經過其他節點框（請檢視）`);
+      validationIssues.push(`Connection ${ep.edgeId} path may still cross other node boxes (please review)`);
     }
   });
 
@@ -2973,7 +3025,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
         }
       }
       if (shared) {
-        validationIssues.push(`連線共用線段重疊：${ea.edgeId} 與 ${eb.edgeId}`);
+        validationIssues.push(`Connection shared segment overlap: ${ea.edgeId} and ${eb.edgeId}`);
       }
     }
   }

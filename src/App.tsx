@@ -692,10 +692,6 @@ export default function App() {
                     ? completeCompact.nodeColors
                     : displayCompact.nodeColors
                 }
-                onOpenDdiDetail={(findingId) => {
-                  setSelection(null);
-                  setDdiDetailFindingId(findingId);
-                }}
               />
 
               <div className="flex w-full min-h-0 shrink-0 flex-col gap-3 xl:w-[520px]">
@@ -708,6 +704,17 @@ export default function App() {
                   onToggleNodeVisibility={handleToggleNodeVisibility}
                   onToggleIsolateBranch={handleToggleIsolateBranch}
                   onResetVisibility={handleResetVisibility}
+                  hiddenCompactNodeIds={
+                    !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                      ? [
+                          ...completeCompact.hiddenNodeIds,
+                          ...completeCompact.deckPairs.map((pair) => pair.lowerId),
+                        ]
+                      : [
+                          ...displayCompact.hiddenNodeIds,
+                          ...displayCompact.deckPairs.map((pair) => pair.lowerId),
+                        ]
+                  }
                 />
 
                 <DdiPanel
@@ -742,7 +749,7 @@ export default function App() {
       <footer className="shrink-0 border-t border-[#EBE3D8] bg-[#FFFDF9] px-4 py-2 text-[11px] text-[#6B5B4D] md:px-6">
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <span>
-            PhysioVec · 第一版僅呈相對基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成臨床預測或治療建議。未涵蓋路徑不等於無風險。
+            PhysioVec · This version shows qualitative direction relative to baseline only. It does not include dose dependence or real clinical values, and it is not a clinical prediction or treatment recommendation. A pathway that is not shown does not mean there is no risk.
           </span>
           <span>Local storage only · No account required</span>
         </div>

@@ -43,7 +43,7 @@ test('Scenario panel contains exactly one binary switch per setting', () => {
   assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 1);
   assert.equal((html.match(/aria-checked="false"/g) ?? []).length, PREDISPOSITION_SETTINGS.length - 1);
   assert.ok(!html.includes('Not set'));
-  assert.ok(html.includes('模型假設'));
+  assert.ok(html.includes('model assumption'));
 });
 
 test('Primary mode excludes feedback from calculation; full mode retains feedback and genuine conflicts', () => {
@@ -59,7 +59,7 @@ test('Primary mode excludes feedback from calculation; full mode retains feedbac
   assert.equal(primary.nodeResults.renin.state, '−');
   assert.equal(full.nodeResults.renin.state, 'undetermined');
   assert.equal(fullHidden.nodeResults.renin.state, full.nodeResults.renin.state);
-  assert.ok(primary.warningsZh.some((w) => w.includes('不計算回饋')));
+  assert.ok(primary.warningsZh.some((w) => w.includes('does not calculate feedback')));
   assert.ok(
     primary.activeNodeIds.filter((id) => primary.nodeResults[id].state === 'undetermined').length <
     full.activeNodeIds.filter((id) => full.nodeResults[id].state === 'undetermined').length,
@@ -89,7 +89,7 @@ test('Primary mode excludes feedback from calculation; full mode retains feedbac
   });
   const exported = buildExportBundle(tab, primary, layout);
   assert.equal(exported.viewMeta.calculationMode, 'primary');
-  assert.ok(exported.viewMeta.calculationModeNoteZh.includes('不計算回饋'));
+  assert.ok(exported.viewMeta.calculationModeNoteZh.includes('feedback not calculated'));
 });
 
 test('Feedback-free pathway direction remains distinct from an uncertain net result', () => {
@@ -262,11 +262,11 @@ test('Propranolol + Asthma: β2 airway blocked -> airway tone + -> bronchospasm 
   assert.equal(resAsthma.nodeResults.airway_tone.state, '+');
   assert.equal(resAsthma.nodeResults.bronchospasm_risk.state, '+');
   assert.ok(
-    resAsthma.nodeResults.bronchospasm_risk.contextShiftZh?.includes('哮喘情境'),
+    resAsthma.nodeResults.bronchospasm_risk.contextShiftZh?.includes('asthma context'),
     'Asthma present context note must explain baseline sensitivity',
   );
   assert.ok(
-    resAbsent.nodeResults.bronchospasm_risk.contextShiftZh?.includes('無哮喘'),
+    resAbsent.nodeResults.bronchospasm_risk.contextShiftZh?.includes('non-asthma'),
     'Asthma absent context note must distinguish control baseline',
   );
   // Under normal baroreflex, mixed direct drug (−) vs reflex feedback yields '?'; direct drug action stays '−'
@@ -421,7 +421,7 @@ test('NSAID airway sensitivity context gates leukotriene shunt cleanly (absent v
   assert.equal(unk.edgeResults['e-coxair-lt'].conditionStatus, 'unknown');
   assert.equal(unk.nodeResults.leukotrienes.state, '0');
   assert.equal(unk.nodeResults.airway_tone.state, '0');
-  assert.ok(unk.defaultsUsedZh.some((d) => d.includes('NSAID 氣道敏感未指定（unknown）')));
+  assert.ok(unk.defaultsUsedZh.some((d) => d.includes('NSAID airway sensitivity')));
 });
 
 test('Compact 5-column layout invariants: 5 headers, no forced 88px min height, zero collisions on priority cases', () => {
@@ -1454,7 +1454,7 @@ test('Active insufficient-evidence edge alongside verified + yields ? (for both 
   assert.equal(res.nodeResults['ep_mixed_opposing'].state, 'undetermined');
   assert.equal(res.nodeResults['ep_mixed_opposing'].hasUnverifiedEvidence, true);
   assert.ok(
-    res.nodeResults['ep_mixed_opposing'].uncertaintyReasonsZh.some((r) => r.includes('相反')),
+    res.nodeResults['ep_mixed_opposing'].uncertaintyReasonsZh.some((r) => r.includes('Opposing')),
     'Opposing mixed endpoint must attach opposing-inputs reason',
   );
   assert.equal(res.edgeResults['e-ins-mixed-opp'].edge.direction, 'inhibit');
@@ -1790,7 +1790,7 @@ test('Multi-input opposing & insufficient combinations preserve both conflict an
   // 1. Tri-input (+, −, +) -> '?' with opposing conflict reason
   const tri = res.nodeResults['ep_tri_conflict'];
   assert.equal(tri.state, 'undetermined');
-  assert.ok(tri.uncertaintyReasonsZh.some((r) => r.includes('相反')), `Expected opposing reason in ${JSON.stringify(tri.uncertaintyReasonsZh)}`);
+  assert.ok(tri.uncertaintyReasonsZh.some((r) => r.includes('Opposing')), `Expected opposing reason in ${JSON.stringify(tri.uncertaintyReasonsZh)}`);
 
   // 2. Unanimous verified − + unverified − -> '−' with unverified flag
   assert.equal(res.nodeResults['ep_ver_neg_unv_neg'].state, '−');
@@ -1800,13 +1800,13 @@ test('Multi-input opposing & insufficient combinations preserve both conflict an
   const opp = res.nodeResults['ep_ver_neg_unv_pos'];
   assert.equal(opp.state, 'undetermined');
   assert.equal(opp.hasUnverifiedEvidence, true);
-  assert.ok(opp.uncertaintyReasonsZh.some((r) => r.includes('相反')));
+  assert.ok(opp.uncertaintyReasonsZh.some((r) => r.includes('Opposing')));
 
   // 4. An unknown feedback input remains '?', without claiming a proven conflict.
   const b1 = res.nodeResults['b1_guarded'];
   assert.equal(b1.state, 'undetermined');
   assert.ok(b1.contributions.some((c) => c.isFeedback && c.impliedEffect === 'undetermined'));
-  assert.ok(b1.uncertaintyReasonsZh.some((r) => r.includes('未能確定')));
+  assert.ok(b1.uncertaintyReasonsZh.some((r) => r.includes('undetermined')));
 });
 
 test('baroreflex-beta1 mixed response: Propranolol beta1_cardiac shows ? while preserving direct - contribution; export preserves reasonZh/uncertainty/evidenceLabelZh', () => {
@@ -1828,13 +1828,13 @@ test('baroreflex-beta1 mixed response: Propranolol beta1_cardiac shows ? while p
       proRes.nodeResults.beta1_cardiac.hasUnverifiedInputDependency,
       proRes.nodeResults.beta1_cardiac.hasInsufficientInputDependency,
     ),
-    '推導含未核對',
+    'Derivation includes unverified data',
   );
   const directPro = proRes.nodeResults.beta1_cardiac.contributions.find((c) => c.drugAbbreviation === 'PRO');
   assert.equal(directPro?.impliedEffect, '−');
   assert.ok(
-    proRes.nodeResults.beta1_cardiac.reasonZh.includes('回饋輸入') &&
-      proRes.nodeResults.beta1_cardiac.reasonZh.includes('未能確定'),
+    proRes.nodeResults.beta1_cardiac.reasonZh.includes('feedback input') &&
+      proRes.nodeResults.beta1_cardiac.reasonZh.includes('undetermined'),
     `Expected unknown-feedback explanation in reasonZh, got: ${proRes.nodeResults.beta1_cardiac.reasonZh}`,
   );
   assert.ok(proRes.nodeResults.beta1_cardiac.uncertaintyReasonsZh.length > 0);
@@ -2055,7 +2055,7 @@ test('baroreflex-beta1 mixed response: Propranolol beta1_cardiac shows ? while p
   assert.equal(expB1.hasUnverifiedEvidence, true);
   assert.equal(expB1.hasUnverifiedInputDependency, true);
   assert.equal(expB1.hasInsufficientInputDependency, true);
-  assert.equal(expB1.evidenceLabelZh, '推導含資料不足');
+  assert.equal(expB1.evidenceLabelZh, 'Derivation includes insufficient data');
   assert.ok(expB1.uncertaintyReasonsZh.length > 0);
   assert.ok(expB1.reasonZh.includes('?'));
 
@@ -2754,7 +2754,7 @@ test('baroreflex-beta1 opposing verified self-induced feedback returns ? while k
   assert.equal(direct?.impliedEffect, '−', 'Direct drug contribution must remain visible as −');
   assert.equal(b1.state, 'undetermined', 'Self-induced opposing feedback must yield mixed ?');
   assert.ok(b1.contributions.some((c) => c.isFeedback && c.impliedEffect === 'undetermined'));
-  assert.ok(b1.reasonZh.includes('未能確定'));
+  assert.ok(b1.reasonZh.includes('undetermined'));
   assert.ok(b1.uncertaintyReasonsZh.length > 0);
 });
 
@@ -3042,10 +3042,10 @@ test('Transitive derived evidence badge distinguishes verified definition from u
   assert.equal(expMid.reviewStatus, 'verified');
   assert.equal(expMid.hasUnverifiedInputDependency, true);
   assert.equal(expMid.hasInsufficientInputDependency, false);
-  assert.equal(expMid.evidenceLabelZh, '推導含未核對');
+  assert.equal(expMid.evidenceLabelZh, 'Derivation includes unverified data');
   assert.equal(expEp.reviewStatus, 'verified');
   assert.equal(expEp.hasUnverifiedInputDependency, true);
-  assert.equal(expEp.evidenceLabelZh, '推導含未核對');
+  assert.equal(expEp.evidenceLabelZh, 'Derivation includes unverified data');
 });
 
 test('Unknown context does NOT equal unmet condition: retains uncertainty for unmetBehavior inactive and undetermined alike', () => {
@@ -3263,7 +3263,7 @@ test('Restores candidate directions (+/-) with unverified markers while reservin
       twRes.nodeResults.tachycardia_risk.hasUnverifiedInputDependency,
       twRes.nodeResults.tachycardia_risk.hasInsufficientInputDependency,
     ),
-    '推導含未核對',
+    'Derivation includes unverified data',
   );
 
   const proUnk = runQualitativeInference({
@@ -3424,7 +3424,7 @@ test('baroreflex context (normal / attenuated / unknown): resolves +/-/0 cleanly
   assert.equal(att.nodeResults.beta1_cardiac.state, '0');
   assert.equal(att.nodeResults.hr.state, '0');
   assert.equal(att.nodeResults.tachycardia_risk.state, '0');
-  assert.ok(att.nodeResults.sympathetic_tone.contextShiftZh?.includes('壓力反射減弱'));
+  assert.ok(att.nodeResults.sympathetic_tone.contextShiftZh?.includes('Attenuated baroreflex'));
 
   // 3. Unknown: conditionStatus='unknown', inactive (0), logged in defaultsUsedZh & export
   const unk = runQualitativeInference({
@@ -3436,7 +3436,7 @@ test('baroreflex context (normal / attenuated / unknown): resolves +/-/0 cleanly
   assert.equal(unk.edgeResults['e-bp-sns-fb'].conditionStatus, 'unknown');
   assert.equal(unk.edgeResults['e-bp-sns-fb'].conditionMet, false);
   assert.equal(unk.nodeResults.sympathetic_tone.state, '0');
-  assert.ok(unk.defaultsUsedZh.some((d) => d.includes('壓力反射狀態未指定')));
+  assert.ok(unk.defaultsUsedZh.some((d) => d.includes('Baroreflex status unspecified')));
 
   // 4. Triple Whammy: efferent=−, gfr=−, aki=+ cleanly across normal / attenuated / unknown
   const tw = CASE_MAP['case-triple-whammy'];
@@ -3474,7 +3474,7 @@ test('baroreflex context (normal / attenuated / unknown): resolves +/-/0 cleanly
   assert.equal(unk.edgeResults['e-bp-sns-fb'].conditionStatus, 'unknown');
   assert.equal(expToneEdge.internalReviewStatus, 'verified');
   assert.equal('externalEvidenceStatus' in expToneEdge, false);
-  assert.equal(bundle.inputs.defaultsUsedZh.some((d) => d.includes('壓力反射狀態未指定')), true);
+  assert.equal(bundle.inputs.defaultsUsedZh.some((d) => d.includes('Baroreflex status unspecified')), true);
 });
 
 test('Feedback iteration cap stops cleanly on non-convergence, records reason, marks affected/downstream nodes as ?, and spares converged branches', () => {
@@ -3689,10 +3689,10 @@ test('Feedback iteration cap stops cleanly on non-convergence, records reason, m
   assert.equal(capped.nodeResults['m_b'].state, 'undetermined');
   assert.equal(capped.nodeResults['m_c'].state, 'undetermined');
   assert.equal(capped.nodeResults['ep_down'].state, 'undetermined');
-  assert.ok(capped.nodeResults['m_b'].reasonZh.includes('最大迭代上限'));
-  assert.ok(capped.nodeResults['ep_down'].reasonZh.includes('最大迭代上限'));
-  assert.ok(capped.nodeResults['ep_down'].uncertaintyReasonsZh.some((r) => r.includes('最大迭代上限')));
-  assert.ok(capped.warningsZh.some((w) => w.includes('最大迭代上限') && w.includes('仍未收斂')));
+  assert.ok(capped.nodeResults['m_b'].reasonZh.includes('maximum iteration'));
+  assert.ok(capped.nodeResults['ep_down'].reasonZh.includes('maximum iteration'));
+  assert.ok(capped.nodeResults['ep_down'].uncertaintyReasonsZh.some((r) => r.includes('maximum iteration')));
+  assert.ok(capped.warningsZh.some((w) => w.includes('maximum iteration') && w.includes('without convergence')));
 
   // Zero stale contribution fromState values even after hitting cap
   for (const nr of Object.values(capped.nodeResults)) {
@@ -3725,10 +3725,10 @@ test('Feedback iteration cap stops cleanly on non-convergence, records reason, m
     isolatedBranchIds: [],
   };
   const bundle = buildExportBundle(tab, capped, layout, { drugsCatalog, nodesCatalog: nodes });
-  assert.ok(bundle.warningsZh.some((w) => w.includes('最大迭代上限')));
+  assert.ok(bundle.warningsZh.some((w) => w.includes('maximum iteration')));
   const expDown = bundle.results.endpoints.find((e) => e.id === 'ep_down')!;
   assert.equal(expDown.state, 'undetermined');
-  assert.ok(expDown.reasonZh.includes('最大迭代上限'));
+  assert.ok(expDown.reasonZh.includes('maximum iteration'));
 
   // Under default cap, if an isolated negative feedback loop genuinely oscillates +/-, oscillation guard catches it -> '?'
   const oscDrug: DrugDefinition = {
@@ -3798,7 +3798,7 @@ test('Feedback iteration cap stops cleanly on non-convergence, records reason, m
   assert.equal(delayedChain.nodeResults.t_indep.state, '+');
   assert.equal(delayedChain.nodeResults.ep_down.state, '−');
   assert.equal(delayedChain.nodeResults.ep_indep.state, '+');
-  assert.ok(!delayedChain.warningsZh.some((w) => w.includes('震盪')));
+  assert.ok(!delayedChain.warningsZh.some((w) => w.includes('oscillation')));
 });
 
 test('Propranolol direct beta2 inhibition is not contaminated by other feedback loops', () => {
@@ -3809,7 +3809,7 @@ test('Propranolol direct beta2 inhibition is not contaminated by other feedback 
     });
     for (const id of ['beta2_airway', 'beta2_vascular']) {
       assert.equal(result.nodeResults[id].state, '−', `${id}: ${baroreflex}`);
-      assert.ok(!result.nodeResults[id].reasonZh.includes('震盪'), `${id}: ${baroreflex}`);
+      assert.ok(!result.nodeResults[id].reasonZh.includes('oscillation'), `${id}: ${baroreflex}`);
     }
   }
 });
@@ -3838,7 +3838,7 @@ test('Preserves internal reviewStatus, keeps direct actions visible under mixed 
   const glucEdge = proRes.edgeResults['e-beta2v-glucose'];
   assert.equal(glucEdge.edge.reviewStatus, 'unverified');
   assert.equal(glucEdge.edge.direction, 'promote', 'Raw candidate direction preserved');
-  assert.ok(glucEdge.edge.mechanismDetailZh.includes('糖原分解'));
+  assert.ok(glucEdge.edge.mechanismDetailZh.includes('glycogenolysis'));
   assert.equal(glucEdge.transmittedEffect, '−');
 
   for (const dm of ['present', 'absent', 'unknown'] as const) {
@@ -3860,7 +3860,7 @@ test('Preserves internal reviewStatus, keeps direct actions visible under mixed 
         r.nodeResults.blood_glucose.hasUnverifiedInputDependency,
         r.nodeResults.blood_glucose.hasInsufficientInputDependency,
       ),
-      '定義未核對',
+      'Definition unverified',
     );
     assert.equal(
       getDerivedEvidenceLabelZh(
@@ -3868,7 +3868,7 @@ test('Preserves internal reviewStatus, keeps direct actions visible under mixed 
         r.nodeResults.hypoglycemia_risk.hasUnverifiedInputDependency,
         r.nodeResults.hypoglycemia_risk.hasInsufficientInputDependency,
       ),
-      '定義未核對',
+      'Definition unverified',
     );
   }
 
@@ -5509,7 +5509,7 @@ test('Oxygen library: COPD plus oxygen shows carbon-dioxide carriage and shunt p
   assert.notEqual(oxy.nodeResults.arterial_oxygen.state, 'undetermined');
   assert.equal(oxy.nodeResults.arterial_oxygen.limitedChange, true);
   assert.equal(formatResultSymbol(oxy.nodeResults.arterial_oxygen.state, oxy.nodeResults.arterial_oxygen.limitedChange), '+*');
-  assert.ok(oxy.nodeResults.arterial_oxygen.reasonZh.includes('限制'));
+  assert.ok(oxy.nodeResults.arterial_oxygen.reasonZh.includes('limited'));
   assert.equal(oxy.nodeResults.hypoxaemia_relief_benefit.state, '+');
   assert.equal(oxy.nodeResults.haemoglobin_oxygen_binding.state, '+');
   assert.equal(oxy.nodeResults.haemoglobin_carbon_dioxide_carriage.state, '−');
@@ -5533,7 +5533,7 @@ test('Oxygen library: unknown COPD keeps gated paths inactive and left-out items
   assert.equal(oxy.edgeResults['e-hbbind-co2carry']?.conditionStatus, 'unknown');
   assert.equal(oxy.activeNodeIds.includes('pulmonary_shunt'), false);
   assert.equal(oxy.activeNodeIds.includes('arterial_carbon_dioxide'), false);
-  assert.ok(oxy.defaultsUsedZh.some((note) => note.includes('慢性阻塞性肺病')));
+  assert.ok(oxy.defaultsUsedZh.some((note) => note.includes('Chronic obstructive pulmonary disease')));
 
   const caf = runQualitativeInference({
     drugIds: ['caffeine'],
@@ -5726,7 +5726,7 @@ test('Pathway: heparin plus protamine is inferred from heparin molecule and prot
   assert.equal(both.nodeResults.thrombin.state, '0');
   assert.equal(both.nodeResults.fibrin_clot.state, '0');
   assert.equal(both.nodeResults.bleeding_risk.state, '0');
-  assert.ok(both.nodeResults.heparin_molecule.reasonZh.includes('中和'));
+  assert.ok(both.nodeResults.heparin_molecule.reasonZh.includes('neutraliz'));
 });
 
 test('Pathway: warfarin alone lowers vitamin K factors; phytomenadione alone raises them', () => {
@@ -5842,7 +5842,7 @@ test('Metabolism v1: recorded clopidogrel interaction weakens antiplatelet effec
   assert.equal(finding?.comparison, 'weaker');
   assert.equal(finding?.enteredMainGraph, true);
   assert.equal(both.metabolism?.nodeMarkers.p2y12?.marker, 'weaker');
-  assert.match(both.metabolism?.nodeMarkers.p2y12?.labelZh ?? '', /較弱/);
+  assert.match(both.metabolism?.nodeMarkers.p2y12?.labelZh ?? '', /Weaker/);
   assert.equal(both.nodeResults.gi_bleeding_risk.state, 'undetermined');
   assert.equal(both.metabolism?.nodeMarkers.gi_bleeding_risk?.marker, 'unknown');
 });
@@ -5869,7 +5869,7 @@ test('Metabolism v1: lamotrigine exposure can be shown while seizure results sta
   assert.ok(finding);
   assert.equal(finding?.enteredMainGraph, false);
   assert.equal(finding?.status, 'unconfirmed');
-  assert.match(finding?.statusSentenceZh ?? '', /未確認/);
+  assert.match(finding?.statusSentenceZh ?? '', /unconfirmed/i);
 });
 
 test('Metabolism v1: missing pair record is unrecorded, not no interaction', () => {
@@ -5880,7 +5880,7 @@ test('Metabolism v1: missing pair record is unrecorded, not no interaction', () 
   });
   const finding = pair.metabolism?.findings.find((item) => item.status === 'unrecorded');
   assert.ok(finding);
-  assert.match(finding?.statusSentenceZh ?? '', /未記錄不等於沒有交互/);
+  assert.match(finding?.statusSentenceZh ?? '', /Unrecorded does not equal no interaction|Unrecorded does not mean there is no interaction/);
   assert.equal(pair.nodeResults.p2y12.state, '−');
   assert.equal(pair.nodeResults.hk_atpase.state, '−');
 });
@@ -6143,7 +6143,7 @@ test('Metabolism v1 export includes qualitative DDI block', () => {
   assert.equal(bundle.schemaVersion, '1.1');
   assert.equal(bundle.metabolismDdi?.qualitativeOnly, true);
   assert.ok((bundle.metabolismDdi?.findings.length ?? 0) > 0);
-  assert.match(bundle.disclaimerZh, /定性/);
+  assert.match(bundle.disclaimerZh, /qualitative/);
 });
 
 test('Compact main graph hides metabolism process nodes without changing inference', () => {
@@ -6217,9 +6217,9 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   assert.match(detail.mechanismStepsZh.join(' '), /inhibits CYP2C19/);
   assert.match(detail.mechanismStepsZh.join(' '), /activation decreased/);
   assert.match(detail.mechanismStepsZh.join(' '), /Active metabolite formation decreased/);
-  assert.match(detail.comparisonBaselineZh, /without Omeprazole/);
-  assert.match(detail.comparisonBaselineZh, /not a change to promotion/);
-  assert.equal(compactBoth.compactCards['drug:clopidogrel']?.ddiFindingId, finding?.id);
+  assert.doesNotMatch(detail.titleZh, /DDI|weaker|stronger|similar|unknown/);
+  assert.equal(compactBoth.compactCards['drug:clopidogrel']?.extraLines.some((line) => line.startsWith('DDI ')), false);
+  assert.equal(Object.values(compactBoth.compactCards).some((card) => card.extraLines.some((line) => /DDI (stronger|weaker|similar|unknown)/.test(line))), false);
 
   const ltg = runQualitativeInference({ drugIds: ['lamotrigine'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
   const compactLtg = projectCompactMainGraph({
@@ -6502,7 +6502,7 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
   assert.equal(compactOff.visibleEdges.some((edge) => edge.from === 'drug:clopidogrel' && edge.to === 'cyp2c19'), true);
   assert.equal(compactOff.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'cyp2c19' && edge.displayLabel === 'substrate · clearance'), true);
   assert.equal(compactOff.visibleEdges.some((edge) => edge.displayLabel === 'inhibit'), false);
-  assert.equal(compactOff.compactCards['drug:clopidogrel']?.ddiFindingId, undefined);
+  assert.equal(compactOff.compactCards['drug:clopidogrel']?.extraLines.some((line) => line.startsWith('DDI ')) ?? false, false);
   assert.doesNotMatch(compactOff.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /inhibit|抑制/);
 
   const api = runQualitativeInference({ drugIds: ['apixaban'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
@@ -6521,6 +6521,30 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
   assert.equal(compactApi.nodeNotes.renal_excretion?.processKind, 'renal');
   assert.notEqual(compactApi.nodeColors.cyp3a4?.borderHex, compactApi.nodeColors.p_gp?.borderHex);
   assert.equal(compactApi.visibleEdges.some((edge) => edge.from === 'drug:apixaban' && edge.to === 'factor_xa'), true);
+  const apiNodes = compactApi.visibleNodeIds
+    .map((id) => resolveNodeDefinition(id))
+    .filter((node): node is NonNullable<typeof node> => Boolean(node));
+  const apiLayout = buildOrthogonalLayout({
+    nodes: apiNodes,
+    edges: compactApi.visibleEdges,
+    extraLineCounts: compactApi.extraLineCounts,
+    displayLayerByNodeId: compactApi.displayLayerByNodeId,
+    deckPairs: compactApi.deckPairs,
+    leftwardEdgeIds: compactApi.leftwardEdgeIds,
+    displayGroups: compactApi.displayGroups,
+  });
+  assert.equal(apiLayout.validationIssues.length, 0, apiLayout.validationIssues.join('; '));
+  const apiLabels = apiLayout.edges
+    .filter((edge) => compactApi.leftwardEdgeIds.includes(edge.edgeId) && edge.labelPoint)
+    .map((edge) => edge.labelPoint!);
+  for (let i = 0; i < apiLabels.length; i++) {
+    for (let j = i + 1; j < apiLabels.length; j++) {
+      assert.ok(
+        Math.abs(apiLabels[i].y - apiLabels[j].y) >= 16 || Math.abs(apiLabels[i].x - apiLabels[j].x) >= 80,
+        'Apixaban metabolism labels should not stack on the same crowded run',
+      );
+    }
+  }
 
   const pair = runQualitativeInference({
     drugIds: ['lamotrigine', 'valproate_sodium'],

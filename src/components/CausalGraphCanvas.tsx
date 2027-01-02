@@ -32,7 +32,6 @@ interface CausalGraphCanvasProps {
   compactCards?: Record<string, CompactDrugCard>;
   nodeNotes?: Record<string, CompactNodeNote>;
   nodeColors?: Record<string, CompactNodeColor>;
-  onOpenDdiDetail?: (findingId: string) => void;
 }
 
 export function CausalGraphCanvas({
@@ -56,7 +55,6 @@ export function CausalGraphCanvas({
   compactCards,
   nodeNotes,
   nodeColors,
-  onOpenDdiDetail,
 }: CausalGraphCanvasProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   // Readable initial zoom (85%) — never auto-shrunk to unreadable size on load!
@@ -98,6 +96,11 @@ export function CausalGraphCanvas({
     const source = focusBoxes.length > 0 ? focusBoxes : layout.boxes;
     const minY = source.reduce((min, box) => Math.min(min, box.y), Infinity);
     el.scrollLeft = 0;
+    // Keep column headers in view. Scrolling to the first card hid the header row.
+    if (isolatedBranchIds.length === 0) {
+      el.scrollTop = 0;
+      return;
+    }
     el.scrollTop = Number.isFinite(minY) ? Math.max(0, minY * zoom - 8) : 0;
   }, [isolatedKey, layout, zoom]);
 
@@ -143,7 +146,7 @@ export function CausalGraphCanvas({
       <div className="flex h-full min-h-[500px] xl:min-h-0 flex-1 flex-col items-center justify-center rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] p-8 text-center shadow-2xs">
         <h2 className="text-base font-semibold text-[#2B2118]">No drugs selected</h2>
         <p className="mt-1.5 max-w-md text-sm text-[#6B5B4D]">
-          請選擇至少一種藥物或載入上方示例案例（Triple Whammy、Amlodipine、Propranolol），系統將依實際因果關係動態生成路徑圖。
+          Please select at least one drug or load the example case above (Triple Whammy, Amlodipine, Propranolol). The system will dynamically generate the pathway map based on actual causal relationships.
         </p>
         <button
           type="button"
@@ -229,8 +232,8 @@ export function CausalGraphCanvas({
             </span>
             <span>
               {isolatedNames.length > 0
-                ? `僅顯示分支：${isolatedNames.join(' + ')} · 已隱藏 ${hiddenNodeCount} 個節點（未顯示的路徑不代表無風險）`
-                : `已隱藏 ${hiddenNodeCount} 個節點（未顯示的路徑不代表無風險）`}
+                ? `Isolated branch: ${isolatedNames.join(' + ')} · ${hiddenNodeCount} node(s) hidden (a pathway that is not shown does not mean there is no risk)`
+                : `Hidden ${hiddenNodeCount} nodes (undisplayed pathways do not imply absence of risk)`}
             </span>
           </div>
           <button
@@ -301,7 +304,6 @@ export function CausalGraphCanvas({
             compactCards={compactCards}
             nodeNotes={nodeNotes}
             nodeColors={nodeColors}
-            onOpenDdiDetail={onOpenDdiDetail}
           />
         )}
       </div>

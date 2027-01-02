@@ -14,6 +14,7 @@ interface ResultsPanelProps {
   onToggleNodeVisibility: (nodeId: string, currentStatus: NodeVisibilityReason) => void;
   onToggleIsolateBranch: (nodeId: string) => void;
   onResetVisibility: () => void;
+  hiddenCompactNodeIds?: string[];
 }
 
 function stateBadgeClass(state: QualitativeState): string {
@@ -26,7 +27,7 @@ function stateBadgeClass(state: QualitativeState): string {
 function hideReasonLabel(status: NodeVisibilityReason): string | null {
   if (status === 'manual-hidden') return '已隱藏';
   if (status === 'upstream-hidden') return '隨上游自動隱藏';
-  if (status === 'outside-branch') return '非目前分支';
+  if (status === 'outside-branch') return 'Not the current branch';
   return null;
 }
 
@@ -39,6 +40,7 @@ export function ResultsPanel({
   onToggleNodeVisibility,
   onToggleIsolateBranch,
   onResetVisibility,
+  hiddenCompactNodeIds = [],
 }: ResultsPanelProps) {
   const { isFiltered, isIsolated, validIsolatedIds, nodeStatusMap, hiddenNodeCount } =
     visibilityResult;
@@ -70,10 +72,12 @@ export function ResultsPanel({
   }> = [];
 
   // ALWAYS list every active physiology measure and clinical endpoint from the FULL unfiltered inference
+  const compactHidden = new Set(hiddenCompactNodeIds);
   inference.activeNodeIds.forEach((id) => {
     const def = resolveNodeDefinition(id);
     const res = inference.nodeResults[id];
     if (!def || !res || def.nodeClass === 'drug') return;
+    if (compactHidden.has(id)) return;
     const status = nodeStatusMap[id] ?? 'visible';
     const evidenceLabelZh = getDerivedEvidenceLabelZh(
       def.reviewStatus,
@@ -209,7 +213,7 @@ export function ResultsPanel({
               )}
               {row.hasContext && (
                 <span className="text-[9.5px] text-[#8A5311]">
-                  ·情境敏感
+                  Context-sensitive
                 </span>
               )}
               {reasonText && (
@@ -252,17 +256,17 @@ export function ResultsPanel({
             onClick={() => onSelectNode(row.id)}
             aria-label={
               row.state === 'undetermined'
-                ? `Inspect ${row.name} (? — 未能判定，點擊查看原因)`
+                ? `Inspect ${row.name} (? — unable to determine, click to view reason)`
                 : row.limitedChange
-                  ? `Inspect ${row.name} (${displaySymbol} — 升幅受限，點擊查看原因)`
+                  ? `Inspect ${row.name} (${displaySymbol} — increase limited, click to view reason)`
                   : `Inspect ${row.name} (${row.state})`
             }
             title={
               row.state === 'undetermined'
-                ? '未能判定（點擊檢視推導依據）'
+                ? 'Undetermined (click to view derivation basis)'
                 : row.limitedChange
-                  ? `推導結果：${displaySymbol}（方向仍在，但升幅或降幅受限；點擊檢視推導依據）`
-                  : `推導結果：${row.state}（點擊檢視推導依據）`
+                  ? `Derived result: ${displaySymbol} (direction remains, but the increase or decrease is limited; click to view the basis)`
+                  : `Derivation result: ${row.state} (Click to view derivation basis)`
             }
             className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${
               row.limitedChange ? 'min-w-[32px]' : ''
@@ -363,7 +367,7 @@ export function ResultsPanel({
 
           <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
             {endpointRows.length === 0 ? (
-              <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之臨床終點。</p>
+              <p className="py-2 text-xs text-[#6B5B4D]">No active clinical endpoint.</p>
             ) : (
               endpointRows.map(renderRow)
             )}
@@ -386,7 +390,7 @@ export function ResultsPanel({
 
           <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
             {physiologyRows.length === 0 ? (
-              <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之生理量節點。</p>
+              <p className="py-2 text-xs text-[#6B5B4D]">No active physiological quantity node.</p>
             ) : (
               physiologyRows.map(renderRow)
             )}

@@ -10,8 +10,8 @@ interface DdiPanelProps {
 }
 
 function displayUnjudgedReason(reason: string): string {
-  if (reason.startsWith('交互層已關閉')) {
-    return displayMedicalTextEn('代謝交互目前不計入。作用藥自身藥效仍保留，代謝交互不進入比較。');
+  if (reason.startsWith('Interaction layer is off')) {
+    return displayMedicalTextEn('Metabolic interactions are currently excluded. Drug intrinsic efficacy is retained; metabolic interactions are not included in the comparison.');
   }
   return displayMedicalTextEn(reason);
 }
@@ -22,13 +22,10 @@ function displayDisclaimer(text: string): string {
       ' Main-graph +/− remains relative to baseline. Stronger or weaker is a comparison with the same selected drugs after removing the perpetrator drug.',
       '',
     )
-    .trim();
-}
-
-function displayLimits(text: string): string {
-  return displayMedicalTextEn(text)
-    .replace('This version does not calculate concentration, dose, effect size, or genotype. ', '')
-    .replace('This version does not calculate concentration, dose, effect size, or genotype.', '')
+    .replace(
+      ' Stronger or weaker is a comparison with the same selected drugs after removing the perpetrator drug.',
+      '',
+    )
     .trim();
 }
 
@@ -67,11 +64,6 @@ export function DdiPanel({
           {includeMetabolismInteractions ? 'Interactions: counted' : 'Interactions: not counted'}
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B5B4D]">
-        {includeMetabolismInteractions
-          ? 'Counts metabolic inhibition or induction of one drug by another. Each drug’s own pharmacologic action is still calculated.'
-          : 'Metabolism interactions are not counted. Each drug’s own pharmacologic action is still calculated.'}
-      </p>
       {allUnverified && metabolism.findings.length > 0 && (
         <p className="mt-1 text-[11px] text-[#6B5B4D]">These interaction records are unverified.</p>
       )}
@@ -89,8 +81,7 @@ export function DdiPanel({
                 : '';
               const showStatusSentence =
                 Boolean(statusSentence) && statusSentence !== `${status}.` && statusSentence !== status;
-              const limits = finding.limitsZh ? displayLimits(finding.limitsZh) : '';
-              const reason = finding.unjudgedReasonZh
+              const reason = finding.status !== 'recorded' && finding.unjudgedReasonZh
                 ? displayUnjudgedReason(finding.unjudgedReasonZh)
                 : '';
               return (
@@ -104,20 +95,19 @@ export function DdiPanel({
                       className="shrink-0 text-[11px] font-semibold text-[#8A5311] underline-offset-2 hover:underline"
                       onClick={() => onOpenFinding?.(finding.id)}
                     >
-                      查看詳細機制
+                      View detailed mechanism
                     </button>
                   </div>
                   {showStatusSentence && (
                     <p className="mt-1 text-[11px] leading-relaxed text-[#2B2118]">{statusSentence}</p>
                   )}
                   {reason && <p className="mt-1 text-[11px] leading-relaxed text-[#8A5311]">{reason}</p>}
-                  {limits && <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">{limits}</p>}
                   <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
-                    來源：
+                    Source:{' '}
                     {finding.sourceIds.length === 0
-                      ? '無組合來源'
-                      : finding.sourceIds.map((id) => SOURCE_MAP[id]?.title ?? id).join('；')}
-                    {!allUnverified ? `。覆核狀態：${finding.reviewStatus === 'unverified' ? '未核對' : finding.reviewStatus}。` : '。'}
+                      ? 'No combination source'
+                      : finding.sourceIds.map((id) => SOURCE_MAP[id]?.title ?? id).join('; ')}
+                    {!allUnverified ? `. Review status: ${finding.reviewStatus === 'unverified' ? 'Unverified' : finding.reviewStatus}.` : '.'}
                   </p>
                 </li>
               );

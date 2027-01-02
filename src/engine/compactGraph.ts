@@ -28,8 +28,6 @@ export interface CompactDrugCard {
   isProdrug: boolean;
   metaboliteLines: CompactMetaboliteLine[];
   extraLines: string[];
-  ddiFindingId?: string;
-  ddiLabelZh?: string;
 }
 
 export interface CompactNodeNote {
@@ -272,25 +270,13 @@ export function projectCompactMainGraph(args: {
       deckPairs.push({ upperId: drugNodeId, lowerId: metaboliteId });
     });
 
-    const finding = args.inference.metabolism?.findings.find(
-      (item) => item.affectedDrugId === path.drugId && (item.enteredMainGraph || item.status === 'recorded' || item.status === 'unconfirmed'),
-    );
     const extraLines: string[] = [];
-
-    let ddiFindingId: string | undefined;
-    let ddiLabelZh: string | undefined;
-    if (finding && includeInteractions && finding.enteredMainGraph) {
-      ddiFindingId = finding.id;
-      ddiLabelZh = `DDI ${comparisonLabelEn(finding.comparison)}`;
-    }
 
     compactCards[drugNodeId] = {
       drugId: path.drugId,
       isProdrug: true,
       metaboliteLines,
       extraLines,
-      ddiFindingId,
-      ddiLabelZh,
     };
   });
 
@@ -569,7 +555,7 @@ export function buildDdiDetailView(
 
   return {
     findingId: finding.id,
-    titleZh: `${findingStatusLabelEn(finding.status)} · ${comparisonLabelEn(finding.comparison)}`,
+    titleZh: findingStatusLabelEn(finding.status),
     mechanismStepsZh,
     processNotesZh,
     comparisonBaselineZh: `DDI “${comparisonLabelEn(finding.comparison)}” is a comparison without ${perpetrator?.name ?? finding.perpetratorDrugId}, that is, against ${affected?.name ?? finding.affectedDrugId} alone or after removing the perpetrator drug. Main-graph +/− remains relative to the selected baseline. A weaker inhibition is not a change to promotion, and it is not reversal.`,

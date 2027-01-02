@@ -8,9 +8,9 @@ interface CatalogViewProps {
 }
 
 const SUPPORT_LABEL = {
-  supported: { label: 'Supported', labelZh: '已支援', color: '#15803D' },
-  unverified: { label: 'Unverified', labelZh: '未核對', color: '#9A6316' },
-  insufficient: { label: 'Insufficient data', labelZh: '資料不足', color: '#6B5B4D' },
+  supported: { label: 'Supported', labelZh: 'Supported', color: '#15803D' },
+  unverified: { label: 'Unverified', labelZh: 'Unverified', color: '#9A6316' },
+  insufficient: { label: 'Insufficient data', labelZh: 'Insufficient data', color: '#6B5B4D' },
 } as const;
 
 export function CatalogView({ onFocusNodeInWorkbench }: CatalogViewProps) {
@@ -48,7 +48,7 @@ export function CatalogView({ onFocusNodeInWorkbench }: CatalogViewProps) {
       <div>
         <h1 className="text-xl font-semibold text-[#2B2118]">Six-System Catalog</h1>
         <p className="mt-1 text-sm text-[#6B5B4D] max-w-3xl">
-          六大系統（心血管、呼吸與氣道、腎臟體液及電解質、中樞神經、消化及平滑肌、代謝與凝血）的生理量與臨床終點目錄。逐項明確標示已支援、未核對或資料不足，絕不捏造缺乏證據的路徑。
+          Catalog of physiology measures and clinical endpoints across six systems (cardiovascular, respiratory and airway, renal fluid and electrolytes, central nervous system, gastrointestinal and smooth muscle, metabolic and coagulation). Each item is marked supported, unverified, or insufficient data. Pathways without evidence are not invented.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#6B5B4D]">
           <span>
@@ -81,7 +81,7 @@ export function CatalogView({ onFocusNodeInWorkbench }: CatalogViewProps) {
             <option value="all">All 6 systems</option>
             {ORGAN_SYSTEMS.map((s) => (
               <option key={s.key} value={s.key}>
-                {s.label} ({s.labelZh})
+                {s.label}
               </option>
             ))}
           </select>
@@ -114,7 +114,7 @@ export function CatalogView({ onFocusNodeInWorkbench }: CatalogViewProps) {
               <th className="px-4 py-3 font-medium">Type</th>
               <th className="px-4 py-3 font-medium">Variable / Endpoint</th>
               <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Notes (繁體中文)</th>
+              <th className="px-4 py-3 font-medium">Notes</th>
               <th className="px-4 py-3 font-medium text-right">Action</th>
             </tr>
           </thead>
@@ -125,17 +125,16 @@ export function CatalogView({ onFocusNodeInWorkbench }: CatalogViewProps) {
               return (
                 <tr key={entry.id} className="hover:bg-[#F9F5F0]/60">
                   <td className="px-4 py-3 whitespace-nowrap text-[#6B5B4D]">
-                    {sys?.labelZh ?? entry.system}
+                    {sys?.label ?? entry.system}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-[#6B5B4D]">
                     {entry.kind === 'physiology' ? 'Physiology' : 'Endpoint (risk)'}
                   </td>
                   <td className="px-4 py-3 font-medium text-[#2B2118]">
                     {entry.nameEn}
-                    <span className="ml-1.5 font-normal text-[#6B5B4D]">{entry.nameZh}</span>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap font-medium" style={{ color: meta.color }}>
-                    {meta.label} ({meta.labelZh})
+                    {meta.label}
                   </td>
                   <td className="px-4 py-3 text-[#6B5B4D] max-w-md leading-relaxed">
                     {entry.noteZh}
@@ -166,14 +165,13 @@ export function CatalogView({ onFocusNodeInWorkbench }: CatalogViewProps) {
           Extended Candidates (Separated from Six-System v1 Core)
         </h2>
         <p className="mt-0.5 text-xs text-[#6B5B4D]">
-          以下為未來擴展候選項目，與六大系統首版目錄分開記錄以免混淆覆蓋率。
+          The following are future expansion candidates, recorded separately from the first edition of the six major systems catalog to avoid confusion and coverage overlap.
         </p>
         <div className="mt-3 divide-y divide-[#EBE3D8]">
           {extendedEntries.map((entry) => (
             <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
               <div>
                 <span className="font-medium text-[#2B2118]">{entry.nameEn}</span>
-                <span className="ml-1.5 text-[#6B5B4D]">{entry.nameZh}</span>
               </div>
               <div className="text-[#6B5B4D]">{entry.noteZh}</div>
             </div>

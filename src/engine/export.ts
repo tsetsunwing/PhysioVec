@@ -263,8 +263,8 @@ export function buildExportBundle(
       viewMode: isPartialView ? 'partial' : 'complete',
       calculationMode: inference.calculationMode,
       calculationModeNoteZh: inference.calculationMode === 'primary'
-        ? '主路徑：不計算回饋，並非包含回饋的合計結果。'
-        : '完整結果：計入模型中啟用的回饋路徑。',
+        ? 'Main pathway: feedback not calculated, not the net result including feedback.'
+        : 'Complete result: Counted toward enabled feedback paths in the model.',
       isPartialView,
       hiddenNodeIds: isPartialView ? hiddenNodeIds : [],
       isolatedBranchIds: isPartialView ? isolatedBranchIds : [],
@@ -272,12 +272,12 @@ export function buildExportBundle(
       hiddenNodeCount: isPartialView ? hiddenNodeCount : 0,
       hiddenEdgeCount: isPartialView ? hiddenEdgeCount : 0,
       noteZh: isPartialView
-        ? `部分視圖（Partial View）：已隱藏 ${hiddenNodeCount} 個活性節點與 ${hiddenEdgeCount} 條連線${
-            isolatedBranchNames.length > 0 ? `；僅顯示分支：${isolatedBranchNames.join('、')}` : ''
-          }。此匯出並非完整機轉解釋，未顯示路徑不代表無風險。`
+        ? `Partial view: ${hiddenNodeCount} active node(s) and ${hiddenEdgeCount} edge(s) hidden${
+            isolatedBranchNames.length > 0 ? `; isolated branch: ${isolatedBranchNames.join(', ')}` : ''
+          }. This export is not a complete mechanism explanation. A pathway that is not shown does not mean there is no risk.`
         : inference.calculationMode === 'primary'
-          ? '目前模式全部路徑：不包含回饋計算，並非包含回饋的合計結果。'
-          : '完整路徑圖：包含目前藥物組合與情境下所有已推導之活性節點與連線。',
+          ? 'All paths in current mode: excludes feedback calculation and does not represent total sums including feedback.'
+          : 'Complete pathway map: Includes all derived active nodes and connections under the current drug combination and context.',
     },
     inputs: {
       drugs,
@@ -304,7 +304,7 @@ export function buildExportBundle(
       validationIssues: layout.validationIssues,
     },
     disclaimerZh:
-      '第一版僅提供相對所選情境基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成個人化臨床預測或治療建議；未涵蓋之風險不等於沒有風險。代謝與交互同樣只作定性，不含濃度、劑量、效應大小、時間過程、器官功能或基因型。',
+      'Version 1 provides only qualitative directional derivation relative to the selected scenario baseline, excluding dose-dependency or real clinical values, and does not constitute personalized clinical prediction or treatment recommendations; uncovered risks do not equal no risk. Metabolism and interactions are also qualitative only, excluding concentration, dose, effect size, time course, organ function, or genotype.',
     metabolismDdi: inference.metabolism,
   };
 }
@@ -354,14 +354,14 @@ export async function exportSvgElementAsPng(
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const i = new Image();
       i.onload = () => resolve(i);
-      i.onerror = () => reject(new Error('無法將路徑圖轉換為 PNG 圖片。'));
+      i.onerror = () => reject(new Error('Unable to convert pathway map to PNG image.'));
       i.src = url;
     });
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(w * scale);
     canvas.height = Math.ceil(h * scale);
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('瀏覽器不支援 Canvas 匯出。');
+    if (!ctx) throw new Error('Browser does not support Canvas export.');
     ctx.fillStyle = '#FFFDF9';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(scale, scale);
@@ -370,7 +370,7 @@ export async function exportSvgElementAsPng(
     const pngBlob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((b) => {
         if (b) resolve(b);
-        else reject(new Error('產生 PNG 檔案失敗。'));
+        else reject(new Error('Failed to generate PNG file.'));
       }, 'image/png');
     });
     triggerDownloadBlob(pngBlob, filename);
