@@ -282,33 +282,6 @@ export function ResultsPanel({
       aria-label="Derived qualitative results"
       className="flex w-full min-h-[280px] flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden xl:min-h-[72%]"
     >
-      {inference.metabolism && inference.metabolism.comparisons.length > 0 && (
-        <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5">
-          <h3 className="text-xs font-semibold text-[#2B2118]">交互比較（非基線 +／−）</h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
-            較強／較弱相對不含作用藥，不是主圖基線 +／−。
-          </p>
-          <ul className="mt-1.5 space-y-1">
-            {inference.metabolism.comparisons.slice(0, 6).map((row) => {
-              const withState =
-                row.baselineStateWithPerpetrator === 'undetermined' ? '?' : row.baselineStateWithPerpetrator;
-              const withoutState =
-                row.baselineStateWithoutPerpetrator === 'undetermined' ? '?' : row.baselineStateWithoutPerpetrator;
-              const symbolsDiffer = withState !== withoutState;
-              return (
-                <li key={`${row.nodeId}-${row.labelZh}`} className="text-[11px] leading-relaxed text-[#6B5B4D]">
-                  <span className="font-medium text-[#2B2118]">
-                    {resolveNodeDefinition(row.nodeId)?.name ?? row.nodeId}
-                  </span>
-                  ：{row.labelZh}
-                  {symbolsDiffer ? `（含作用藥 ${withState}，不含作用藥 ${withoutState}）` : ''}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-
       {/* Header */}
       <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5 bg-[#FAF6F0]/60">
         <div className="flex items-center justify-between gap-2">
