@@ -5121,7 +5121,7 @@ test('Eye-ENT library: nasal and anti-VEGF representatives; earlier drugs stay u
 
   assert.equal(DRUG_MAP['chloramphenicol_eye'], undefined);
   assert.equal(DRUG_MAP['olive_oil_ear'], undefined);
-  assert.equal(DRUG_MAP['nystatin'], undefined);
+  assert.equal(DRUG_MAP['nystatin']?.actions[0]?.targetNodeId, 'fungal_ergosterol');
   assert.equal(DRUG_MAP['hypromellose'], undefined);
 });
 

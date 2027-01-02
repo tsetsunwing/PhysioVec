@@ -402,6 +402,18 @@ export const DATA_SOURCES: SourceReference[] = [
     notesZh:
       'Compiled nodes and edges in columns 2 to 5 based on accepted pathway answer records. Includes hypothesis chains and Others interaction points. Preserves only direct effects and co-used pathways, excluding drug pairs. Not manually verified line by line; interface remains unverified.',
   },
+  {
+    id: 'src-catalogue-handbook-lookup',
+    database: 'Curated Literature',
+    title: 'Catalogue drug actions from uploaded Katzung, Oxford pharmacy handbooks, and the pharmacy bulletin',
+    version: 'Stored handbook lookup (unverified)',
+    species: 'Homo sapiens',
+    license: 'Stored handbook; facts paraphrased, not copied as label text',
+    reviewStatus: 'unverified',
+    requiresNetwork: false,
+    notesZh:
+      'Compiled from the uploaded Katzung 14th edition, Oxford Handbook of Clinical Pharmacy, Oxford Handbook of Practical Drug Therapy, Handbook of Drug-Nutrient Interactions, and pharmacy bulletin. Only a drug’s own stated action is stored, and only when that action matches an existing pathway node. Not manually verified item by item.',
+  },
 ];
 
 export const SOURCE_MAP = Object.fromEntries(DATA_SOURCES.map((s) => [s.id, s]));
