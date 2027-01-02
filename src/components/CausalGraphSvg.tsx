@@ -13,6 +13,7 @@ import {
   BOX_PADDING_Y,
   NAME_LINE_HEIGHT,
   SECONDARY_LINE_HEIGHT,
+  drugCardDetailLines,
   wrapNodeText,
 } from '../engine/layout';
 import { getEndpointIconMeta } from '../data/endpointIcons';
@@ -269,10 +270,13 @@ export function CausalGraphSvg({
       <text x="52" y="50" fontSize="12" fill={isPartialView ? '#8A5311' : APP_PALETTE.textSecondary}>
         {subtitle
           .split(' · ')
+          .map((part) => part.trim())
+          .filter(Boolean)
           .reduce<string[][]>((lines, part) => {
             const current = lines[lines.length - 1] ?? [];
             const next = current.length === 0 ? part : `${current.join(' · ')} · ${part}`;
-            if (current.length > 0 && next.length > 78) lines.push([part]);
+            // Wrap only between whole context items. Never split a word such as baroreflex.
+            if (current.length > 0 && next.length > 72) lines.push([part]);
             else if (current.length === 0) lines.push([part]);
             else lines[lines.length - 1] = [...current, part];
             return lines;
@@ -530,8 +534,7 @@ export function CausalGraphSvg({
             // DRUG NODE: full drug name + drugClass · site (NO abbreviation, NO "drug", NO "input", NO status!)
             if (isDrug) {
               const nameLines = wrapNodeText(node.name, 24);
-              const classLine = `${node.drugClass ?? 'Medication'} · ${node.site}`;
-              const classLines = wrapNodeText(classLine, 28);
+              const classLines = drugCardDetailLines(node.drugClass, node.site);
               const startY = box.y + BOX_PADDING_Y + 13;
               const compact = compactCards[node.id];
               const extraStartY =
@@ -916,8 +919,7 @@ export function CausalGraphSvg({
             const classMeta = TARGET_CLASS_COLORS.drug;
             const compact = compactCards[drugNode.id];
             const titleLines = wrapNodeText(box.title, 24);
-            const classLine = `${drugNode.drugClass ?? 'Medication'} · ${drugNode.site}`;
-            const classLines = wrapNodeText(classLine, 28);
+            const classLines = drugCardDetailLines(drugNode.drugClass, drugNode.site);
             const headerTitleY = box.y + BOX_PADDING_Y + 13;
             const classY = headerTitleY + (titleLines.length - 1) * NAME_LINE_HEIGHT + 17;
             const extraStartY = classY + classLines.length * SECONDARY_LINE_HEIGHT;

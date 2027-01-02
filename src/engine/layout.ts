@@ -111,6 +111,13 @@ export interface LayoutOptions {
  * Pure word-wrapping utility shared between layout height calculation and SVG rendering.
  * Never truncates with ellipses — long names wrap cleanly and the box grows vertically.
  */
+/** Drug class and site stay on separate lines so neither phrase is split across the card. */
+export function drugCardDetailLines(drugClass: string | undefined, site: string): string[] {
+  const lines = wrapNodeText(drugClass?.trim() || 'Medication', 28);
+  if (site.trim()) lines.push(site.trim());
+  return lines;
+}
+
 export function wrapNodeText(text: string, maxCharsPerLine: number): string[] {
   const clean = text.trim();
   if (!clean) return [''];
@@ -166,8 +173,7 @@ export function computeSingleNodeHeight(
   const nameLines = wrapNodeText(node.name, nameMaxChars);
 
   if (isDrug) {
-    const classLine = `${node.drugClass ?? 'Medication'} · ${node.site}`;
-    const classLines = wrapNodeText(classLine, subMaxChars);
+    const classLines = drugCardDetailLines(node.drugClass, node.site);
     return (
       BOX_PADDING_Y * 2 +
       nameLines.length * NAME_LINE_HEIGHT +
@@ -231,12 +237,11 @@ export function computeDrugIdentityGroupHeaderHeight(
   drug: CausalNode,
   extraLineCount = 0,
 ): number {
-  const classLine = `${drug.drugClass ?? 'Medication'} · ${drug.site}`;
   const headerH =
     BOX_PADDING_Y +
     wrapNodeText(title, 24).length * NAME_LINE_HEIGHT +
     2 +
-    wrapNodeText(classLine, 28).length * SECONDARY_LINE_HEIGHT +
+    drugCardDetailLines(drug.drugClass, drug.site).length * SECONDARY_LINE_HEIGHT +
     5;
   const headerExtraH = extraLineCount > 0 ? 4 + extraLineCount * (SECONDARY_LINE_HEIGHT + 1) : 0;
   return headerH + headerExtraH;

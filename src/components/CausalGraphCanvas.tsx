@@ -57,11 +57,7 @@ export function CausalGraphCanvas({
   nodeColors,
 }: CausalGraphCanvasProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const layoutWidthRef = useRef(layout.width);
-  layoutWidthRef.current = layout.width;
-  const hasDrugsRef = useRef(hasDrugs);
-  hasDrugsRef.current = hasDrugs;
-  // Fit the opened graph so columns 3 to 5 stay in the first view.
+  // Open at a readable size. Later columns stay reachable by horizontal scroll.
   const [zoom, setZoom] = useState(1);
   const [guideOpen, setGuideOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -94,39 +90,14 @@ export function CausalGraphCanvas({
 
   const fitGraphToCanvas = () => {
     const el = scrollContainerRef.current;
-    const width = layoutWidthRef.current;
-    if (!el || !hasDrugsRef.current || width === 0 || el.clientWidth < 100) return;
+    if (!el || layout.width === 0) return;
     const availableW = Math.max(240, el.clientWidth - 16);
-    const fit = Math.min(1.0, Math.max(0.28, Math.round((availableW / width) * 100) / 100));
+    // Fit may shrink only while card text stays readable. Later columns remain reachable by scroll.
+    const fit = Math.min(1.0, Math.max(0.9, Math.round((availableW / layout.width) * 100) / 100));
     setZoom(fit);
     el.scrollLeft = 0;
     el.scrollTop = 0;
   };
-
-  // Open on a fitted graph so the indication path through columns 3 to 5 is visible.
-  useEffect(() => {
-    if (!hasDrugs) return;
-    let frame = 0;
-    let cancelled = false;
-    const fitWhenReady = () => {
-      if (cancelled) return;
-      const el = scrollContainerRef.current;
-      if (!el || el.clientWidth < 100) {
-        frame = requestAnimationFrame(fitWhenReady);
-        return;
-      }
-      fitGraphToCanvas();
-    };
-    fitWhenReady();
-    window.addEventListener('resize', fitGraphToCanvas);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', fitGraphToCanvas);
-    };
-    // layout identity changes when the selected drugs or visible path change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasDrugs, layout.width, layout.height, isolatedKey]);
 
   // Keep Column 0 and the drug column in view when the graph is taller than the canvas.
   useEffect(() => {
@@ -291,7 +262,7 @@ export function CausalGraphCanvas({
         className={`relative flex-1 overflow-auto bg-[#FFFDF9] p-3 pv-scroll ${
           dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
         }`}
-        style={{ minHeight: 420 }}
+        style={{ minHeight: 540 }}
       >
         {layout.validationIssues.length > 0 && (
           <div className="mb-3 rounded-[14px] border border-[#E59A3C]/50 bg-[#FDF3E3] px-3.5 py-2 text-xs text-[#8A5311]">

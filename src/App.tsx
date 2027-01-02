@@ -168,6 +168,7 @@ export default function App() {
   const [drugPickerOpen, setDrugPickerOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [ddiDetailFindingId, setDdiDetailFindingId] = useState<string | null>(null);
+  const [sideWindow, setSideWindow] = useState<'results' | 'ddi' | null>('results');
 
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -658,7 +659,7 @@ export default function App() {
               onResetWorkspace={handleResetWorkspace}
             />
 
-            <main className="flex flex-1 min-h-0 flex-col gap-3 overflow-hidden">
+            <main className="flex flex-1 min-h-0 flex-col gap-3 xl:flex-row xl:items-stretch overflow-hidden">
               <CausalGraphCanvas
                 title={graphTitle}
                 subtitle={graphSubtitle}
@@ -694,43 +695,87 @@ export default function App() {
                 }
               />
 
-              <div className="flex w-full min-h-0 shrink-0 flex-col gap-3 md:max-h-[32%] md:flex-row">
-                <ResultsPanel
-                  inference={fullInference}
-                  primaryEndpointId={activeCaseMeta?.primaryEndpointId}
-                  visibilityResult={visibilityResult}
-                  selection={selection}
-                  onSelectNode={(nodeId) => setSelection({ type: 'node', id: nodeId })}
-                  onToggleNodeVisibility={handleToggleNodeVisibility}
-                  onToggleIsolateBranch={handleToggleIsolateBranch}
-                  onResetVisibility={handleResetVisibility}
-                  graphVisibleNodeIds={
-                    !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
-                      ? completeCompact.visibleNodeIds
-                      : displayCompact.visibleNodeIds
-                  }
-                  hiddenCompactNodeIds={
-                    !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
-                      ? [
-                          ...completeCompact.hiddenNodeIds,
-                          ...completeCompact.deckPairs.map((pair) => pair.lowerId),
-                        ]
-                      : [
-                          ...displayCompact.hiddenNodeIds,
-                          ...displayCompact.deckPairs.map((pair) => pair.lowerId),
-                        ]
-                  }
-                />
-
-                <DdiPanel
-                  inference={fullInference}
-                  includeMetabolismInteractions={includeMetabolismInteractions}
-                  onToggleInteractions={() => setIncludeMetabolismInteractions((value) => !value)}
-                  onOpenFinding={(findingId) => {
-                    setSelection(null);
-                    setDdiDetailFindingId(findingId);
-                  }}
-                />
+              <div className="flex min-h-0 w-full shrink-0 flex-col xl:h-full xl:w-auto xl:flex-row">
+                {sideWindow && (
+                  <div
+                    id={sideWindow === 'results' ? 'workbench-results-window' : 'workbench-ddi-window'}
+                    role="tabpanel"
+                    aria-labelledby={sideWindow === 'results' ? 'workbench-results-tab' : 'workbench-ddi-tab'}
+                    className="flex min-h-[520px] w-full min-w-0 flex-1 flex-col xl:h-full xl:w-[520px] xl:flex-none"
+                  >
+                    {sideWindow === 'results' ? (
+                      <ResultsPanel
+                        inference={fullInference}
+                        primaryEndpointId={activeCaseMeta?.primaryEndpointId}
+                        visibilityResult={visibilityResult}
+                        selection={selection}
+                        onSelectNode={(nodeId) => setSelection({ type: 'node', id: nodeId })}
+                        onToggleNodeVisibility={handleToggleNodeVisibility}
+                        onToggleIsolateBranch={handleToggleIsolateBranch}
+                        onResetVisibility={handleResetVisibility}
+                        graphVisibleNodeIds={
+                          !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                            ? completeCompact.visibleNodeIds
+                            : displayCompact.visibleNodeIds
+                        }
+                        hiddenCompactNodeIds={
+                          !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                            ? [
+                                ...completeCompact.hiddenNodeIds,
+                                ...completeCompact.deckPairs.map((pair) => pair.lowerId),
+                              ]
+                            : [
+                                ...displayCompact.hiddenNodeIds,
+                                ...displayCompact.deckPairs.map((pair) => pair.lowerId),
+                              ]
+                        }
+                      />
+                    ) : (
+                      <DdiPanel
+                        inference={fullInference}
+                        includeMetabolismInteractions={includeMetabolismInteractions}
+                        onToggleInteractions={() => setIncludeMetabolismInteractions((value) => !value)}
+                        onOpenFinding={(findingId) => {
+                          setSelection(null);
+                          setDdiDetailFindingId(findingId);
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
+                <div
+                  role="tablist"
+                  aria-label="Workbench panels"
+                  aria-orientation="vertical"
+                  className="flex shrink-0 flex-row justify-end gap-1 overflow-visible pt-1 xl:w-12 xl:flex-col xl:justify-start xl:gap-2 xl:overflow-visible xl:pt-3"
+                >
+                  {(
+                    [
+                      { id: 'results', label: 'Results', tabId: 'workbench-results-tab', panelId: 'workbench-results-window', tall: 'xl:min-h-[104px]' },
+                      { id: 'ddi', label: 'Metabolism & DDI', tabId: 'workbench-ddi-tab', panelId: 'workbench-ddi-window', tall: 'xl:min-h-[188px]' },
+                    ] as const
+                  ).map((tab) => {
+                    const open = sideWindow === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        id={tab.tabId}
+                        type="button"
+                        role="tab"
+                        aria-selected={open}
+                        aria-controls={tab.panelId}
+                        onClick={() => setSideWindow((current) => (current === tab.id ? null : tab.id))}
+                        className={`inline-flex items-center justify-center rounded-t-[12px] border px-3 py-2 text-xs font-semibold xl:w-12 xl:rounded-l-[14px] xl:rounded-tr-none xl:px-1 xl:py-3 xl:text-[12px] xl:[writing-mode:vertical-rl] ${tab.tall} ${
+                          open
+                            ? 'border-[#D88C61] bg-[#FFFDF9] text-[#8A4420]'
+                            : 'border-[#EBE3D8] bg-[#F9F5F0] text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </main>
           </>
