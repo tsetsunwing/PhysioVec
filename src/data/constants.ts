@@ -30,6 +30,22 @@ export const APP_PALETTE = {
   warnText: '#8A5311',
 } as const;
 
+/** Super light Column 5 card fills. Unclassified endpoints keep the default card fill. */
+export const ENDPOINT_CARD_FILLS = {
+  risk: '#FDF4F3',
+  benefit: '#F4FAF6',
+} as const;
+
+export function getEndpointCardFillHex(
+  node: { kind?: string; nodeClass?: string; isClinicalRisk?: boolean },
+  currentFillHex: string,
+): string {
+  if (node.kind !== 'endpoint' && node.nodeClass !== 'endpoint') return currentFillHex;
+  if (node.isClinicalRisk === true) return ENDPOINT_CARD_FILLS.risk;
+  if (node.isClinicalRisk === false) return ENDPOINT_CARD_FILLS.benefit;
+  return currentFillHex;
+}
+
 /**
  * Blends a category HEX color at `alpha` opacity over `baseHex` (#FFFDF9 default),
  * returning a solid HEX color safe for both SVG and Canvas PNG export.
