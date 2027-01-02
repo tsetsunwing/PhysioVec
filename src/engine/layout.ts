@@ -91,6 +91,20 @@ export interface LayoutOptions {
   deckPairs?: Array<{ upperId: string; lowerId: string }>;
   /** Display edges that leave Column 1 toward Column 0. */
   leftwardEdgeIds?: string[];
+  /**
+   * Display-only grouping. Used so one drug identity can appear in two Column 1
+   * locations, the same way one receptor identity appears in several tissues.
+   */
+  displayGroups?: Record<
+    string,
+    {
+      groupKey: string;
+      groupName: string;
+      groupAbbreviation?: string;
+      groupOrder: number;
+      sectionLabel: string;
+    }
+  >;
 }
 
 /**
@@ -204,13 +218,41 @@ export function computeGroupHeaderHeight(title: string): number {
 }
 
 /**
+ * Shared header for one drug identity shown in more than one Column 1 location.
+ * Keeps the drug-card title, class line, and compact extra lines above the first section.
+ */
+export function computeDrugIdentityGroupHeaderHeight(
+  title: string,
+  drug: CausalNode,
+  extraLineCount = 0,
+): number {
+  const classLine = `${drug.drugClass ?? 'Medication'} · ${drug.site}`;
+  const headerH =
+    BOX_PADDING_Y +
+    wrapNodeText(title, 24).length * NAME_LINE_HEIGHT +
+    2 +
+    wrapNodeText(classLine, 28).length * SECONDARY_LINE_HEIGHT +
+    5;
+  const headerExtraH = extraLineCount > 0 ? 4 + extraLineCount * (SECONDARY_LINE_HEIGHT + 1) : 0;
+  return headerH + headerExtraH;
+}
+
+/**
  * Compact individual tissue section height inside a multi-tissue group box.
  */
-export function computeGroupMemberHeight(node: CausalNode, forceEvidenceBadge = false): number {
+export function computeGroupMemberHeight(
+  node: CausalNode,
+  forceEvidenceBadge = false,
+  sectionLabel?: string,
+): number {
   const classLabel = TARGET_CLASS_COLORS[node.nodeClass]?.label ?? node.nodeClass;
-  const classLine = `${classLabel} · ${node.site}`;
+  const classLine = sectionLabel ?? `${classLabel} · ${node.site}`;
   const classLines = wrapNodeText(classLine, 22);
-  const unverifiedExtra = node.reviewStatus !== 'verified' || forceEvidenceBadge ? 14 : 0;
+  const unverifiedExtra = sectionLabel
+    ? 0
+    : node.reviewStatus !== 'verified' || forceEvidenceBadge
+      ? 14
+      : 0;
   return Math.max(
     GROUP_MEMBER_MIN_HEIGHT,
     7 + classLines.length * SECONDARY_LINE_HEIGHT + unverifiedExtra + 7,
@@ -603,12 +645,19 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   const nodeToBoxId = new Map<string, string>();
   const groupedByKey = new Map<string, CausalNode[]>();
   const singles: CausalNode[] = [];
+  const groupMetaByNodeId = new Map<
+    string,
+    { groupKey: string; groupName: string; groupAbbreviation?: string; groupOrder: number; sectionLabel?: string }
+  >();
 
   nodes.forEach((n) => {
-    if (n.groupKey) {
-      const list = groupedByKey.get(n.groupKey) ?? [];
+    const displayGroup = options.displayGroups?.[n.id];
+    const groupKey = displayGroup?.groupKey ?? n.groupKey;
+    if (displayGroup) groupMetaByNodeId.set(n.id, displayGroup);
+    if (groupKey) {
+      const list = groupedByKey.get(groupKey) ?? [];
       list.push(n);
-      groupedByKey.set(n.groupKey, list);
+      groupedByKey.set(groupKey, list);
     } else {
       singles.push(n);
     }
@@ -662,15 +711,32 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       return;
     }
 
-    const sorted = [...members].sort((a, b) => (a.groupOrder ?? 0) - (b.groupOrder ?? 0));
-    const layer = sorted[0] ? assignFiveColumnIndex(sorted[0]) : 1;
-    const title = sorted[0].groupName ?? sorted[0].name;
-    const headerH = computeGroupHeaderHeight(title);
+    const sorted = [...members].sort((a, b) => {
+      const orderA = groupMetaByNodeId.get(a.id)?.groupOrder ?? a.groupOrder ?? 0;
+      const orderB = groupMetaByNodeId.get(b.id)?.groupOrder ?? b.groupOrder ?? 0;
+      return orderA - orderB;
+    });
+    const layer = sorted[0] ? (nodeRanks.get(sorted[0].id) ?? assignFiveColumnIndex(sorted[0])) : 1;
+    const title =
+      groupMetaByNodeId.get(sorted[0].id)?.groupName ?? sorted[0].groupName ?? sorted[0].name;
+    const drugMember = sorted.find((member) => member.nodeClass === 'drug');
+    const headerH = drugMember
+      ? computeDrugIdentityGroupHeaderHeight(
+          title,
+          drugMember,
+          options.extraLineCounts?.[drugMember.id] ?? 0,
+        )
+      : computeGroupHeaderHeight(title);
 
     let yOffset = headerH;
     const builtMembers = sorted.map((m) => {
-      const mh = computeGroupMemberHeight(m, Boolean(options.extraBadgeNodeIds?.has(m.id)));
-      const entry = { nodeId: m.id, node: m, yOffset, height: mh };
+      const sectionLabel = groupMetaByNodeId.get(m.id)?.sectionLabel;
+      const mh = computeGroupMemberHeight(
+        m,
+        Boolean(options.extraBadgeNodeIds?.has(m.id)),
+        sectionLabel,
+      );
+      const entry = { nodeId: m.id, node: m, yOffset, height: mh, sectionLabel };
       yOffset += mh;
       return entry;
     });
@@ -681,7 +747,10 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       isGroup: true,
       groupKey,
       title,
-      abbreviation: sorted[0].groupAbbreviation ?? sorted[0].abbreviation,
+      abbreviation:
+        groupMetaByNodeId.get(sorted[0].id)?.groupAbbreviation ??
+        sorted[0].groupAbbreviation ??
+        sorted[0].abbreviation,
       x: 0,
       y: 0,
       width: BOX_WIDTH,
@@ -1179,7 +1248,14 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       box.height = expandedH;
       m.height = expandedH;
     } else {
-      const headerH = computeGroupHeaderHeight(box.title);
+      const drugMember = box.members.find((member) => member.node.nodeClass === 'drug');
+      const headerH = drugMember
+        ? computeDrugIdentityGroupHeaderHeight(
+            box.title,
+            drugMember.node,
+            options.extraLineCounts?.[drugMember.nodeId] ?? 0,
+          )
+        : computeGroupHeaderHeight(box.title);
       let yOff = headerH;
       box.members.forEach((m) => {
         const counts = nodeSideCounts.get(m.nodeId);

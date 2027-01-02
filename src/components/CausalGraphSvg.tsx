@@ -923,6 +923,156 @@ export function CausalGraphSvg({
             );
           }
 
+          // === SAME DRUG IDENTITY IN TWO COLUMN 1 LOCATIONS ===
+          const drugMember = box.members.find((member) => member.node.nodeClass === 'drug');
+          if (drugMember) {
+            const drugNode = drugMember.node;
+            const classMeta = TARGET_CLASS_COLORS.drug;
+            const compact = compactCards[drugNode.id];
+            const titleLines = wrapNodeText(box.title, 24);
+            const classLine = `${drugNode.drugClass ?? 'Medication'} · ${drugNode.site}`;
+            const classLines = wrapNodeText(classLine, 28);
+            const headerTitleY = box.y + BOX_PADDING_Y + 13;
+            const classY = headerTitleY + (titleLines.length - 1) * NAME_LINE_HEIGHT + 17;
+            const extraStartY = classY + classLines.length * SECONDARY_LINE_HEIGHT;
+            const anySelected =
+              interactive &&
+              box.members.some((member) => selection?.type === 'node' && selection.id === member.nodeId);
+            const groupDimmed =
+              matchingNodeIds !== null &&
+              !box.members.some((member) => matchingNodeIds.has(member.nodeId));
+
+            return (
+              <g key={box.id} opacity={groupDimmed ? 0.25 : 1}>
+                <rect
+                  x={box.x}
+                  y={box.y}
+                  width={box.width}
+                  height={box.height}
+                  rx="10"
+                  ry="10"
+                  fill={classMeta.fillHex}
+                  stroke={anySelected ? APP_PALETTE.textPrimary : classMeta.borderHex}
+                  strokeWidth={anySelected ? 2.2 : 1.5}
+                />
+                <text
+                  x={box.x + BOX_PADDING}
+                  y={headerTitleY}
+                  fontSize="14"
+                  fontWeight="600"
+                  fill={APP_PALETTE.textPrimary}
+                >
+                  {titleLines.map((ln, idx) => (
+                    <tspan key={idx} x={box.x + BOX_PADDING} dy={idx === 0 ? 0 : NAME_LINE_HEIGHT}>
+                      {ln}
+                    </tspan>
+                  ))}
+                </text>
+                <text
+                  x={box.x + BOX_PADDING}
+                  y={classY}
+                  fontSize="11.5"
+                  fontWeight="400"
+                  fill={APP_PALETTE.textSecondary}
+                >
+                  {classLines.map((ln, idx) => (
+                    <tspan key={idx} x={box.x + BOX_PADDING} dy={idx === 0 ? 0 : SECONDARY_LINE_HEIGHT}>
+                      {ln}
+                    </tspan>
+                  ))}
+                </text>
+                {(() => {
+                  let lineOffset = 0;
+                  return (compact?.extraLines ?? []).flatMap((line, idx) => {
+                    const wrapped = wrapNodeText(line, 22);
+                    const isDdi = Boolean(compact?.ddiLabelZh && line === compact.ddiLabelZh);
+                    const nodes = wrapped.map((ln, wrapIdx) => (
+                      <text
+                        key={`${drugNode.id}-compact-${idx}-${wrapIdx}`}
+                        x={box.x + BOX_PADDING}
+                        y={extraStartY + (lineOffset + wrapIdx) * (SECONDARY_LINE_HEIGHT + 1)}
+                        fontSize="10.5"
+                        fontWeight={isDdi ? '700' : '500'}
+                        fill={isDdi ? '#8A5311' : APP_PALETTE.textSecondary}
+                        data-ddi-indicator={isDdi ? compact?.ddiFindingId : undefined}
+                        className={interactive && isDdi ? 'cursor-pointer' : undefined}
+                        onClick={
+                          interactive && isDdi && compact?.ddiFindingId && onOpenDdiDetail
+                            ? (e) => {
+                                e.stopPropagation();
+                                onOpenDdiDetail(compact.ddiFindingId!);
+                              }
+                            : undefined
+                        }
+                      >
+                        {ln}
+                      </text>
+                    ));
+                    lineOffset += wrapped.length;
+                    return nodes;
+                  });
+                })()}
+                {box.members.map((member, idx) => {
+                  const isMemberSelected =
+                    interactive && selection?.type === 'node' && selection.id === member.nodeId;
+                  const my = box.y + member.yOffset;
+                  const sectionLines = wrapNodeText(member.sectionLabel ?? member.node.name, 22);
+                  const isLast = idx === box.members.length - 1;
+                  return (
+                    <g
+                      key={member.nodeId}
+                      data-interactive={interactive ? 'true' : undefined}
+                      data-node-id={member.nodeId}
+                      className={interactive ? 'cursor-pointer' : undefined}
+                      onClick={
+                        interactive && onSelect
+                          ? (e) => {
+                              e.stopPropagation();
+                              onSelect({ type: 'node', id: member.nodeId });
+                            }
+                          : undefined
+                      }
+                    >
+                      <line
+                        x1={box.x + 1}
+                        y1={my}
+                        x2={box.x + box.width - 1}
+                        y2={my}
+                        stroke={classMeta.borderHex}
+                        strokeOpacity="0.45"
+                        strokeWidth="1"
+                      />
+                      {isMemberSelected && (
+                        <rect
+                          x={box.x + 1.5}
+                          y={my + 1}
+                          width={box.width - 3}
+                          height={member.height - 2.5}
+                          rx={isLast ? '8' : '0'}
+                          fill="#F2A679"
+                          fillOpacity="0.22"
+                        />
+                      )}
+                      <text
+                        x={box.x + BOX_PADDING}
+                        y={my + 20}
+                        fontSize="11.5"
+                        fontWeight="500"
+                        fill={APP_PALETTE.textPrimary}
+                      >
+                        {sectionLines.map((ln, li) => (
+                          <tspan key={li} x={box.x + BOX_PADDING} dy={li === 0 ? 0 : SECONDARY_LINE_HEIGHT}>
+                            {ln}
+                          </tspan>
+                        ))}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          }
+
           // === MULTI-TISSUE PARTITIONED TARGET BOX ===
           const firstMember = box.members[0].node;
           const classMeta = TARGET_CLASS_COLORS[firstMember.nodeClass];

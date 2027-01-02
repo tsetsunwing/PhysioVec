@@ -68,6 +68,16 @@ export interface CompactMainGraph {
   columnZeroNodeIds: string[];
   deckPairs: Array<{ upperId: string; lowerId: string }>;
   leftwardEdgeIds: string[];
+  displayGroups: Record<
+    string,
+    {
+      groupKey: string;
+      groupName: string;
+      groupAbbreviation?: string;
+      groupOrder: number;
+      sectionLabel: string;
+    }
+  >;
 }
 
 const METABOLISM_STEP_RULES = new Set(['activation-step', 'clearance-step']);
@@ -207,6 +217,7 @@ export function projectCompactMainGraph(args: {
   const displayLayerByNodeId: Record<string, number> = {};
   const deckPairs: Array<{ upperId: string; lowerId: string }> = [];
   const leftwardEdgeIds: string[] = [];
+  const displayGroups: CompactMainGraph['displayGroups'] = {};
 
   args.visibleNodeIds.forEach((id) => {
     if (isMetabolismStep(nodesById[id])) hidden.add(id);
@@ -238,10 +249,27 @@ export function projectCompactMainGraph(args: {
       .map((id) => args.inference.edgeResults[id]?.edge)
       .filter((edge): edge is CausalEdge => Boolean(edge));
 
-    activeMetabolites.forEach((metabolite) => {
+    const drugName = drugs[path.drugId]?.name ?? path.drugId;
+    const drugAbbreviation = drugs[path.drugId]?.abbreviation;
+    displayGroups[drugNodeId] = {
+      groupKey: `drug-identity:${path.drugId}`,
+      groupName: drugName,
+      groupAbbreviation: drugAbbreviation,
+      groupOrder: 0,
+      sectionLabel: 'Prodrug',
+    };
+
+    activeMetabolites.forEach((metabolite, metaboliteIndex) => {
       const metaboliteId = metabolite.nodeId!;
       extraVisible.add(metaboliteId);
       hidden.delete(metaboliteId);
+      displayGroups[metaboliteId] = {
+        groupKey: `drug-identity:${path.drugId}`,
+        groupName: drugName,
+        groupAbbreviation: drugAbbreviation,
+        groupOrder: metaboliteIndex + 1,
+        sectionLabel: activeMetabolites.length === 1 ? 'Active metabolite' : metabolite.name,
+      };
       const targetEdges = outgoingTargets(metaboliteId, activeEdges, visible)
         .filter((edge) => !isMetabolismStep(nodesById[edge.to]));
       const targetNodeIds = Array.from(new Set(targetEdges.map((edge) => edge.to)));
@@ -493,6 +521,7 @@ export function projectCompactMainGraph(args: {
     columnZeroNodeIds,
     deckPairs,
     leftwardEdgeIds: leftwardEdgeIds.filter((id) => compactVisibleEdges.some((edge) => edge.id === id)),
+    displayGroups,
   };
 }
 

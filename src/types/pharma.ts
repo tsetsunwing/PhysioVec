@@ -528,6 +528,8 @@ export interface LayoutNodeBox {
     node: CausalNode;
     yOffset: number;
     height: number;
+    /** Display-only location label, such as Prodrug or Active metabolite. */
+    sectionLabel?: string;
   }>;
 }
 

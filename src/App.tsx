@@ -296,6 +296,7 @@ export default function App() {
       displayLayerByNodeId: completeCompact.displayLayerByNodeId,
       deckPairs: completeCompact.deckPairs,
       leftwardEdgeIds: completeCompact.leftwardEdgeIds,
+      displayGroups: completeCompact.displayGroups,
     });
   }, [completeCompact, drugText, activeTab.label, activeCaseMeta?.primaryEndpointId, extraBadgeNodeIds]);
 
@@ -318,6 +319,7 @@ export default function App() {
       displayLayerByNodeId: displayCompact.displayLayerByNodeId,
       deckPairs: displayCompact.deckPairs,
       leftwardEdgeIds: displayCompact.leftwardEdgeIds,
+      displayGroups: displayCompact.displayGroups,
     });
   }, [
     visibilityResult,

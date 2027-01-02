@@ -16,7 +16,7 @@ import {
   resolveNodeDefinition,
 } from './inference';
 import { computeVisibleSubgraph } from './focus';
-import { buildOrthogonalLayout } from './layout';
+import { buildOrthogonalLayout, computeDrugIdentityGroupHeaderHeight } from './layout';
 import { buildExportBundle } from './export';
 import { buildDdiDetailView, projectCompactMainGraph } from './compactGraph';
 import { CausalEdge, CausalNode, DrugDefinition, MetabolismPath, SourceReference, WorkspaceTab } from '../types/pharma';
@@ -6176,6 +6176,12 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   assert.ok(card);
   assert.match(card.extraLines.join(' '), /前藥/);
   assert.equal(card.metaboliteLines.length, 1);
+  assert.equal(compact.displayGroups['drug:clopidogrel']?.sectionLabel, 'Prodrug');
+  assert.equal(compact.displayGroups.clopidogrel_active_metabolite?.sectionLabel, 'Active metabolite');
+  assert.equal(
+    compact.displayGroups['drug:clopidogrel']?.groupKey,
+    compact.displayGroups.clopidogrel_active_metabolite?.groupKey,
+  );
 
   const both = runQualitativeInference({
     drugIds: ['clopidogrel', 'omeprazole'],
@@ -6551,6 +6557,7 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
     displayLayerByNodeId: omeCompact.displayLayerByNodeId,
     deckPairs: omeCompact.deckPairs,
     leftwardEdgeIds: omeCompact.leftwardEdgeIds,
+    displayGroups: omeCompact.displayGroups,
   });
   const omeDrugBox = omeLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'drug:omeprazole'));
   const omeEnzymeBox = omeLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'cyp2c19'));
@@ -6578,15 +6585,38 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
     displayLayerByNodeId: pairCompact.displayLayerByNodeId,
     deckPairs: pairCompact.deckPairs,
     leftwardEdgeIds: pairCompact.leftwardEdgeIds,
+    displayGroups: pairCompact.displayGroups,
   });
-  const pairMetaboliteBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'clopidogrel_active_metabolite'));
+  const pairDrugBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'drug:clopidogrel'));
+  const pairMetaboliteMember = pairDrugBox?.members.find((member) => member.nodeId === 'clopidogrel_active_metabolite');
   const pairTargetBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'p2y12'));
   const pairAcidBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'hk_atpase'));
-  assert.ok(pairMetaboliteBox && pairTargetBox && pairAcidBox);
+  assert.ok(pairDrugBox && pairMetaboliteMember && pairTargetBox && pairAcidBox);
+  assert.equal(pairDrugBox!.isGroup, true);
+  assert.equal(pairDrugBox!.title, 'Clopidogrel');
+  assert.equal(pairDrugBox!.members[0]?.sectionLabel, 'Prodrug');
+  assert.equal(pairMetaboliteMember!.sectionLabel, 'Active metabolite');
+  const pairDrugMember = pairDrugBox!.members.find((member) => member.nodeId === 'drug:clopidogrel');
+  assert.ok(pairDrugMember);
+  assert.equal(
+    pairDrugMember!.yOffset,
+    computeDrugIdentityGroupHeaderHeight(
+      'Clopidogrel',
+      pairDrugMember!.node,
+      pairCompact.extraLineCounts['drug:clopidogrel'] ?? 0,
+    ),
+  );
+  assert.equal(
+    pairLayout.boxes.some((box) => !box.isGroup && box.members.some((member) => member.nodeId === 'clopidogrel_active_metabolite')),
+    false,
+  );
   assert.equal(pairTargetBox!.layer, 2);
-  assert.ok(pairTargetBox!.y > pairAcidBox!.y);
+  const metaboliteCenterY = pairDrugBox!.y + pairMetaboliteMember!.yOffset + pairMetaboliteMember!.height / 2;
+  assert.ok(Math.abs((pairTargetBox!.y + pairTargetBox!.height / 2) - metaboliteCenterY) < 48);
+  const pairOmeprazoleBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'drug:omeprazole'));
+  assert.ok(pairOmeprazoleBox);
   assert.ok(
-    Math.abs((pairTargetBox!.y + pairTargetBox!.height / 2) - (pairMetaboliteBox!.y + pairMetaboliteBox!.height / 2)) < 48,
+    Math.abs((pairAcidBox!.y + pairAcidBox!.height / 2) - (pairOmeprazoleBox!.y + pairOmeprazoleBox!.height / 2)) < 80,
   );
 });
 
