@@ -557,7 +557,7 @@ export default function App() {
     activeTab.drugIds.length > 0
       ? activeTab.drugIds.map((id) => DRUG_MAP[id]?.name ?? id).join(' + ')
       : activeTab.label;
-  const graphTitle = `${drugTitle} · ${calculationMode === 'primary' ? '主路徑（不含回饋）' : '完整結果（含回饋）'}`;
+  const graphTitle = drugTitle;
 
   const baseContextSubtitle = [
     `volume: ${activeTab.context.volume}`,

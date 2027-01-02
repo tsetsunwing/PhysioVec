@@ -283,12 +283,6 @@ export function projectCompactMainGraph(args: {
       ddiFindingId = finding.id;
       const marker = finding.comparisonLabelZh;
       ddiLabelZh = `DDI ${marker}`;
-      if (finding.comparison === 'weaker') {
-        extraLines.push('活性代謝物較單用時減少');
-      } else if (finding.comparison === 'stronger') {
-        extraLines.push('活性代謝物較單用時增加');
-      }
-      extraLines.push('比較：單用，非基線 +／−');
     }
 
     compactCards[drugNodeId] = {

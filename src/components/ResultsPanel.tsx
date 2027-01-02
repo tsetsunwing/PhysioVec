@@ -299,12 +299,11 @@ export function ResultsPanel({
         <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
           點擊狀態標籤查看依據 · 點準星可僅顯示此分支
         </p>
-        <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
-          {inference.calculationMode === 'primary'
-            ? '主路徑：不含回饋，並非包含回饋的合計結果。'
-            : '完整結果：計入模型中啟用的回饋。'}
-          {sharedEvidenceLabel ? ` ${sharedEvidenceLabel}` : ''}
-        </p>
+        {sharedEvidenceLabel && (
+          <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
+            {sharedEvidenceLabel}
+          </p>
+        )}
       </div>
 
       {/* Partial View Status Banner (Compact) */}

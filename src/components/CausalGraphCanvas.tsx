@@ -162,9 +162,6 @@ export function CausalGraphCanvas({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBE3D8] px-5 py-3">
         <div className="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs">
           <span className="font-semibold text-[#2B2118]">Pathway Graph</span>
-          <span className="font-semibold text-[#8A5311]">
-            {inference.calculationMode === 'primary' ? '主路徑・不含回饋（非合計結果）' : '完整結果・含回饋'}
-          </span>
           <span className="text-[#6B5B4D]">
             點擊節點查看來源與 ? 的原因 · 移至第 4／5 欄卡片上可單點隱藏或僅顯示此分支
           </span>

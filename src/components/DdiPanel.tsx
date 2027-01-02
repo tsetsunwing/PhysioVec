@@ -1,4 +1,3 @@
-import { DRUG_MAP } from '../data/drugs';
 import { SOURCE_MAP } from '../data/sources';
 import { InferenceOutput } from '../types/pharma';
 
@@ -7,17 +6,6 @@ interface DdiPanelProps {
   includeMetabolismInteractions: boolean;
   onToggleInteractions: () => void;
   onOpenFinding?: (findingId: string) => void;
-}
-
-function drugLabel(id: string): string {
-  return DRUG_MAP[id]?.name ?? id;
-}
-
-function entityLabel(entity?: string): string {
-  if (entity === 'active-metabolite') return '活性代謝物';
-  if (entity === 'prodrug') return '前藥';
-  if (entity === 'parent') return '原藥';
-  return entity ?? '';
 }
 
 function displayUnjudgedReason(reason: string): string {
@@ -109,10 +97,6 @@ export function DdiPanel({
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[11px] font-semibold leading-relaxed text-[#2B2118]">
                       {status}
-                      {' · '}
-                      {finding.enzymeOrProcessId || '無共用過程'}
-                      {' · '}
-                      {finding.comparisonLabelZh}
                     </p>
                     <button
                       type="button"
@@ -124,16 +108,6 @@ export function DdiPanel({
                   </div>
                   {showStatusSentence && (
                     <p className="mt-1 text-[11px] leading-relaxed text-[#2B2118]">{finding.statusSentenceZh}</p>
-                  )}
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
-                    作用藥 {drugLabel(finding.perpetratorDrugId)}；受影響 {drugLabel(finding.affectedDrugId)}
-                    {finding.affectedEntity ? `（${entityLabel(finding.affectedEntity)}）` : ''}
-                    。進入主圖：{finding.enteredMainGraph ? '是' : '否'}。
-                  </p>
-                  {finding.pharmacodynamicEffectZh && (
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
-                      {finding.pharmacodynamicEffectZh}
-                    </p>
                   )}
                   {reason && <p className="mt-1 text-[11px] leading-relaxed text-[#8A5311]">{reason}</p>}
                   {limits && <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">{limits}</p>}

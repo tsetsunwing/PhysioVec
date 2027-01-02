@@ -1280,24 +1280,21 @@ export function CausalGraphSvg({
           Top-right status:
         </text>
         <text x="122" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+</text>
-        <text x="135" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>上升</text>
-        <text x="174" y="43" fontSize="11.5" fill="#6B5B4D" fontWeight="700">0</text>
-        <text x="187" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>無明顯改變</text>
-        <text x="256" y="43" fontSize="11.5" fill="#B91C1C" fontWeight="700">−</text>
-        <text x="269" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>下降</text>
-        <text x="310" y="43" fontSize="11.5" fill="#8A5311" fontWeight="700">?</text>
-        <text x="323" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>
+        <text x="148" y="43" fontSize="11.5" fill="#6B5B4D" fontWeight="700">0</text>
+        <text x="174" y="43" fontSize="11.5" fill="#B91C1C" fontWeight="700">−</text>
+        <text x="200" y="43" fontSize="11.5" fill="#8A5311" fontWeight="700">?</text>
+        <text x="214" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>
           未能判定（可能因相反輸入、回饋或計算未收斂；不等於 0）
         </text>
-        <text x="700" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+*</text>
-        <text x="722" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>升幅受限</text>
-        <text x="790" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+↩</text>
-        <text x="816" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>逆轉</text>
+        <text x="590" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+*</text>
+        <text x="612" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>升幅受限</text>
+        <text x="680" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+↩</text>
+        <text x="706" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>逆轉</text>
         <text x="16" y="108" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
           DDI:
         </text>
         <text x="48" y="108" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。
+          點擊 DDI 標記可看詳細機制。
         </text>
 
         {/* Target class tint + border swatches row */}
