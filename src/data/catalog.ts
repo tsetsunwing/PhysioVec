@@ -550,7 +550,7 @@ export const SIX_SYSTEM_CATALOG: CatalogEntry[] = [
     nameZh: 'Hypercoagulability',
     supportStatus: 'insufficient',
     sourceId: 'src-primekg',
-    noteZh: 'Not yet included in the coagulation factor cascade.',
+    noteZh: 'Linked to the coagulation factor cascade in columns 2 to 4; unverified.',
   },
   {
     id: 'cat-met-hypo',

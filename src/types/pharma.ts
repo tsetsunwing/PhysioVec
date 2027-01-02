@@ -164,6 +164,11 @@ export interface CausalNode {
   evidenceKind?: 'accepted' | 'hypothesis';
   /** Action-site class. 'others' is outside receptor, enzyme, transporter, channel, and pool. */
   actionSiteClass?: 'receptor' | 'enzyme' | 'transporter' | 'channel' | 'pool' | 'others';
+  /**
+   * When a reached node belongs to this pathway group, the graph also shows the
+   * other recorded nodes in the same group. Calculation still starts from the drug.
+   */
+  pathwayGroup?: string;
 }
 
 export interface CausalEdge {

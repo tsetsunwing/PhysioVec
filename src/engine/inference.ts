@@ -1145,6 +1145,21 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     }
   });
 
+  // A reached pathway step shows the rest of that recorded pathway, including
+  // upstream steps the drug does not itself change. Unreached steps stay at baseline.
+  const reachedPathwayGroups = new Set<string>();
+  baseVisibleNodes.forEach((id) => {
+    const group = nodesById[id]?.pathwayGroup;
+    if (group) reachedPathwayGroups.add(group);
+  });
+  if (reachedPathwayGroups.size > 0) {
+    allNodes.forEach((node) => {
+      if (node.pathwayGroup && reachedPathwayGroups.has(node.pathwayGroup)) {
+        baseVisibleNodes.add(node.id);
+      }
+    });
+  }
+
   let filteredNodes = new Set<string>(baseVisibleNodes);
 
   if (endpointFilter !== 'all' && nodesById[endpointFilter]) {
