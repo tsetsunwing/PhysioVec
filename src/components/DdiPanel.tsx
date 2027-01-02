@@ -6,6 +6,7 @@ interface DdiPanelProps {
   inference: InferenceOutput;
   includeMetabolismInteractions: boolean;
   onToggleInteractions: () => void;
+  onOpenFinding?: (findingId: string) => void;
 }
 
 function drugLabel(id: string): string {
@@ -23,6 +24,7 @@ export function DdiPanel({
   inference,
   includeMetabolismInteractions,
   onToggleInteractions,
+  onOpenFinding,
 }: DdiPanelProps) {
   const metabolism = inference.metabolism;
   if (!metabolism) return null;
@@ -55,6 +57,13 @@ export function DdiPanel({
         <ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">
           {metabolism.findings.map((finding) => (
             <li key={finding.id} className="rounded-xl border border-[#EBE3D8] bg-[#F9F5F0] px-2.5 py-1.5">
+              <button
+                type="button"
+                className="mb-1 text-[11px] font-semibold text-[#8A5311] underline-offset-2 hover:underline"
+                onClick={() => onOpenFinding?.(finding.id)}
+              >
+                查看詳細機制
+              </button>
               <p className="text-[11px] font-semibold text-[#2B2118]">
                 {finding.status === 'recorded' ? '已記錄交互' : finding.status === 'unconfirmed' ? '未確認' : '未記錄'}
                 {' · '}

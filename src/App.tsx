@@ -25,6 +25,8 @@ import { InspectorPopover, SelectionTarget } from './components/InspectorPopover
 import { DrugPickerModal } from './components/DrugPickerModal';
 import { ExportModal } from './components/ExportModal';
 import { DdiPanel } from './components/DdiPanel';
+import { DdiDetailPopover } from './components/DdiDetailPopover';
+import { buildDdiDetailView, projectCompactMainGraph } from './engine/compactGraph';
 import { CatalogView } from './components/CatalogView';
 import { VerificationView } from './components/VerificationView';
 import { SourcesView } from './components/SourcesView';
@@ -165,6 +167,7 @@ export default function App() {
   const [selection, setSelection] = useState<SelectionTarget>(null);
   const [drugPickerOpen, setDrugPickerOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [ddiDetailFindingId, setDdiDetailFindingId] = useState<string | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -254,53 +257,79 @@ export default function App() {
     return ids;
   }, [fullInference.nodeResults]);
 
-  // 4. Complete layout (for unfiltered view & separate Complete Graph export)
+  // 4. Compact main-graph projection. Hide metabolism process/exposure clutter from display only.
+  const completeCompact = useMemo(
+    () =>
+      projectCompactMainGraph({
+        inference: fullInference,
+        visibleNodeIds: fullInference.activeNodeIds,
+        visibleEdgeIds: fullInference.activeEdgeIds,
+        drugIds: activeTab.drugIds,
+      }),
+    [fullInference, activeTab.drugIds],
+  );
+
+  const displayCompact = useMemo(
+    () =>
+      projectCompactMainGraph({
+        inference: fullInference,
+        visibleNodeIds: visibilityResult.visibleNodeIds,
+        visibleEdgeIds: visibilityResult.visibleEdgeIds,
+        drugIds: activeTab.drugIds,
+      }),
+    [fullInference, visibilityResult.visibleNodeIds, visibilityResult.visibleEdgeIds, activeTab.drugIds],
+  );
+
+  // 5. Complete compact layout (for unfiltered view & separate Complete Graph export)
   const completeLayout = useMemo(() => {
-    const nodes = fullInference.activeNodeIds
+    const nodes = completeCompact.visibleNodeIds
       .map((id) => resolveNodeDefinition(id))
       .filter((n): n is NonNullable<typeof n> => Boolean(n));
-    const edges = fullInference.activeEdgeIds
-      .map((id) => fullInference.edgeResults[id]?.edge)
-      .filter((e): e is NonNullable<typeof e> => Boolean(e));
 
     return buildOrthogonalLayout({
       nodes,
-      edges,
+      edges: completeCompact.visibleEdges,
       title: drugText || activeTab.label,
       primaryEndpointId: activeCaseMeta?.primaryEndpointId,
       extraBadgeNodeIds,
+      extraLineCounts: completeCompact.extraLineCounts,
     });
-  }, [fullInference, drugText, activeTab.label, activeCaseMeta?.primaryEndpointId, extraBadgeNodeIds]);
+  }, [completeCompact, drugText, activeTab.label, activeCaseMeta?.primaryEndpointId, extraBadgeNodeIds]);
 
-  // 5. Displayed 5-column layout (matches completeLayout when unfiltered and feedback edges shown)
+  // 6. Displayed 5-column layout
   const displayLayout = useMemo(() => {
     if (!visibilityResult.isFiltered && displaySettings.showFeedbackEdges) {
       return completeLayout;
     }
-    const nodes = visibilityResult.visibleNodeIds
+    const nodes = displayCompact.visibleNodeIds
       .map((id) => resolveNodeDefinition(id))
       .filter((n): n is NonNullable<typeof n> => Boolean(n));
-    const edges = visibilityResult.visibleEdgeIds
-      .map((id) => fullInference.edgeResults[id]?.edge)
-      .filter((e): e is NonNullable<typeof e> => Boolean(e));
 
     return buildOrthogonalLayout({
       nodes,
-      edges,
+      edges: displayCompact.visibleEdges,
       title: drugText || activeTab.label,
       primaryEndpointId: activeCaseMeta?.primaryEndpointId,
       extraBadgeNodeIds,
+      extraLineCounts: displayCompact.extraLineCounts,
     });
   }, [
     visibilityResult,
     displaySettings.showFeedbackEdges,
     completeLayout,
-    fullInference,
+    displayCompact,
     drugText,
     activeTab.label,
     activeCaseMeta?.primaryEndpointId,
     extraBadgeNodeIds,
   ]);
+
+  const ddiDetail = useMemo(() => {
+    if (!ddiDetailFindingId || !fullInference.metabolism) return null;
+    const finding = fullInference.metabolism.findings.find((item) => item.id === ddiDetailFindingId);
+    if (!finding) return null;
+    return buildDdiDetailView(finding, { inference: fullInference });
+  }, [ddiDetailFindingId, fullInference]);
 
   const updateActiveTab = (updater: (tab: WorkspaceTab) => WorkspaceTab) => {
     setTabs((prev) => prev.map((t) => (t.id === activeTab.id ? updater(t) : t)));
@@ -625,6 +654,10 @@ export default function App() {
               inference={fullInference}
               includeMetabolismInteractions={includeMetabolismInteractions}
               onToggleInteractions={() => setIncludeMetabolismInteractions((value) => !value)}
+              onOpenFinding={(findingId) => {
+                setSelection(null);
+                setDdiDetailFindingId(findingId);
+              }}
             />
 
             <main className="flex flex-1 min-h-0 flex-col gap-3 xl:flex-row xl:items-stretch overflow-hidden">
@@ -646,6 +679,15 @@ export default function App() {
                 onResetVisibility={handleResetVisibility}
                 onOpenDrugPicker={() => setDrugPickerOpen(true)}
                 hasDrugs={activeTab.drugIds.length > 0}
+                compactCards={
+                  !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                    ? completeCompact.compactCards
+                    : displayCompact.compactCards
+                }
+                onOpenDdiDetail={(findingId) => {
+                  setSelection(null);
+                  setDdiDetailFindingId(findingId);
+                }}
               />
 
               <ResultsPanel
@@ -704,6 +746,8 @@ export default function App() {
         onClose={() => setSelection(null)}
       />
 
+      <DdiDetailPopover detail={ddiDetail} onClose={() => setDdiDetailFindingId(null)} />
+
       <DrugPickerModal
         open={drugPickerOpen}
         selectedDrugIds={activeTab.drugIds}
@@ -724,6 +768,7 @@ export default function App() {
         displaySettings={displaySettings}
         getDisplaySvgElement={() => svgRef.current}
         onClose={() => setExportOpen(false)}
+        compactCards={completeCompact.compactCards}
       />
     </div>
   );

@@ -24,6 +24,7 @@ import {
   QualitativeState,
 } from '../types/pharma';
 import { SelectionTarget } from './InspectorPopover';
+import { CompactDrugCard } from '../engine/compactGraph';
 
 export interface CausalGraphSvgProps {
   title: string;
@@ -43,6 +44,8 @@ export interface CausalGraphSvgProps {
   onSelect?: (target: SelectionTarget) => void;
   onHideNode?: (nodeId: string) => void;
   onToggleIsolateBranch?: (nodeId: string) => void;
+  compactCards?: Record<string, CompactDrugCard>;
+  onOpenDdiDetail?: (findingId: string) => void;
 }
 
 function getStateDisplayColor(state: QualitativeState): string {
@@ -168,6 +171,8 @@ export function CausalGraphSvg({
   onSelect,
   onHideNode,
   onToggleIsolateBranch,
+  compactCards = {},
+  onOpenDdiDetail,
 }: CausalGraphSvgProps) {
   const badgeW = isPartialView ? 148 : 0;
 
@@ -505,6 +510,9 @@ export function CausalGraphSvg({
               const classLine = `${node.drugClass ?? 'Medication'} · ${node.site}`;
               const classLines = wrapNodeText(classLine, 28);
               const startY = box.y + BOX_PADDING_Y + 13;
+              const compact = compactCards[node.id];
+              const extraStartY =
+                startY + (nameLines.length - 1) * NAME_LINE_HEIGHT + 17 + classLines.length * SECONDARY_LINE_HEIGHT;
 
               return (
                 <g
@@ -559,6 +567,37 @@ export function CausalGraphSvg({
                       </tspan>
                     ))}
                   </text>
+                  {(() => {
+                    let lineOffset = 0;
+                    return compact?.extraLines.flatMap((line, idx) => {
+                      const wrapped = wrapNodeText(line, 22);
+                      const isDdi = Boolean(compact.ddiLabelZh && line === compact.ddiLabelZh);
+                      const nodes = wrapped.map((ln, wrapIdx) => (
+                        <text
+                          key={`${node.id}-compact-${idx}-${wrapIdx}`}
+                          x={box.x + BOX_PADDING}
+                          y={extraStartY + (lineOffset + wrapIdx) * (SECONDARY_LINE_HEIGHT + 1)}
+                          fontSize="10.5"
+                          fontWeight={isDdi ? '700' : '500'}
+                          fill={isDdi ? '#8A5311' : APP_PALETTE.textSecondary}
+                          data-ddi-indicator={isDdi ? compact.ddiFindingId : undefined}
+                          className={interactive && isDdi ? 'cursor-pointer' : undefined}
+                          onClick={
+                            interactive && isDdi && compact.ddiFindingId && onOpenDdiDetail
+                              ? (e) => {
+                                  e.stopPropagation();
+                                  onOpenDdiDetail(compact.ddiFindingId!);
+                                }
+                              : undefined
+                          }
+                        >
+                          {ln}
+                        </text>
+                      ));
+                      lineOffset += wrapped.length;
+                      return nodes;
+                    });
+                  })()}
                 </g>
               );
             }
@@ -639,6 +678,16 @@ export function CausalGraphSvg({
                     fontSize="10"
                     fontWeight="700"
                     fill={APP_PALETTE.textPrimary}
+                    data-ddi-indicator={inference.metabolism.nodeMarkers[node.id].findingId}
+                    className={interactive ? 'cursor-pointer' : undefined}
+                    onClick={
+                      interactive && onOpenDdiDetail
+                        ? (e) => {
+                            e.stopPropagation();
+                            onOpenDdiDetail(inference.metabolism!.nodeMarkers[node.id].findingId);
+                          }
+                        : undefined
+                    }
                   >
                     {inference.metabolism.nodeMarkers[node.id].labelZh}
                   </text>
@@ -1062,7 +1111,7 @@ export function CausalGraphSvg({
           DDI:
         </text>
         <text x="48" y="108" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。
+          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。主圖不畫代謝過程大節點。
         </text>
 
         {/* Target class tint + border swatches row */}
