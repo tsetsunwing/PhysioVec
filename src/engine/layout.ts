@@ -853,6 +853,14 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     else reverseForward.push(e);
   });
 
+  const pathwayNodeCount = nodes.filter((n) => Boolean(n.pathwayGroup)).length;
+  const pathwayGrouped =
+    deckPairs.length === 0 &&
+    leftwardIds.size === 0 &&
+    pathwayNodeCount >= 8 &&
+    pathwayNodeCount >= nodes.length * 0.5;
+  const laneSpacingX = pathwayGrouped ? 16 : LANE_SPACING_X;
+
   const sameColFeedbackEdges: CausalEdge[] = [];
   const crossColFeedbackEdges: CausalEdge[] = [];
   feedbackEdges.forEach((e) => {
@@ -903,27 +911,47 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     // Use member-level Y offsets so multi-tissue targets pull branches to their actual tissue section
     const meanCross = (list: CausalEdge[], useFrom: boolean): number | null => {
       if (list.length === 0) return null;
-      const sum = list.reduce((acc, e) => {
+      const values = list.map((e) => {
         const otherY = approxMemberCenterY(useFrom ? e.from : e.to);
         const selfId = useFrom ? e.to : e.from;
         const selfMember = b.members.find((m) => m.nodeId === selfId);
         const selfOffset = selfMember ? selfMember.yOffset + selfMember.height / 2 - b.height / 2 : 0;
-        return acc + (otherY - selfOffset);
-      }, 0);
-      return sum / list.length;
+        return otherY - selfOffset;
+      });
+      return values.reduce((sum, y) => sum + y, 0) / values.length;
+    };
+
+    const reverseNeighborY = (): number | null => {
+      const ys: number[] = [];
+      reverseForward.forEach((e) => {
+        const fromBox = nodeToBoxId.get(e.from);
+        const toBox = nodeToBoxId.get(e.to);
+        if (fromBox === b.id) ys.push(approxMemberCenterY(e.to));
+        else if (toBox === b.id) ys.push(approxMemberCenterY(e.from));
+      });
+      if (ys.length === 0) return null;
+      return ys.reduce((sum, y) => sum + y, 0) / ys.length;
+    };
+    const blendReverse = (base: number | null): number | null => {
+      const reverseY = pathwayGrouped ? reverseNeighborY() : null;
+      if (base === null) return reverseY;
+      if (reverseY === null) return base;
+      return base * 0.62 + reverseY * 0.38;
     };
 
     if (dir === 'both') {
       const lm = meanCross(leftNeighbors, true);
       const rm = meanCross(rightNeighbors, false);
-      if (lm !== null && rm !== null) return lm * (1 - rightWeight) + rm * rightWeight;
-      if (rm !== null) return rm;
-      if (lm !== null) return lm;
+      if (lm !== null && rm !== null) return blendReverse(lm * (1 - rightWeight) + rm * rightWeight) ?? lm;
+      if (rm !== null) return blendReverse(rm) ?? rm;
+      if (lm !== null) return blendReverse(lm) ?? lm;
     } else {
       const neighbors = dir === 'left' ? leftNeighbors : rightNeighbors;
       const m = meanCross(neighbors, dir === 'left');
-      if (m !== null) return m;
+      if (m !== null) return blendReverse(m) ?? m;
     }
+    const reverseOnly = pathwayGrouped ? reverseNeighborY() : null;
+    if (reverseOnly !== null) return reverseOnly;
 
     const sameNeighbors =
       dir === 'left'
@@ -1053,6 +1081,26 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     }
   }
 
+  const reorderPathwayColumns = (): boolean => {
+    if (!pathwayGrouped) return false;
+    let changed = false;
+    for (let l = 0; l < columnCount; l++) {
+      const list = boxesByLayer.get(l) ?? [];
+      const before = list.map((b) => b.id).join('|');
+      const pref = new Map<string, number>();
+      const bandPref = new Map<string, number>();
+      list.forEach((b) => {
+        const preferred = computePreferredY(b, 'both', 0.5);
+        pref.set(b.id, preferred);
+        bandPref.set(b.id, preferred);
+      });
+      const bandMap = buildBandMapForColumn(list, bandPref);
+      const next = topoSortColumn(list, sameColForward, nodeToBoxId, pref, bandMap);
+      if (next.map((b) => b.id).join('|') !== before) changed = true;
+      boxesByLayer.set(l, next);
+    }
+    return changed;
+  };
   const boxRowIdx = new Map<string, number>();
   for (let l = 0; l < columnCount; l++) {
     (boxesByLayer.get(l) ?? []).forEach((b, idx) => boxRowIdx.set(b.id, idx));
@@ -1075,7 +1123,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       bottomFeedbackEdges.push(e);
     }
   });
-  reverseForward.forEach((e) => bottomFeedbackEdges.push(e));
+  if (!pathwayGrouped) reverseForward.forEach((e) => bottomFeedbackEdges.push(e));
 
   const topBusReserve =
     topFeedbackEdges.length > 0 ? topFeedbackEdges.length * FEEDBACK_LANE_GAP + 28 : 16;
@@ -1091,8 +1139,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   const fallbackSideSameColEdges: CausalEdge[] = [];
   const routingExceptions: string[] = [];
 
-  // Reverse non-feedback edges, such as a column-4 active product acting on a column-2 target,
-  // are routed on the bottom bypass bus. Later geometry checks still report collisions.
+  // Reverse non-feedback edges, such as a column-4 product acting on a column-2 target,
+  // leave the left side and enter the right side, then travel a lane beside those cards.
 
 
   sameColForward.forEach((e) => {
@@ -1142,6 +1190,14 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     incSide(e.to, 'right');
   });
 
+  if (pathwayGrouped) {
+    reverseForward.forEach((e) => {
+      edgeSides.set(e.id, { fromSide: 'left', toSide: 'right' });
+      incSide(e.from, 'left');
+      incSide(e.to, 'right');
+    });
+  }
+
   // 3b. Adjacent stacked same-column edges: bottom -> top
   directStackEdges.forEach((e) => {
     edgeSides.set(e.id, { fromSide: 'bottom', toSide: 'top' });
@@ -1189,7 +1245,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     const leftScore = leftLoad * 2.2 + leftPortConflict + (layer === 0 ? 4 : 0);
     const rightScore = rightLoad * 2.2 + rightPortConflict;
 
-    const chosen: 'left' | 'right' = leftScore < rightScore ? 'left' : 'right';
+    const chosen: 'left' | 'right' =
+      pathwayGrouped && isBottomTopSkipSet.has(e.id) ? 'right' : leftScore < rightScore ? 'left' : 'right';
     gutterSideByEdgeId.set(e.id, chosen);
     if (chosen === 'left') {
       const list = leftGutterEdgesByLayer.get(layer) ?? [];
@@ -1318,53 +1375,68 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   const leftGutterWidth: number[] = [];
   const gapCrossStartX: number[] = [];
   const gapCrossEndX: number[] = [];
+  const reverseLaneStartX: number[] = [];
   const colXs: number[] = [];
 
-  const leftMarginReserve =
-    (leftGutterEdgesByLayer.get(0)?.length ?? 0) + (leftFbCountByLayer.get(0) ?? 0) > 0
-      ? GUTTER_CLEAR_OFFSET_X +
-        ((leftGutterEdgesByLayer.get(0)?.length ?? 0) + (leftFbCountByLayer.get(0) ?? 0)) *
-          LANE_SPACING_X
-      : 0;
-  let cursorX = CANVAS_PAD_X + leftMarginReserve;
+  const layoutColumns = () => {
+    const leftMarginReserve =
+      (leftGutterEdgesByLayer.get(0)?.length ?? 0) + (leftFbCountByLayer.get(0) ?? 0) > 0
+        ? GUTTER_CLEAR_OFFSET_X +
+          ((leftGutterEdgesByLayer.get(0)?.length ?? 0) + (leftFbCountByLayer.get(0) ?? 0)) *
+            laneSpacingX
+        : 0;
+    let cursorX = CANVAS_PAD_X + leftMarginReserve;
 
-  for (let l = 0; l < columnCount; l++) {
-    colXs[l] = cursorX;
-    const rGutterCount =
-      (rightGutterEdgesByLayer.get(l)?.length ?? 0) + (rightFbCountByLayer.get(l) ?? 0);
-    const rW = rGutterCount > 0 ? GUTTER_CLEAR_OFFSET_X + rGutterCount * LANE_SPACING_X + 12 : 0;
-    rightGutterWidth[l] = rW;
+    for (let l = 0; l < columnCount; l++) {
+      colXs[l] = cursorX;
+      const rGutterCount =
+        (rightGutterEdgesByLayer.get(l)?.length ?? 0) + (rightFbCountByLayer.get(l) ?? 0);
+      const rW = rGutterCount > 0 ? GUTTER_CLEAR_OFFSET_X + rGutterCount * laneSpacingX + 12 : 0;
+      rightGutterWidth[l] = rW;
 
-    if (l < lastLayer) {
-      const nextLGutterCount =
-        (leftGutterEdgesByLayer.get(l + 1)?.length ?? 0) + (leftFbCountByLayer.get(l + 1) ?? 0);
-      const nextLW =
-        nextLGutterCount > 0
-          ? GUTTER_CLEAR_OFFSET_X + nextLGutterCount * LANE_SPACING_X + 12
+      if (l < lastLayer) {
+        const nextLGutterCount =
+          (leftGutterEdgesByLayer.get(l + 1)?.length ?? 0) + (leftFbCountByLayer.get(l + 1) ?? 0);
+        const nextLW =
+          nextLGutterCount > 0
+            ? GUTTER_CLEAR_OFFSET_X + nextLGutterCount * laneSpacingX + 12
+            : 0;
+        leftGutterWidth[l + 1] = nextLW;
+
+        const leftwardInGap = crossColLeftward.filter((e) => {
+          const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
+          return tLayer === l;
+        });
+        const reverseInGap = pathwayGrouped
+          ? reverseForward.filter((e) => {
+              const fLayer = boxMap.get(nodeToBoxId.get(e.from)!)!.layer;
+              const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
+              return tLayer <= l && fLayer > l;
+            }).length
           : 0;
-      leftGutterWidth[l + 1] = nextLW;
-
-      const leftwardInGap = crossColLeftward.filter((e) => {
-        const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
-        return tLayer === l;
-      });
-      const crossCount = (crossCountByGap.get(l) ?? 0) + leftwardInGap.length;
-      const leftwardLabelW = leftwardInGap.reduce((max, edge) => {
-        const label = edge.displayLabel ?? edge.verb;
-        return Math.max(max, label.length * 6.2 + 18);
-      }, 0);
-      const leftwardLaneSpan = Math.max(0, leftwardInGap.length - 1) * LANE_SPACING_X;
-      const crossW =
-        leftwardInGap.length > 0
-          ? Math.max(leftwardLabelW + leftwardLaneSpan + 56, crossCount * LANE_SPACING_X + 44, 148)
-          : Math.max(136, crossCount * LANE_SPACING_X + 52);
-      gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
-      gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
-      cursorX += BOX_WIDTH + rW + crossW + nextLW;
-    } else {
-      leftGutterWidth[0] = leftMarginReserve;
+        const crossCount = (crossCountByGap.get(l) ?? 0) + leftwardInGap.length;
+        const leftwardLabelW = leftwardInGap.reduce((max, edge) => {
+          const label = edge.displayLabel ?? edge.verb;
+          return Math.max(max, label.length * 6.2 + 18);
+        }, 0);
+        const leftwardLaneSpan = Math.max(0, leftwardInGap.length - 1) * laneSpacingX;
+        const baseCrossW =
+          leftwardInGap.length > 0
+            ? Math.max(leftwardLabelW + leftwardLaneSpan + 56, crossCount * laneSpacingX + 44, 148)
+            : Math.max(136, crossCount * laneSpacingX + 52);
+        const riserReserve = pathwayGrouped ? crossCount * 18 + 36 : 0;
+        const crossW = Math.max(baseCrossW, riserReserve);
+        const reverseReserve = reverseInGap > 0 ? 20 + reverseInGap * 16 : 0;
+        gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
+        gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
+        reverseLaneStartX[l] = gapCrossEndX[l] + 14;
+        cursorX += BOX_WIDTH + rW + crossW + reverseReserve + nextLW;
+      } else {
+        leftGutterWidth[0] = leftMarginReserve;
+      }
     }
-  }
+  };
+  layoutColumns();
 
   // Compute required vertical gap between consecutive boxes inside each column
   // (expanded slightly when multiple bottom->top skip edges exit or enter a shared gap)
@@ -1574,6 +1646,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
           };
           alignCrossColumn(crossColForward, 1, 1.15);
           alignCrossColumn(crossColLeftward, 1.15, 1.35);
+          if (pathwayGrouped) alignCrossColumn(reverseForward, 1.05, 1.2);
           allLocalCorridorEdges.forEach((e) => {
             const fb = nodeToBoxId.get(e.from)!;
             const tb = nodeToBoxId.get(e.to)!;
@@ -1881,6 +1954,173 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
 
   flattenChainBoxesForExactSlack();
 
+  // A recorded pathway can be pulled apart by the stacked draft order. After cards
+  // have real heights, reorder each column beside its neighbours and align again.
+  if (pathwayGrouped) {
+    const reclassifyPathwayStacks = () => {
+      for (let l = 0; l < columnCount; l++) {
+        (boxesByLayer.get(l) ?? []).forEach((b, idx) => boxRowIdx.set(b.id, idx));
+      }
+      directStackEdges.length = 0;
+      sameColBottomTopSkipEdges.length = 0;
+      fallbackSideSameColEdges.length = 0;
+      sameColForward.forEach((e) => {
+        const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
+        const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
+        const fRow = boxRowIdx.get(fBox.id) ?? -1;
+        const tRow = boxRowIdx.get(tBox.id) ?? -1;
+        const fBottomValid = !fBox.isGroup || fBox.members[fBox.members.length - 1].nodeId === e.from;
+        const tTopValid = !tBox.isGroup || tBox.members[0].nodeId === e.to;
+        if (fBox.id !== tBox.id && fRow >= 0 && tRow > fRow && fBottomValid && tTopValid) {
+          if (tRow === fRow + 1) directStackEdges.push(e);
+          else sameColBottomTopSkipEdges.push(e);
+        } else {
+          fallbackSideSameColEdges.push(e);
+        }
+      });
+      isBottomTopSkipSet.clear();
+      sameColBottomTopSkipEdges.forEach((e) => isBottomTopSkipSet.add(e.id));
+      sameColBottomTopSkipEdges.forEach((e) => {
+        gutterSideByEdgeId.set(e.id, 'right');
+      });
+      bottomSkipCountByBox.clear();
+      topSkipCountByBox.clear();
+      sameColBottomTopSkipEdges.forEach((e) => {
+        const fb = nodeToBoxId.get(e.from)!;
+        const tb = nodeToBoxId.get(e.to)!;
+        bottomSkipCountByBox.set(fb, (bottomSkipCountByBox.get(fb) ?? 0) + 1);
+        topSkipCountByBox.set(tb, (topSkipCountByBox.get(tb) ?? 0) + 1);
+      });
+      directStackPairs.clear();
+      directStackEdges.forEach((e) => {
+        directStackPairs.add(`${nodeToBoxId.get(e.from)}->${nodeToBoxId.get(e.to)}`);
+      });
+    };
+    const rebuildPathwayBlocks = () => {
+      for (let l = 0; l < columnCount; l++) {
+        const list = boxesByLayer.get(l) ?? [];
+        const blocks: ChainBlock[] = [];
+        let current: LayoutNodeBox[] = [];
+        list.forEach((b, idx) => {
+          if (idx === 0) current = [b];
+          else if (directStackPairs.has(`${list[idx - 1].id}->${b.id}`)) current.push(b);
+          else {
+            blocks.push({
+              boxes: current,
+              offsets: [],
+              height: 0,
+              topY: 0,
+              isPrimary: current.some((x) => primaryBoxIds.has(x.id)),
+            });
+            current = [b];
+          }
+        });
+        if (current.length > 0) {
+          blocks.push({
+            boxes: current,
+            offsets: [],
+            height: 0,
+            topY: 0,
+            isPrimary: current.some((x) => primaryBoxIds.has(x.id)),
+          });
+        }
+        let y = nodeStartY;
+        blocks.forEach((blk, bi) => {
+          let off = 0;
+          blk.boxes.forEach((b, idx) => {
+            blk.offsets[idx] = off;
+            b.y = y + off;
+            off += idx < blk.boxes.length - 1 ? b.height + minGapBetweenBoxes(b, blk.boxes[idx + 1]) : b.height;
+          });
+          blk.height = off;
+          blk.topY = y;
+          if (bi < blocks.length - 1) {
+            y += blk.height + minGapBetweenBoxes(blk.boxes[blk.boxes.length - 1], blocks[bi + 1].boxes[0]);
+          }
+        });
+        colBlocks[l] = blocks;
+      }
+    };
+    const realignPathwayBlocks = () => {
+      for (let iter = 0; iter < 8; iter++) {
+        const sweepOrder =
+          iter % 2 === 0
+            ? Array.from({ length: columnCount }, (_, i) => lastLayer - i)
+            : Array.from({ length: columnCount }, (_, i) => i);
+        for (const l of sweepOrder) {
+          const blocks = colBlocks[l];
+          if (!blocks || blocks.length === 0) continue;
+          const idealTops = blocks.map((blk) => {
+            const memberSet = new Set(blk.boxes.map((b) => b.id));
+            let weightSum = 0;
+            let topSum = 0;
+            blk.boxes.forEach((b, bi) => {
+              const selfBaseInBlk = blk.offsets[bi];
+              const consider = (edges: CausalEdge[], sourceWeight: number, targetWeight: number) => {
+                edges.forEach((e) => {
+                  const fb = nodeToBoxId.get(e.from)!;
+                  const tb = nodeToBoxId.get(e.to)!;
+                  if (fb === b.id && !memberSet.has(tb)) {
+                    const selfM = b.members.find((m) => m.nodeId === e.from)!;
+                    const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
+                    topSum += (approxMemberCenterY(e.to) - selfOff) * sourceWeight;
+                    weightSum += sourceWeight;
+                  } else if (tb === b.id && !memberSet.has(fb)) {
+                    const selfM = b.members.find((m) => m.nodeId === e.to)!;
+                    const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
+                    topSum += (approxMemberCenterY(e.from) - selfOff) * targetWeight;
+                    weightSum += targetWeight;
+                  }
+                });
+              };
+              consider(crossColForward, 1, 1.15);
+              consider(crossColLeftward, 1.15, 1.35);
+              consider(reverseForward, 1.05, 1.2);
+            });
+            if (weightSum === 0) return blk.topY;
+            return topSum / weightSum;
+          });
+          packBlocksAroundIdeal(blocks, idealTops);
+        }
+      }
+    };
+    for (let pass = 0; pass < 3; pass++) {
+      const changed = reorderPathwayColumns();
+      reclassifyPathwayStacks();
+      rebuildPathwayBlocks();
+      realignPathwayBlocks();
+      flattenChainBoxesForExactSlack();
+      if (!changed && pass > 0) break;
+    }
+    reclassifyPathwayStacks();
+    leftGutterEdgesByLayer.clear();
+    rightGutterEdgesByLayer.clear();
+    [...sameColBottomTopSkipEdges, ...fallbackSideSameColEdges, ...sameColFeedbackEdges].forEach((e) => {
+      const layer = boxMap.get(nodeToBoxId.get(e.from)!)!.layer;
+      const side = sameColBottomTopSkipEdges.includes(e) ? 'right' : (gutterSideByEdgeId.get(e.id) ?? 'right');
+      gutterSideByEdgeId.set(e.id, side);
+      const bucket = side === 'left' ? leftGutterEdgesByLayer : rightGutterEdgesByLayer;
+      const list = bucket.get(layer) ?? [];
+      list.push(e);
+      bucket.set(layer, list);
+    });
+    const previousColXs = colXs.slice();
+    layoutColumns();
+    for (let l = 0; l < columnCount; l++) {
+      const dx = (colXs[l] ?? 0) - (previousColXs[l] ?? 0);
+      (boxesByLayer.get(l) ?? []).forEach((b) => {
+        b.x += dx;
+      });
+      if (Math.abs(dx) < 0.1) continue;
+      validEdges.forEach((edge) => {
+        const fromLayer = boxMap.get(nodeToBoxId.get(edge.from)!)!.layer;
+        const toLayer = boxMap.get(nodeToBoxId.get(edge.to)!)!.layer;
+        if (fromLayer === l && fromPortX.has(edge.id)) fromPortX.set(edge.id, fromPortX.get(edge.id)! + dx);
+        if (toLayer === l && toPortX.has(edge.id)) toPortX.set(edge.id, toPortX.get(edge.id)! + dx);
+      });
+    }
+  }
+
   // Normalize top-most box cleanly to nodeStartY with zero dead upper gap
   let minAllBoxY = Infinity;
   boxMap.forEach((b) => {
@@ -1984,8 +2224,20 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   sameColBottomTopSkipEdges.forEach((edge) => {
     const fBox = boxMap.get(nodeToBoxId.get(edge.from)!)!;
     const tBox = boxMap.get(nodeToBoxId.get(edge.to)!)!;
-    const exitY = fBox.y + fBox.height + 10 + (exitDepthRank.get(edge.id) ?? 0) * 10;
-    const enterY = tBox.y - 10 - (enterDepthRank.get(edge.id) ?? 0) * 10;
+    const skipPad = pathwayGrouped ? 16 : 10;
+    let exitY = fBox.y + fBox.height + skipPad + (exitDepthRank.get(edge.id) ?? 0) * 10;
+    let enterY = tBox.y - skipPad - (enterDepthRank.get(edge.id) ?? 0) * 10;
+    if (pathwayGrouped) {
+      const column = (boxesByLayer.get(fBox.layer) ?? []).slice().sort((a, b) => a.y - b.y);
+      const fIdx = column.findIndex((b) => b.id === fBox.id);
+      const tIdx = column.findIndex((b) => b.id === tBox.id);
+      const below = fIdx >= 0 ? column[fIdx + 1] : undefined;
+      const above = tIdx > 0 ? column[tIdx - 1] : undefined;
+      if (below) exitY = Math.min(exitY, below.y - 6);
+      exitY = Math.max(exitY, fBox.y + fBox.height + 6);
+      if (above) enterY = Math.max(enterY, above.y + above.height + 6);
+      enterY = Math.min(enterY, tBox.y - 6);
+    }
     skipExitYByEdgeId.set(edge.id, exitY);
     skipEnterYByEdgeId.set(edge.id, enterY);
     usedSkipCorridorYs.push(exitY, enterY);
@@ -2288,6 +2540,14 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     }
 
     risers.forEach((r, idx) => {
+      if (pathwayGrouped) {
+        const spacing = 18;
+        const targetLeft = colXs[g + 1] - (leftGutterWidth[g + 1] ?? 0);
+        const rightMost = Math.min(endX - 8, targetLeft - 22);
+        const x = rightMost - (risers.length - 1 - idx) * spacing;
+        r.assign(Math.max(startX + 10, x));
+        return;
+      }
       const x =
         risers.length === 1
           ? startX + usable / 2
@@ -2442,8 +2702,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     gutterLaneUsed.set(key, idx + 1);
     const colLeft = colXs[layer];
     return side === 'right'
-      ? colLeft + BOX_WIDTH + GUTTER_CLEAR_OFFSET_X + idx * LANE_SPACING_X
-      : colLeft - GUTTER_CLEAR_OFFSET_X - idx * LANE_SPACING_X;
+      ? colLeft + BOX_WIDTH + GUTTER_CLEAR_OFFSET_X + idx * laneSpacingX
+      : colLeft - GUTTER_CLEAR_OFFSET_X - idx * laneSpacingX;
   };
 
   const sortedCorridorEdges = [...allLocalCorridorEdges].sort((a, b) => {
@@ -2465,8 +2725,9 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
 
     let rawPoints: LayoutPoint[];
     if (isBottomTopSkipSet.has(edge.id)) {
-      const exitY = skipExitYByEdgeId.get(edge.id) ?? fBox.y + fBox.height + 10;
-      const enterY = skipEnterYByEdgeId.get(edge.id) ?? tBox.y - 10;
+      const skipPad = pathwayGrouped ? 16 : 10;
+      const exitY = skipExitYByEdgeId.get(edge.id) ?? fBox.y + fBox.height + skipPad;
+      const enterY = skipEnterYByEdgeId.get(edge.id) ?? tBox.y - skipPad;
       rawPoints = [
         fromPort,
         { x: fromPort.x, y: exitY },
@@ -2554,8 +2815,313 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     });
   };
 
+  // Reverse forward edges leave the source horizontally when a clear channel exists.
+  // The vertical turn sits beside the target, so the line can be followed from card to card.
+  if (pathwayGrouped) {
+  const reverseEnterUsed = new Map<number, number>();
+  const reverseExitUsed = new Map<number, number>();
+  const claimReverseEnterX = (layer: number): number => {
+    const idx = reverseEnterUsed.get(layer) ?? 0;
+    reverseEnterUsed.set(layer, idx + 1);
+    const rails = (rightGutterEdgesByLayer.get(layer)?.length ?? 0) + (rightFbCountByLayer.get(layer) ?? 0);
+    return colXs[layer] + BOX_WIDTH + GUTTER_CLEAR_OFFSET_X + rails * laneSpacingX + 18 + idx * 16;
+  };
+  const claimReverseExitX = (layer: number): number => {
+    const idx = reverseExitUsed.get(layer) ?? 0;
+    reverseExitUsed.set(layer, idx + 1);
+    return colXs[layer] - (leftGutterWidth[layer] ?? 0) - 28 - idx * 16;
+  };
+  const usedReverseChannelYs: number[] = [];
+  const reversePathConflicts = (points: LayoutPoint[], edgeId: string): boolean => {
+    for (const other of edgePaths) {
+      if (other.edgeId === edgeId) continue;
+      for (let i = 0; i < points.length - 1; i++) {
+        for (let j = 0; j < other.points.length - 1; j++) {
+          if (segmentsShareStroke(points[i], points[i + 1], other.points[j], other.points[j + 1])) {
+            return true;
+          }
+        }
+      }
+      for (const port of [other.fromPort, other.toPort]) {
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i];
+          const b = points[i + 1];
+          const ownsPort =
+            (Math.abs(a.x - port.x) < 1.2 && Math.abs(a.y - port.y) < 1.2) ||
+            (Math.abs(b.x - port.x) < 1.2 && Math.abs(b.y - port.y) < 1.2);
+          if (ownsPort) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len2 = dx * dx + dy * dy;
+          const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((port.x - a.x) * dx + (port.y - a.y) * dy) / len2));
+          const dist = Math.hypot(port.x - (a.x + dx * t), port.y - (a.y + dy * t));
+          if (dist < 14) return true;
+        }
+      }
+    }
+    return false;
+  };
+  const reverseOrdered = [...reverseForward].sort((a, b) => {
+    const aMid = ((fromPorts.get(a.id)?.y ?? 0) + (toPorts.get(a.id)?.y ?? 0)) / 2;
+    const bMid = ((fromPorts.get(b.id)?.y ?? 0) + (toPorts.get(b.id)?.y ?? 0)) / 2;
+    return aMid - bMid || a.id.localeCompare(b.id);
+  });
+  reverseOrdered.forEach((edge, edgeIdx) => {
+    const fBox = boxMap.get(nodeToBoxId.get(edge.from)!)!;
+    const tBox = boxMap.get(nodeToBoxId.get(edge.to)!)!;
+    const fromPort = fromPorts.get(edge.id)!;
+    const toPort = toPorts.get(edge.id)!;
+    const span = fBox.layer - tBox.layer;
+    const candidates = [fromPort.y, toPort.y];
+    for (let layer = tBox.layer; layer <= fBox.layer; layer++) {
+      const column = (boxesByLayer.get(layer) ?? []).slice().sort((a, b) => a.y - b.y);
+      column.forEach((box, idx) => {
+        candidates.push(box.y - 20, box.y + box.height + 20);
+        const next = column[idx + 1];
+        if (next && next.y - (box.y + box.height) >= 28) {
+          candidates.push((box.y + box.height + next.y) / 2);
+        }
+      });
+    }
+    candidates.sort((a, b) => {
+      const aSource = Math.abs(a - fromPort.y);
+      const bSource = Math.abs(b - fromPort.y);
+      if (Math.abs(aSource - bSource) > 0.5) return aSource - bSource;
+      return Math.abs(a - toPort.y) - Math.abs(b - toPort.y);
+    });
+
+    const buildPoints = (channelY: number, exitX: number, enterX: number): LayoutPoint[] => {
+      if (span === 1 && Math.abs(fromPort.y - toPort.y) < 0.9) {
+        return simplifyCollinearPoints([fromPort, toPort]);
+      }
+      const pts: LayoutPoint[] = [fromPort];
+      if (Math.abs(channelY - fromPort.y) > 0.8) {
+        pts.push({ x: exitX, y: fromPort.y });
+        pts.push({ x: exitX, y: channelY });
+        pts.push({ x: enterX, y: channelY });
+      } else {
+        pts.push({ x: enterX, y: fromPort.y });
+      }
+      if (Math.abs(channelY - toPort.y) > 0.8) pts.push({ x: enterX, y: toPort.y });
+      pts.push(toPort);
+      return simplifyCollinearPoints(pts);
+    };
+
+    let points: LayoutPoint[] | null = null;
+    const nextEnterX = () => {
+      const idx = reverseEnterUsed.get(tBox.layer) ?? 0;
+      const rails = (rightGutterEdgesByLayer.get(tBox.layer)?.length ?? 0) + (rightFbCountByLayer.get(tBox.layer) ?? 0);
+      return colXs[tBox.layer] + BOX_WIDTH + GUTTER_CLEAR_OFFSET_X + rails * laneSpacingX + 18 + idx * 16;
+    };
+    const nextExitX = () => {
+      const idx = reverseExitUsed.get(fBox.layer) ?? 0;
+      return colXs[fBox.layer] - (leftGutterWidth[fBox.layer] ?? 0) - 28 - idx * 16;
+    };
+    for (const channelY of candidates) {
+      const sharesChannel = usedReverseChannelYs.some((used) => Math.abs(used - channelY) < 16);
+      if (sharesChannel && Math.abs(channelY - fromPort.y) > 0.8 && Math.abs(channelY - toPort.y) > 0.8) continue;
+      const enterX = nextEnterX();
+      const exitX = nextExitX();
+      const candidate = buildPoints(channelY, exitX, enterX);
+      let candidatePoints = candidate;
+      if (pathHitsAnyOtherBox(candidate, allBoxRects, fBox.id, tBox.id)) continue;
+      if (reversePathConflicts(candidate, edge.id)) {
+        let repaired: LayoutPoint[] | null = null;
+        for (const dy of [10, -10, 14, -14, 18, -18]) {
+          if (candidate.length < 3) break;
+          const last = candidate[candidate.length - 1];
+          const corner = candidate[candidate.length - 2];
+          const before = candidate[candidate.length - 3];
+          if (Math.abs(corner.y - last.y) >= 0.5 || Math.abs(before.x - corner.x) >= 0.5) break;
+          const dir = last.x >= corner.x ? 1 : -1;
+          const jogX = last.x - dir * 22;
+          if (dir === 1 && jogX <= corner.x + 12) continue;
+          if (dir === -1 && jogX >= corner.x - 12) continue;
+          const next = candidate.slice(0, -2).map((pt) => ({ ...pt }));
+          next.push({ x: corner.x, y: corner.y + dy });
+          next.push({ x: jogX, y: corner.y + dy });
+          next.push({ x: jogX, y: last.y });
+          next.push({ x: last.x, y: last.y });
+          const simplified = simplifyCollinearPoints(next);
+          if (pathHitsAnyOtherBox(simplified, allBoxRects, fBox.id, tBox.id)) continue;
+          if (reversePathConflicts(simplified, edge.id)) continue;
+          repaired = simplified;
+          break;
+        }
+        if (!repaired) continue;
+        candidatePoints = repaired;
+      } else {
+        candidatePoints = candidate;
+      }
+      claimReverseEnterX(tBox.layer);
+      if (Math.abs(channelY - fromPort.y) > 0.8) claimReverseExitX(fBox.layer);
+      points = candidatePoints;
+      usedReverseChannelYs.push(channelY);
+      break;
+    }
+    if (!points) {
+      const channelY = maxContentBottom + 40 + edgeIdx * 16;
+      const enterX = claimReverseEnterX(tBox.layer);
+      const exitX = claimReverseExitX(fBox.layer);
+      points = buildPoints(channelY, exitX, enterX);
+      usedReverseChannelYs.push(channelY);
+    }
+
+    let labelX = (fromPort.x + toPort.x) / 2;
+    let labelY = (fromPort.y + toPort.y) / 2;
+    let longest = -1;
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i];
+      const b = points[i + 1];
+      if (Math.abs(a.y - b.y) > 0.6) continue;
+      const len = Math.abs(a.x - b.x);
+      if (len > longest) {
+        longest = len;
+        labelX = (a.x + b.x) / 2;
+        labelY = a.y;
+      }
+    }
+
+    edgePaths.push({
+      edgeId: edge.id,
+      edge,
+      fromNodeId: edge.from,
+      toNodeId: edge.to,
+      fromBoxId: fBox.id,
+      toBoxId: tBox.id,
+      fromPort,
+      toPort,
+      points,
+      pathD: pointsToSvgPath(points),
+      labelPoint: { x: labelX, y: labelY },
+      bridges: [],
+      isFeedback: false,
+    });
+  });
+  }
+
   routeBypassGroup(topFeedbackEdges, 'top');
   routeBypassGroup(bottomFeedbackEdges, 'bottom');
+
+  // A reverse run that turns within 8px of a crossing cannot be bridged. Step the long
+  // horizontal off the port height so the corner sits clear of the crossing.
+  if (pathwayGrouped) {
+    const closeCornerCrossing = (points: LayoutPoint[], edgeId: string): boolean => {
+      for (const other of edgePaths) {
+        if (other.edgeId === edgeId) continue;
+        for (let i = 0; i < points.length - 1; i++) {
+          const a1 = points[i];
+          const a2 = points[i + 1];
+          if (Math.abs(a1.y - a2.y) >= 0.5) continue;
+          const hy = a1.y;
+          const minX = Math.min(a1.x, a2.x);
+          const maxX = Math.max(a1.x, a2.x);
+          for (let j = 0; j < other.points.length - 1; j++) {
+            const b1 = other.points[j];
+            const b2 = other.points[j + 1];
+            if (Math.abs(b1.x - b2.x) >= 0.5) continue;
+            const vx = b1.x;
+            const minY = Math.min(b1.y, b2.y);
+            const maxY = Math.max(b1.y, b2.y);
+            if (vx > minX + 1.5 && vx < maxX - 1.5 && hy > minY + 1.5 && hy < maxY - 1.5) {
+              if (Math.min(vx - minX, maxX - vx, hy - minY, maxY - hy) < 12) return true;
+            }
+          }
+        }
+        for (let i = 0; i < other.points.length - 1; i++) {
+          const a1 = other.points[i];
+          const a2 = other.points[i + 1];
+          if (Math.abs(a1.y - a2.y) >= 0.5) continue;
+          const hy = a1.y;
+          const minX = Math.min(a1.x, a2.x);
+          const maxX = Math.max(a1.x, a2.x);
+          for (let j = 0; j < points.length - 1; j++) {
+            const b1 = points[j];
+            const b2 = points[j + 1];
+            if (Math.abs(b1.x - b2.x) >= 0.5) continue;
+            const vx = b1.x;
+            const minY = Math.min(b1.y, b2.y);
+            const maxY = Math.max(b1.y, b2.y);
+            if (vx > minX + 1.5 && vx < maxX - 1.5 && hy > minY + 1.5 && hy < maxY - 1.5) {
+              if (Math.min(vx - minX, maxX - vx, hy - minY, maxY - hy) < 12) return true;
+            }
+          }
+        }
+      }
+      return false;
+    };
+    const nudgeReverseSources = () => {
+    edgePaths.forEach((ep) => {
+      if (!reverseForward.some((edge) => edge.id === ep.edgeId)) return;
+      if (!closeCornerCrossing(ep.points, ep.edgeId)) return;
+      for (const dy of [12, -12, 16, -16, 20, -20]) {
+        const shifted = ep.points.map((pt) => ({ ...pt }));
+        const sourceY = ep.fromPort.y;
+        shifted.forEach((pt) => {
+          if (Math.abs(pt.y - sourceY) < 0.6 && Math.abs(pt.x - ep.fromPort.x) > 1) pt.y += dy;
+        });
+        const next: LayoutPoint[] = [ep.fromPort, { x: ep.fromPort.x - 18, y: ep.fromPort.y }];
+        shifted.slice(1).forEach((pt) => next.push(pt));
+        if (Math.abs(next[1].y - next[2].y) > 0.6) next.splice(2, 0, { x: next[1].x, y: next[2].y });
+        const candidate = simplifyCollinearPoints(next);
+        if (pathHitsAnyOtherBox(candidate, allBoxRects, ep.fromBoxId, ep.toBoxId)) continue;
+        if (closeCornerCrossing(candidate, ep.edgeId)) continue;
+        ep.points = candidate;
+        ep.pathD = pointsToSvgPath(candidate);
+        break;
+      }
+    });
+    };
+    nudgeReverseSources();
+    const verticalTooClose = (points: LayoutPoint[], edgeId: string): boolean => {
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i];
+        const b = points[i + 1];
+        if (Math.abs(a.x - b.x) >= 0.5) continue;
+        for (const other of edgePaths) {
+          if (other.edgeId === edgeId) continue;
+          for (let j = 0; j < other.points.length - 1; j++) {
+            const c = other.points[j];
+            const d = other.points[j + 1];
+            if (Math.abs(c.x - d.x) >= 0.5) continue;
+            if (Math.abs(a.x - c.x) >= 12) continue;
+            const overlap = Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y)) - Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y));
+            if (overlap > 2) return true;
+          }
+        }
+      }
+      return false;
+    };
+    edgePaths.forEach((ep) => {
+      if (!reverseForward.some((edge) => edge.id === ep.edgeId)) return;
+      if (!verticalTooClose(ep.points, ep.edgeId)) return;
+      const laneXs = new Set<number>();
+      ep.points.forEach((pt) => {
+        if (Math.abs(pt.x - ep.fromPort.x) > 1 && Math.abs(pt.x - ep.toPort.x) > 1) laneXs.add(pt.x);
+      });
+      for (const laneX of laneXs) {
+        for (const dx of [14, -14, 18, -18, 22, -22, 28, -28]) {
+          const candidate = ep.points.map((pt) => (Math.abs(pt.x - laneX) < 0.6 ? { x: pt.x + dx, y: pt.y } : { ...pt }));
+          if (pathHitsAnyOtherBox(candidate, allBoxRects, ep.fromBoxId, ep.toBoxId)) continue;
+          if (verticalTooClose(candidate, ep.edgeId)) continue;
+          let shared = false;
+          for (const other of edgePaths) {
+            if (other.edgeId === ep.edgeId) continue;
+            for (let i = 0; i < candidate.length - 1 && !shared; i++) {
+              for (let j = 0; j < other.points.length - 1; j++) {
+                if (segmentsShareStroke(candidate[i], candidate[i + 1], other.points[j], other.points[j + 1])) shared = true;
+              }
+            }
+          }
+          if (shared) continue;
+          ep.points = candidate;
+          ep.pathD = pointsToSvgPath(candidate);
+          break;
+        }
+      }
+    });
+    nudgeReverseSources();
+  }
 
   // 8. Compute canvas bounding box + horizontal normalization shift before bridge/label passes
   let maxRight = colXs[lastLayer] + BOX_WIDTH + CANVAS_PAD_X;
