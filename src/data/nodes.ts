@@ -1,5 +1,6 @@
 import { CausalNode } from '../types/pharma';
 import { ACCEPTED_PATHWAY_NODES } from './acceptedPathway';
+import { CHART_PATHWAY_NODES } from './chartPathways';
 
 const BASE_CAUSAL_NODES: CausalNode[] = [
   // === DRUG TARGETS: ENZYMES ===
@@ -7537,7 +7538,7 @@ const HAEMOSTASIS_PATHWAY_NODE_IDS = new Set([
   'arterial_thrombus_formation',
 ]);
 
-export const CAUSAL_NODES: CausalNode[] = [...BASE_CAUSAL_NODES, ...ACCEPTED_PATHWAY_NODES].map((node) =>
+export const CAUSAL_NODES: CausalNode[] = [...BASE_CAUSAL_NODES, ...ACCEPTED_PATHWAY_NODES, ...CHART_PATHWAY_NODES].map((node) =>
   HAEMOSTASIS_PATHWAY_NODE_IDS.has(node.id) ? { ...node, pathwayGroup: 'haemostasis' } : node,
 );
 

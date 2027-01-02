@@ -1213,6 +1213,46 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     filteredNodes = finalKeep;
   }
 
+  // Fetal-harm steps reuse adult nodes such as AT1 and vitamin K. Show them only when a selected
+  // drug acts on the starting target, so an unrelated reflex change does not open the fetal path.
+  const fetalHarmNodeIds = new Set([
+    'fetal_vitamin_k_proteins',
+    'warfarin_fetal_harm_risk',
+    'fetal_urine_production',
+    'amniotic_fluid_volume',
+    'ace_inhibitor_fetopathy_risk',
+    'embryonic_histone_acetylation',
+    'neural_tube_closure',
+    'neural_tube_defect_risk',
+    'embryonic_retinoid_signalling',
+    'cranial_neural_crest_migration',
+    'isotretinoin_embryopathy_risk',
+    'fetal_cereblon_substrate_loss',
+    'limb_bud_outgrowth',
+    'thalidomide_embryopathy_risk',
+  ]);
+  const fetalStartTargets = new Set(['vkor', 'ace', 'at1', 'histone_deacetylase', 'fetal_cereblon_substrate_loss']);
+  const opensFetalPath = selectedDrugs.some((drug) =>
+    drug.id === 'isotretinoin' || drug.actions.some((action) => fetalStartTargets.has(action.targetNodeId)),
+  );
+  if (!opensFetalPath) {
+    for (const id of fetalHarmNodeIds) filteredNodes.delete(id);
+  }
+
+  // Clearance and potassium edges can reach a drug's exposure or toxicity node from an unrelated
+  // drug. Show those nodes only when that drug is selected, so its own pathway stays intact.
+  const drugScopedNodes: Record<string, string[]> = {
+    digoxin: ['digoxin_exposure', 'digoxin_toxicity_risk'],
+    lithium_carbonate: ['lithium_exposure', 'lithium_toxicity_risk'],
+    apixaban: ['apixaban_exposure'],
+    metformin: ['metformin_exposure'],
+  };
+  for (const [drugId, nodeIds] of Object.entries(drugScopedNodes)) {
+    if (!uniqueDrugIds.includes(drugId)) {
+      for (const id of nodeIds) filteredNodes.delete(id);
+    }
+  }
+
   // Build final DerivedNodeResult and DerivedEdgeResult maps
   const nodeResults: Record<string, DerivedNodeResult> = {};
   let hasUnverifiedLinks = false;
