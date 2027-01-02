@@ -1,6 +1,7 @@
 import { DrugDefinition } from '../types/pharma';
+import { CATALOGUE_READY_DRUGS } from './catalogueReadyDrugs';
 
-export const DRUGS: DrugDefinition[] = [
+const LIBRARY_DRUGS: DrugDefinition[] = [
   {
     id: 'lisinopril',
     name: 'Lisinopril',
@@ -688,7 +689,7 @@ export const DRUGS: DrugDefinition[] = [
         sourceDatabase: 'Curated Literature',
         sourceId: 'src-curated-cv-library',
         reviewStatus: 'unverified',
-        mechanismNoteZh: 'Sacubitril inhibits neprilysin.',
+        mechanismNoteZh: 'The neprilysin-inhibitor component inhibits neprilysin.',
       },
       {
         targetNodeId: 'at1',
@@ -698,7 +699,7 @@ export const DRUGS: DrugDefinition[] = [
         sourceDatabase: 'Curated Literature',
         sourceId: 'src-curated-cv-library',
         reviewStatus: 'unverified',
-        mechanismNoteZh: 'Valsartan directly antagonizes AT1 receptors.',
+        mechanismNoteZh: 'The AT1-receptor antagonist component directly antagonizes AT1 receptors.',
       },
     ],
   },
@@ -6864,6 +6865,8 @@ export const DRUGS: DrugDefinition[] = [
     ],
   },
 ];
+
+export const DRUGS: DrugDefinition[] = [...LIBRARY_DRUGS, ...CATALOGUE_READY_DRUGS];
 
 export const DRUG_MAP: Record<string, DrugDefinition> = Object.fromEntries(
   DRUGS.map((d) => [d.id, d]),
