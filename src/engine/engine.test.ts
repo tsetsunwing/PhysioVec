@@ -6556,6 +6556,38 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
   const omeEnzymeBox = omeLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'cyp2c19'));
   assert.ok(omeDrugBox && omeEnzymeBox);
   assert.ok(Math.abs((omeEnzymeBox!.y + omeEnzymeBox!.height / 2) - (omeDrugBox!.y + omeDrugBox!.height / 2)) < 80);
+
+  const pairInference = runQualitativeInference({
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  const pairCompact = projectCompactMainGraph({
+    inference: pairInference,
+    visibleNodeIds: pairInference.activeNodeIds,
+    visibleEdgeIds: pairInference.activeEdgeIds,
+    drugIds: ['clopidogrel', 'omeprazole'],
+  });
+  const pairNodes = pairCompact.visibleNodeIds
+    .map((id) => resolveNodeDefinition(id))
+    .filter((node): node is NonNullable<typeof node> => Boolean(node));
+  const pairLayout = buildOrthogonalLayout({
+    nodes: pairNodes,
+    edges: pairCompact.visibleEdges,
+    extraLineCounts: pairCompact.extraLineCounts,
+    displayLayerByNodeId: pairCompact.displayLayerByNodeId,
+    deckPairs: pairCompact.deckPairs,
+    leftwardEdgeIds: pairCompact.leftwardEdgeIds,
+  });
+  const pairMetaboliteBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'clopidogrel_active_metabolite'));
+  const pairTargetBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'p2y12'));
+  const pairAcidBox = pairLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'hk_atpase'));
+  assert.ok(pairMetaboliteBox && pairTargetBox && pairAcidBox);
+  assert.equal(pairTargetBox!.layer, 2);
+  assert.ok(pairTargetBox!.y > pairAcidBox!.y);
+  assert.ok(
+    Math.abs((pairTargetBox!.y + pairTargetBox!.height / 2) - (pairMetaboliteBox!.y + pairMetaboliteBox!.height / 2)) < 48,
+  );
 });
 
 

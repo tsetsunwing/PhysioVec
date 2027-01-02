@@ -94,7 +94,7 @@ export function CausalGraphCanvas({
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    const focusBoxes = layout.boxes.filter((box) => box.layer <= 1);
+    const focusBoxes = layout.boxes.filter((box) => box.layer <= 2);
     const source = focusBoxes.length > 0 ? focusBoxes : layout.boxes;
     const minY = source.reduce((min, box) => Math.min(min, box.y), Infinity);
     el.scrollLeft = 0;

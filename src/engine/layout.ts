@@ -953,6 +953,23 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       boxesByLayer.set(layer, next);
       draftSingleColumnY(layer);
     });
+
+    // Deck order changes Column 1 neighbours, so later columns must be sorted again.
+    // Otherwise a lower-deck target can stay above an upper drug's Column 2 target.
+    for (let pass = 0; pass < 2; pass++) {
+      for (let l = 2; l < columnCount; l++) {
+        const list = boxesByLayer.get(l) ?? [];
+        const pref = new Map<string, number>();
+        const bandPref = new Map<string, number>();
+        list.forEach((b) => {
+          pref.set(b.id, computePreferredY(b, 'left'));
+          bandPref.set(b.id, computePreferredY(b, 'both', 0.5));
+        });
+        const bandMap = buildBandMapForColumn(list, bandPref);
+        boxesByLayer.set(l, topoSortColumn(list, sameColForward, nodeToBoxId, pref, bandMap));
+        draftSingleColumnY(l);
+      }
+    }
   }
 
   const boxRowIdx = new Map<string, number>();
@@ -1362,7 +1379,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       tallestColSpan = Math.max(tallestColSpan, last.topY + last.height - nodeStartY);
     }
   }
-  const maxAllowedBottom = nodeStartY + tallestColSpan;
+  let maxAllowedBottom = nodeStartY + tallestColSpan;
   const globalPrimaryCenterY = nodeStartY + tallestColSpan * 0.48;
 
   const packBlocksAroundIdeal = (blocks: ChainBlock[], idealTops: number[]) => {
@@ -1417,6 +1434,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     blocks.forEach(applyBlockYs);
   };
 
+  const deckLowerIds = new Set(deckPairs.map((pair) => pair.lowerId));
+
   for (let iter = 0; iter < 12; iter++) {
     const sweepOrder = iter % 2 === 0
       ? Array.from({ length: columnCount }, (_, i) => lastLayer - i)
@@ -1435,7 +1454,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
               const fb = nodeToBoxId.get(e.from)!;
               const tb = nodeToBoxId.get(e.to)!;
               const isPrimaryEdge = primaryNodeIds.has(e.from) && primaryNodeIds.has(e.to);
-              const wBoost = isPrimaryEdge ? 1.5 : 1;
+              const deckBoost = deckLowerIds.has(e.from) || deckLowerIds.has(e.to) ? 3.2 : 1;
+              const wBoost = (isPrimaryEdge ? 1.5 : 1) * deckBoost;
               if (fb === b.id && !memberSet.has(tb)) {
                 const selfM = b.members.find((m) => m.nodeId === e.from)!;
                 const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
@@ -1486,6 +1506,48 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       });
       packBlocksAroundIdeal(blocks, idealTops);
     }
+  }
+
+  if (deckLowerIds.size > 0) {
+    const desiredCenterByBox = new Map<string, number>();
+    crossColForward.forEach((edge) => {
+      if (!deckLowerIds.has(edge.from)) return;
+      const sourceBoxId = nodeToBoxId.get(edge.from);
+      const targetBoxId = nodeToBoxId.get(edge.to);
+      if (!sourceBoxId || !targetBoxId || sourceBoxId === targetBoxId) return;
+      const sourceBox = boxMap.get(sourceBoxId)!;
+      const targetBox = boxMap.get(targetBoxId)!;
+      if (targetBox.layer !== sourceBox.layer + 1) return;
+      desiredCenterByBox.set(targetBox.id, approxMemberCenterY(edge.from));
+    });
+    const touchedLayers = new Set<number>();
+    desiredCenterByBox.forEach((_center, boxId) => {
+      touchedLayers.add(boxMap.get(boxId)!.layer);
+    });
+    touchedLayers.forEach((layer) => {
+      const blocks = colBlocks[layer] ?? [];
+      const idealTops = blocks.map((blk) => {
+        const hits = blk.boxes
+          .map((box, idx) => {
+            const center = desiredCenterByBox.get(box.id);
+            if (center == null) return null;
+            return center - (blk.offsets[idx] + box.height / 2);
+          })
+          .filter((value): value is number => value != null);
+        if (hits.length === 0) return blk.topY;
+        return hits.reduce((sum, value) => sum + value, 0) / hits.length;
+      });
+      packBlocksAroundIdeal(blocks, idealTops);
+    });
+    tallestColSpan = 0;
+    for (let l = 0; l < columnCount; l++) {
+      const blks = colBlocks[l];
+      if (blks.length > 0) {
+        const last = blks[blks.length - 1];
+        tallestColSpan = Math.max(tallestColSpan, last.topY + last.height - nodeStartY);
+      }
+    }
+    maxAllowedBottom = nodeStartY + tallestColSpan;
   }
 
   // 6. Unified Side Port Allocation (Requirements 3 & 4)
