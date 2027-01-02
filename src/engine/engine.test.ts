@@ -6175,6 +6175,7 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   const card = compact.compactCards['drug:clopidogrel'];
   assert.ok(card);
   assert.match(card.extraLines.join(' '), /前藥/);
+  assert.doesNotMatch(card.extraLines.join(' '), /下層/);
   assert.equal(card.metaboliteLines.length, 1);
   assert.equal(compact.displayGroups['drug:clopidogrel']?.sectionLabel, 'Prodrug');
   assert.equal(compact.displayGroups.clopidogrel_active_metabolite?.sectionLabel, 'Active metabolite');
@@ -6463,6 +6464,7 @@ test('Compact card lists multiple active metabolites separately', () => {
     paths,
   });
   const card = compact.compactCards['drug:dual_prodrug'];
+  assert.doesNotMatch(card?.extraLines.join(' ') ?? '', /下層/);
   assert.equal(card?.metaboliteLines.length, 2);
   assert.equal(card?.metaboliteLines[0]?.targetNodeIds.includes('target_a'), true);
   assert.equal(card?.metaboliteLines[1]?.targetNodeIds.includes('target_b'), true);

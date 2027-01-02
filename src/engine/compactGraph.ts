@@ -286,11 +286,6 @@ export function projectCompactMainGraph(args: {
       (item) => item.affectedDrugId === path.drugId && (item.enteredMainGraph || item.status === 'recorded' || item.status === 'unconfirmed'),
     );
     const extraLines: string[] = ['前藥'];
-    if (metaboliteLines.length === 1) {
-      extraLines.push(`下層：${metaboliteLines[0].metaboliteName}`);
-    } else {
-      metaboliteLines.forEach((line) => extraLines.push(`下層：${line.metaboliteName}`));
-    }
 
     let ddiFindingId: string | undefined;
     let ddiLabelZh: string | undefined;
