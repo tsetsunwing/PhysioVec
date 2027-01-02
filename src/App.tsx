@@ -680,7 +680,7 @@ export default function App() {
                 }}
               />
 
-              <div className="flex w-full min-h-0 shrink-0 flex-col gap-2 xl:w-[380px]">
+              <div className="flex w-full min-h-0 shrink-0 flex-col gap-2 xl:w-[520px]">
                 <ResultsPanel
                   inference={fullInference}
                   primaryEndpointId={activeCaseMeta?.primaryEndpointId}
