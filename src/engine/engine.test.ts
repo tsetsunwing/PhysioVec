@@ -6171,11 +6171,10 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   assert.equal(compact.displayLayerByNodeId['drug:clopidogrel'], 1);
   assert.equal(compact.displayLayerByNodeId.clopidogrel_active_metabolite, 1);
   assert.equal(compact.displayLayerByNodeId.p2y12, 2);
-  assert.match(compact.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Clopidogrel 經此活化/);
+  assert.equal(compact.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', '');
   const card = compact.compactCards['drug:clopidogrel'];
   assert.ok(card);
-  assert.match(card.extraLines.join(' '), /前藥/);
-  assert.doesNotMatch(card.extraLines.join(' '), /下層/);
+  assert.doesNotMatch(card.extraLines.join(' '), /前藥|下層|經此活化/);
   assert.equal(card.metaboliteLines.length, 1);
   assert.equal(compact.displayGroups['drug:clopidogrel']?.sectionLabel, 'Prodrug');
   assert.equal(compact.displayGroups.clopidogrel_active_metabolite?.sectionLabel, 'Active metabolite');
@@ -6210,8 +6209,8 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   );
   assert.equal(compactBoth.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'cyp2c19' && edge.displayLabel === '抑制'), true);
   assert.equal(compactBoth.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'cyp2c19' && edge.displayLabel === '底物・清除'), true);
-  assert.match(compactBoth.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 抑制此過程/);
-  assert.match(compactBoth.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 經此氧化清除/);
+  assert.equal(compactBoth.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', '');
+  assert.doesNotMatch(compactBoth.compactCards['drug:clopidogrel']?.extraLines.join(' ') ?? '', /DDI /);
   const finding = both.metabolism?.findings.find((item) => item.recordId === 'ddi-omeprazole-clopidogrel-cyp2c19');
   assert.ok(finding);
   const detail = buildDdiDetailView(finding!, { inference: both });
@@ -6485,8 +6484,7 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
     drugIds: ['omeprazole'],
   });
   assert.equal(compactOme.visibleNodeIds.includes('cyp2c19'), true);
-  assert.match(compactOme.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 抑制此過程/);
-  assert.match(compactOme.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 經此氧化清除/);
+  assert.equal(compactOme.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', '');
 
   const off = runQualitativeInference({
     drugIds: ['clopidogrel', 'omeprazole'],

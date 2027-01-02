@@ -1297,7 +1297,7 @@ export function CausalGraphSvg({
           DDI:
         </text>
         <text x="48" y="108" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。第 0 欄只畫酶或作用部位名稱，過程寫在該節點內。
+          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。
         </text>
 
         {/* Target class tint + border swatches row */}

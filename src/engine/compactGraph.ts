@@ -141,16 +141,6 @@ function substrateVerb(path: MetabolismPath): EdgeVerb {
   return 'clear';
 }
 
-function processLineZh(path: MetabolismPath, drugName: string, includePerpetrator: boolean): string | null {
-  if (path.role === 'inhibitor') return includePerpetrator ? `${drugName} 抑制此過程` : null;
-  if (path.role === 'inducer') return includePerpetrator ? `${drugName} 誘導此過程` : null;
-  if (path.reactionKind === 'activation') return `${drugName} 經此活化`;
-  if (path.reactionKind === 'transport') return `${drugName} 經此轉運`;
-  if (path.reactionKind === 'excretion') return `${drugName} 經此排除`;
-  if (path.processKind === 'cyp') return `${drugName} 經此氧化清除`;
-  return `${drugName} 經此清除`;
-}
-
 function displayEdge(args: {
   id: string;
   from: string;
@@ -285,7 +275,7 @@ export function projectCompactMainGraph(args: {
     const finding = args.inference.metabolism?.findings.find(
       (item) => item.affectedDrugId === path.drugId && (item.enteredMainGraph || item.status === 'recorded' || item.status === 'unconfirmed'),
     );
-    const extraLines: string[] = ['前藥'];
+    const extraLines: string[] = [];
 
     let ddiFindingId: string | undefined;
     let ddiLabelZh: string | undefined;
@@ -293,7 +283,6 @@ export function projectCompactMainGraph(args: {
       ddiFindingId = finding.id;
       const marker = finding.comparisonLabelZh;
       ddiLabelZh = `DDI ${marker}`;
-      extraLines.push(ddiLabelZh);
       if (finding.comparison === 'weaker') {
         extraLines.push('活性代謝物較單用時減少');
       } else if (finding.comparison === 'stronger') {
@@ -426,20 +415,8 @@ export function projectCompactMainGraph(args: {
   const hasColumnZero = columnZeroNodeIds.length > 0;
 
   columnZeroNodeIds.forEach((id) => {
-    const notes: string[] = [];
-    displayPaths.forEach((path) => {
-      const hits = path.enzymeOrProcessId === id || path.renalRouteId === id;
-      if (!hits) return;
-      if (path.renalRouteId === id && path.enzymeOrProcessId !== id) {
-        notes.push(`${drugs[path.drugId]?.name ?? path.drugId} 經此排除`);
-        return;
-      }
-      const line = processLineZh(path, drugs[path.drugId]?.name ?? path.drugId, includeInteractions);
-      if (line) notes.push(line);
-    });
-    const uniqueNotes = Array.from(new Set(notes));
     nodeNotes[id] = {
-      extraLines: uniqueNotes,
+      extraLines: [],
       processKind: processKindForNode(id, displayPaths),
     };
     const kind = nodeNotes[id].processKind;
