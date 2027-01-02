@@ -100,23 +100,23 @@ export function ControlStrip({
 
   return (
     <div className="flex flex-col gap-2.5">
-      {/* Section 1: Case-comparison tabs */}
-      <div className="flex min-h-[36px] flex-wrap items-center justify-between gap-2">
+      {/* Section 1: Browser-style case-comparison tabs */}
+      <div className="flex items-end justify-between gap-2 border-b border-[#D5C8B8] bg-[#EFE6DA] px-1 pt-1">
         <div className="relative min-w-0 flex-1">
           <div
             role="tablist"
             aria-label="Comparison cases"
-            className="flex items-center gap-1.5 overflow-x-auto py-0.5 pr-4 pv-scroll"
+            className="flex items-end gap-0.5 overflow-x-auto pr-4 pv-scroll"
           >
             {tabs.map((tab) => {
               const isActive = tab.id === activeTab.id;
               return (
                 <div
                   key={tab.id}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  className={`-mb-px flex shrink-0 items-center gap-1 border px-3 py-1.5 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'border-[#D88C61] bg-[#F2A679]/30 text-[#2B2118]'
-                      : 'border-[#EBE3D8] bg-[#FFFDF9] text-[#6B5B4D] hover:bg-[#FDEEE4]/60 hover:text-[#2B2118]'
+                      ? 'z-10 rounded-t-[10px] border-[#D5C8B8] border-b-[#F9F5F0] bg-[#F9F5F0] text-[#2B2118]'
+                      : 'rounded-t-[8px] border-transparent bg-[#E4D8C8] text-[#6B5B4D] hover:bg-[#EADFD2] hover:text-[#2B2118]'
                   }`}
                 >
                   <button
@@ -133,7 +133,7 @@ export function ControlStrip({
                       type="button"
                       onClick={() => onCloseTab(tab.id)}
                       aria-label={`Close tab ${tab.label}`}
-                      className="rounded-full p-0.5 text-[#6B5B4D] hover:bg-[#FFFDF9] hover:text-[#2B2118]"
+                      className="rounded-[4px] p-0.5 text-[#6B5B4D] hover:bg-[#FFFDF9] hover:text-[#2B2118]"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -145,22 +145,23 @@ export function ControlStrip({
               type="button"
               onClick={onAddTab}
               aria-label="Add comparison tab"
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-[#D5C8B8] bg-[#FFFDF9] px-2.5 py-1 text-xs font-medium text-[#6B5B4D] hover:border-[#D88C61] hover:text-[#2B2118] transition-colors"
+              className="mb-0.5 ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[#6B5B4D] hover:bg-[#E4D8C8] hover:text-[#2B2118] transition-colors"
+              title="New Tab"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New Tab</span>
+              <span className="sr-only">New Tab</span>
             </button>
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#F9F5F0] to-transparent"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#EFE6DA] to-transparent"
           />
         </div>
 
         <button
           type="button"
           onClick={onResetWorkspace}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EBE3D8] bg-[#FFFDF9] px-3 py-1 text-xs font-medium text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
+          className="mb-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#D5C8B8] bg-[#FFFDF9] px-2.5 py-1 text-xs font-medium text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           <span>Reset</span>

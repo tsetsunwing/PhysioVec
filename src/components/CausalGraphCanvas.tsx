@@ -9,6 +9,7 @@ import { SelectionTarget } from './InspectorPopover';
 import { CausalGraphSvg } from './CausalGraphSvg';
 import { resolveNodeDefinition } from '../engine/inference';
 import { CompactDrugCard } from '../engine/compactGraph';
+import { GraphAnnotationGuide } from './GraphAnnotationGuide';
 
 interface CausalGraphCanvasProps {
   title: string;
@@ -56,6 +57,7 @@ export function CausalGraphCanvas({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   // Readable initial zoom (85%) — never auto-shrunk to unreadable size on load!
   const [zoom, setZoom] = useState(0.85);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dragOrigin = useRef<{ x: number; y: number; scrollLeft: number; scrollTop: number } | null>(
     null,
@@ -196,6 +198,17 @@ export function CausalGraphCanvas({
           >
             100%
           </button>
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            aria-label="開啟路徑圖註解說明"
+            aria-haspopup="dialog"
+            aria-expanded={guideOpen}
+            title="路徑圖註解說明"
+            className="ml-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#EBE3D8] bg-[#F9F5F0] text-xs font-semibold text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
+          >
+            ?
+          </button>
         </div>
       </div>
 
@@ -286,6 +299,13 @@ export function CausalGraphCanvas({
           />
         )}
       </div>
+
+      <GraphAnnotationGuide
+        open={guideOpen}
+        isPartialView={isPartialView}
+        hiddenNodeCount={hiddenNodeCount}
+        onClose={() => setGuideOpen(false)}
+      />
     </div>
   );
 }

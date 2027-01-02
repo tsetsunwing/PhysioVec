@@ -117,6 +117,13 @@ export function ResultsPanel({
 
   const visibleEndpointCount = endpointRows.filter((r) => r.status === 'visible').length;
   const visiblePhysiologyCount = physiologyRows.filter((r) => r.status === 'visible').length;
+  const evidenceLabels = [...endpointRows, ...physiologyRows]
+    .map((row) => row.evidenceLabelZh)
+    .filter((label): label is string => Boolean(label));
+  const sharedEvidenceLabel =
+    evidenceLabels.length > 0 && evidenceLabels.every((label) => label === evidenceLabels[0])
+      ? evidenceLabels[0]
+      : null;
 
   const renderRow = (
     row: {
@@ -142,7 +149,7 @@ export function ResultsPanel({
       <div
         key={row.id}
         data-row-status={row.status}
-        className={`group flex items-center justify-between gap-1.5 py-1 px-1.5 -mx-1.5 rounded-[8px] transition-colors ${
+        className={`group flex items-center justify-between gap-2 py-1.5 px-1.5 -mx-1.5 rounded-[8px] transition-colors ${
           isRowIsolated
             ? 'bg-[#F2A679]/25 ring-1 ring-inset ring-[#D88C61]/60'
             : isInspected
@@ -189,7 +196,7 @@ export function ResultsPanel({
             </span>
             <span className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#6B5B4D]">
               <span>{row.site}</span>
-              {row.evidenceLabelZh && (
+              {row.evidenceLabelZh && row.evidenceLabelZh !== sharedEvidenceLabel && (
                 <span
                   className={`rounded px-1 text-[9.5px] ${
                     row.isInsufficient
@@ -273,23 +280,8 @@ export function ResultsPanel({
   return (
     <aside
       aria-label="Derived qualitative results"
-      className="flex w-full xl:w-[324px] h-full flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden min-h-[420px] xl:min-h-0 shrink-0"
+      className="flex w-full min-h-[280px] flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden xl:min-h-[72%]"
     >
-      {inference.metabolism && inference.metabolism.comparisons.length > 0 && (
-        <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2">
-          <h3 className="text-xs font-semibold text-[#2B2118]">交互比較（非基線 +／−）</h3>
-          <ul className="mt-1 space-y-1">
-            {inference.metabolism.comparisons.slice(0, 6).map((row) => (
-              <li key={`${row.nodeId}-${row.labelZh}`} className="text-[11px] text-[#6B5B4D]">
-                {resolveNodeDefinition(row.nodeId)?.name ?? row.nodeId}：{row.labelZh}
-                。含作用藥時基線符號 {row.baselineStateWithPerpetrator === 'undetermined' ? '?' : row.baselineStateWithPerpetrator}
-                ；不含作用藥時 {row.baselineStateWithoutPerpetrator === 'undetermined' ? '?' : row.baselineStateWithoutPerpetrator}。
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {/* Header */}
       <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5 bg-[#FAF6F0]/60">
         <div className="flex items-center justify-between gap-2">
@@ -304,13 +296,14 @@ export function ResultsPanel({
             </button>
           )}
         </div>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-[#6B5B4D]">
-          點擊狀態標籤（+ / 0 / − / ?）查看依據 · 點準星可僅顯示此分支
+        <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
+          點擊狀態標籤查看依據 · 點準星可僅顯示此分支
         </p>
         <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
           {inference.calculationMode === 'primary'
             ? '主路徑：不含回饋，並非包含回饋的合計結果。'
             : '完整結果：計入模型中啟用的回饋。'}
+          {sharedEvidenceLabel ? ` ${sharedEvidenceLabel}` : ''}
         </p>
       </div>
 
@@ -360,7 +353,7 @@ export function ResultsPanel({
           aria-label="Clinical endpoints"
           className="flex flex-1 min-h-0 flex-col border-b border-[#EBE3D8]"
         >
-          <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1.5 border-b border-[#EBE3D8]/60">
+          <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1 border-b border-[#EBE3D8]/60">
             <h3 className="text-xs font-semibold text-[#2B2118]">Clinical Endpoints</h3>
             <span className="font-mono-tabular text-[11px] text-[#6B5B4D]">
               {isFiltered
@@ -369,7 +362,7 @@ export function ResultsPanel({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-1.5 pv-scroll divide-y divide-[#F1EBE2]">
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
             {endpointRows.length === 0 ? (
               <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之臨床終點。</p>
             ) : (
@@ -383,7 +376,7 @@ export function ResultsPanel({
           aria-label="Physiology variables"
           className="flex flex-1 min-h-0 flex-col"
         >
-          <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1.5 border-b border-[#EBE3D8]/60">
+          <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1 border-b border-[#EBE3D8]/60">
             <h3 className="text-xs font-semibold text-[#2B2118]">Physiology</h3>
             <span className="font-mono-tabular text-[11px] text-[#6B5B4D]">
               {isFiltered
@@ -392,7 +385,7 @@ export function ResultsPanel({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-1.5 pv-scroll divide-y divide-[#F1EBE2]">
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
             {physiologyRows.length === 0 ? (
               <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之生理量節點。</p>
             ) : (

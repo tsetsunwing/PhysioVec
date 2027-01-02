@@ -588,7 +588,7 @@ export default function App() {
       }`}
     >
       <div
-        className={`mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 flex-col gap-2.5 px-3 py-2.5 md:px-5 md:py-3 ${
+        className={`flex w-full flex-1 min-h-0 flex-col gap-2.5 px-2 py-2.5 md:px-3 md:py-3 ${
           activePage === 'workbench' ? 'xl:overflow-hidden' : 'overflow-y-auto'
         }`}
       >
@@ -650,16 +650,6 @@ export default function App() {
               onResetWorkspace={handleResetWorkspace}
             />
 
-            <DdiPanel
-              inference={fullInference}
-              includeMetabolismInteractions={includeMetabolismInteractions}
-              onToggleInteractions={() => setIncludeMetabolismInteractions((value) => !value)}
-              onOpenFinding={(findingId) => {
-                setSelection(null);
-                setDdiDetailFindingId(findingId);
-              }}
-            />
-
             <main className="flex flex-1 min-h-0 flex-col gap-3 xl:flex-row xl:items-stretch overflow-hidden">
               <CausalGraphCanvas
                 title={graphTitle}
@@ -690,16 +680,28 @@ export default function App() {
                 }}
               />
 
-              <ResultsPanel
-                inference={fullInference}
-                primaryEndpointId={activeCaseMeta?.primaryEndpointId}
-                visibilityResult={visibilityResult}
-                selection={selection}
-                onSelectNode={(nodeId) => setSelection({ type: 'node', id: nodeId })}
-                onToggleNodeVisibility={handleToggleNodeVisibility}
-                onToggleIsolateBranch={handleToggleIsolateBranch}
-                onResetVisibility={handleResetVisibility}
-              />
+              <div className="flex w-full min-h-0 shrink-0 flex-col gap-3 xl:w-[520px]">
+                <ResultsPanel
+                  inference={fullInference}
+                  primaryEndpointId={activeCaseMeta?.primaryEndpointId}
+                  visibilityResult={visibilityResult}
+                  selection={selection}
+                  onSelectNode={(nodeId) => setSelection({ type: 'node', id: nodeId })}
+                  onToggleNodeVisibility={handleToggleNodeVisibility}
+                  onToggleIsolateBranch={handleToggleIsolateBranch}
+                  onResetVisibility={handleResetVisibility}
+                />
+
+                <DdiPanel
+                  inference={fullInference}
+                  includeMetabolismInteractions={includeMetabolismInteractions}
+                  onToggleInteractions={() => setIncludeMetabolismInteractions((value) => !value)}
+                  onOpenFinding={(findingId) => {
+                    setSelection(null);
+                    setDdiDetailFindingId(findingId);
+                  }}
+                />
+              </div>
             </main>
           </>
         )}
@@ -720,7 +722,7 @@ export default function App() {
       </div>
 
       <footer className="shrink-0 border-t border-[#EBE3D8] bg-[#FFFDF9] px-4 py-2 text-[11px] text-[#6B5B4D] md:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <span>
             PhysioVec · 第一版僅呈相對基線之定性方向推導，不含劑量依賴或真實臨床數值，亦不構成臨床預測或治療建議。未涵蓋路徑不等於無風險。
           </span>
