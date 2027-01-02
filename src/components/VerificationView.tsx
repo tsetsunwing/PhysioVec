@@ -58,7 +58,7 @@ export function VerificationView({ onLoadCaseInWorkbench }: VerificationViewProp
       <div>
         <h1 className="text-xl font-semibold text-[#2B2118]">Validation Cases</h1>
         <p className="mt-1 text-sm text-[#6B5B4D] max-w-3xl">
-          以下結果皆由推導引擎即時計算，不針對特定藥物組合寫死輸出。逐項顯示輸入、比較情境、必見節點、預期方向、可接受的不確定性及不應假設的前提。
+          All results below are calculated in real-time by the inference engine and are not hardcoded for specific drug combinations. Itemized display includes inputs, comparison scenarios, mandatory nodes, expected directions, acceptable uncertainties, and unassumed premises.
         </p>
       </div>
 
@@ -83,7 +83,7 @@ export function VerificationView({ onLoadCaseInWorkbench }: VerificationViewProp
                     }
                   >
                     {vc.contextPendingNoteZh
-                      ? '比較未完成（部分項目僅供檢視）'
+                      ? 'Comparison incomplete (some items are for review only)'
                       : allPassed
                         ? 'All checks match model'
                         : 'Check mismatch'}
@@ -91,7 +91,6 @@ export function VerificationView({ onLoadCaseInWorkbench }: VerificationViewProp
                 </div>
                 <h2 className="mt-1 text-base font-semibold text-[#2B2118]">
                   {vc.title}
-                  <span className="ml-2 text-sm font-normal text-[#6B5B4D]">{vc.titleZh}</span>
                 </h2>
                 <p className="mt-1 text-xs text-[#6B5B4D] leading-relaxed">{vc.summaryZh}</p>
                 <div className="mt-2 text-xs text-[#2B2118]">
@@ -204,16 +203,16 @@ export function VerificationView({ onLoadCaseInWorkbench }: VerificationViewProp
 
             <div className="grid grid-cols-1 gap-3 border-t border-[#EBE3D8] bg-[#F9F5F0]/70 px-5 py-3 text-[11px] text-[#6B5B4D] md:grid-cols-2">
               <div>
-                <span className="font-medium text-[#2B2118]">可接受之不確定性：</span>
+                <span className="font-medium text-[#2B2118]">Acceptable uncertainty:</span>
                 {vc.acceptableUncertaintyZh}
               </div>
               <div>
-                <span className="font-medium text-[#2B2118]">不應假設：</span>
+                <span className="font-medium text-[#2B2118]">Do not assume:</span>
                 {vc.doNotAssumeZh}
               </div>
               {missingRequired.length > 0 && (
                 <div className="md:col-span-2 text-[#B91C1C] font-medium">
-                  缺少必見節點：{missingRequired.join(', ')}
+                  Missing required nodes: {missingRequired.join(', ')}
                 </div>
               )}
             </div>

@@ -30,9 +30,9 @@ export function PredispositionModal({ open, context, onChangeContext, onResetAll
           <div>
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-[#B65E2E]" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-[#2B2118]">Predisposition & Scenarios · 易感性與情境設定</h2>
+              <h2 className="text-base font-semibold text-[#2B2118]">Predisposition & Scenarios</h2>
             </div>
-            <p className="mt-1 text-xs text-[#6B5B4D] leading-relaxed">Off 使用一般／無該狀態作為模型假設，並非確認患者的實際情況；舊有「未指定」項目會轉為 Off。</p>
+            <p className="mt-1 text-xs text-[#6B5B4D] leading-relaxed">Off uses general/absence of the state as a model assumption rather than confirming the patient's actual status; legacy "unspecified" items convert to Off.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close predisposition panel" className="rounded-full p-1.5 text-[#6B5B4D] hover:bg-[#F0EAE1]"><X className="h-4 w-4" /></button>
         </div>
@@ -47,7 +47,7 @@ export function PredispositionModal({ open, context, onChangeContext, onResetAll
               <div key={item.key} className="rounded-[16px] border border-[#EBE3D8] bg-[#FFFDF9] p-3.5">
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-2"><span className="text-sm font-semibold text-[#2B2118]">{item.title}</span><span className="text-xs text-[#6B5B4D]">{item.titleZh}</span></div>
+                    <div className="flex flex-wrap items-baseline gap-2"><span className="text-sm font-semibold text-[#2B2118]">{item.title}</span></div>
                     <p className="mt-0.5 text-[11px] text-[#6B5B4D] leading-relaxed">{item.descriptionZh}</p>
                     <p className="mt-1 text-xs font-medium text-[#6B5B4D]">{isOn ? `On · ${item.onLabelZh}` : `Off · ${item.offLabelZh}`}</p>
                   </div>

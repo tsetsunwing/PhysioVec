@@ -8,7 +8,7 @@ import {
 import { SelectionTarget } from './InspectorPopover';
 import { CausalGraphSvg } from './CausalGraphSvg';
 import { resolveNodeDefinition } from '../engine/inference';
-import { CompactDrugCard } from '../engine/compactGraph';
+import { CompactDrugCard, CompactNodeColor, CompactNodeNote } from '../engine/compactGraph';
 import { GraphAnnotationGuide } from './GraphAnnotationGuide';
 
 interface CausalGraphCanvasProps {
@@ -30,7 +30,8 @@ interface CausalGraphCanvasProps {
   onOpenDrugPicker: () => void;
   hasDrugs: boolean;
   compactCards?: Record<string, CompactDrugCard>;
-  onOpenDdiDetail?: (findingId: string) => void;
+  nodeNotes?: Record<string, CompactNodeNote>;
+  nodeColors?: Record<string, CompactNodeColor>;
 }
 
 export function CausalGraphCanvas({
@@ -52,11 +53,12 @@ export function CausalGraphCanvas({
   onOpenDrugPicker,
   hasDrugs,
   compactCards,
-  onOpenDdiDetail,
+  nodeNotes,
+  nodeColors,
 }: CausalGraphCanvasProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  // Readable initial zoom (85%) — never auto-shrunk to unreadable size on load!
-  const [zoom, setZoom] = useState(0.85);
+  // Open at a readable size. Later columns stay reachable by horizontal scroll.
+  const [zoom, setZoom] = useState(1);
   const [guideOpen, setGuideOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dragOrigin = useRef<{ x: number; y: number; scrollLeft: number; scrollTop: number } | null>(
@@ -86,22 +88,35 @@ export function CausalGraphCanvas({
     [isolatedBranchIds],
   );
 
-  // Reset pan/scroll back to Column 1 when switching or clearing branch isolation
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    el.scrollLeft = 0;
-    el.scrollTop = 0;
-  }, [isolatedKey]);
-
-  const handleFit = () => {
+  const fitGraphToCanvas = () => {
     const el = scrollContainerRef.current;
     if (!el || layout.width === 0) return;
-    const availableW = Math.max(300, el.clientWidth - 24);
-    const fit = Math.min(1.0, Math.max(0.32, Math.round((availableW / layout.width) * 100) / 100));
+    const availableW = Math.max(240, el.clientWidth - 16);
+    // Fit may shrink only while card text stays readable. Later columns remain reachable by scroll.
+    const fit = Math.min(1.0, Math.max(0.9, Math.round((availableW / layout.width) * 100) / 100));
     setZoom(fit);
     el.scrollLeft = 0;
     el.scrollTop = 0;
+  };
+
+  // Keep Column 0 and the drug column in view when the graph is taller than the canvas.
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const focusBoxes = layout.boxes.filter((box) => box.layer <= 2);
+    const source = focusBoxes.length > 0 ? focusBoxes : layout.boxes;
+    const minY = source.reduce((min, box) => Math.min(min, box.y), Infinity);
+    el.scrollLeft = 0;
+    // Keep column headers in view. Scrolling to the first card hid the header row.
+    if (isolatedBranchIds.length === 0) {
+      el.scrollTop = 0;
+      return;
+    }
+    el.scrollTop = Number.isFinite(minY) ? Math.max(0, minY * zoom - 8) : 0;
+  }, [isolatedKey, layout, zoom]);
+
+  const handleFit = () => {
+    fitGraphToCanvas();
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -136,7 +151,7 @@ export function CausalGraphCanvas({
       <div className="flex h-full min-h-[500px] xl:min-h-0 flex-1 flex-col items-center justify-center rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] p-8 text-center shadow-2xs">
         <h2 className="text-base font-semibold text-[#2B2118]">No drugs selected</h2>
         <p className="mt-1.5 max-w-md text-sm text-[#6B5B4D]">
-          請選擇至少一種藥物或載入上方示例案例（Triple Whammy、Amlodipine、Propranolol），系統將依實際因果關係動態生成路徑圖。
+          Please select at least one drug or load the example case above (Triple Whammy, Amlodipine, Propranolol). The system will dynamically generate the pathway map based on actual causal relationships.
         </p>
         <button
           type="button"
@@ -155,11 +170,8 @@ export function CausalGraphCanvas({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBE3D8] px-5 py-3">
         <div className="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs">
           <span className="font-semibold text-[#2B2118]">Pathway Graph</span>
-          <span className="font-semibold text-[#8A5311]">
-            {inference.calculationMode === 'primary' ? '主路徑・不含回饋（非合計結果）' : '完整結果・含回饋'}
-          </span>
           <span className="text-[#6B5B4D]">
-            點擊節點查看來源與 ? 的原因 · 移至第 4／5 欄卡片上可單點隱藏或僅顯示此分支
+            Click a node to view its source and the reason for ?. On column 4 or 5 cards, hide a node or show only that branch.
           </span>
         </div>
         <div className="flex items-center gap-1.5 text-xs">
@@ -201,10 +213,10 @@ export function CausalGraphCanvas({
           <button
             type="button"
             onClick={() => setGuideOpen(true)}
-            aria-label="開啟路徑圖註解說明"
+            aria-label="Pathway graph help"
             aria-haspopup="dialog"
             aria-expanded={guideOpen}
-            title="路徑圖註解說明"
+            title="Pathway graph help"
             className="ml-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#EBE3D8] bg-[#F9F5F0] text-xs font-semibold text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
           >
             ?
@@ -225,8 +237,8 @@ export function CausalGraphCanvas({
             </span>
             <span>
               {isolatedNames.length > 0
-                ? `僅顯示分支：${isolatedNames.join(' + ')} · 已隱藏 ${hiddenNodeCount} 個節點（未顯示的路徑不代表無風險）`
-                : `已隱藏 ${hiddenNodeCount} 個節點（未顯示的路徑不代表無風險）`}
+                ? `Isolated branch: ${isolatedNames.join(' + ')} · ${hiddenNodeCount} node(s) hidden (a pathway that is not shown does not mean there is no risk)`
+                : `Hidden ${hiddenNodeCount} nodes (undisplayed pathways do not imply absence of risk)`}
             </span>
           </div>
           <button
@@ -250,11 +262,11 @@ export function CausalGraphCanvas({
         className={`relative flex-1 overflow-auto bg-[#FFFDF9] p-3 pv-scroll ${
           dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
         }`}
-        style={{ maxHeight: 740, minHeight: 540 }}
+        style={{ minHeight: 540 }}
       >
         {layout.validationIssues.length > 0 && (
           <div className="mb-3 rounded-[14px] border border-[#E59A3C]/50 bg-[#FDF3E3] px-3.5 py-2 text-xs text-[#8A5311]">
-            排版檢查提醒：{layout.validationIssues.join('；')}
+            Layout check: {layout.validationIssues.join('; ')}
           </div>
         )}
 
@@ -295,7 +307,8 @@ export function CausalGraphCanvas({
             onHideNode={onHideNode}
             onToggleIsolateBranch={onToggleIsolateBranch}
             compactCards={compactCards}
-            onOpenDdiDetail={onOpenDdiDetail}
+            nodeNotes={nodeNotes}
+            nodeColors={nodeColors}
           />
         )}
       </div>

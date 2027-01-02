@@ -13,16 +13,16 @@ import {
 } from '../types/pharma';
 
 export const DDI_UNRECORDED_NOTE_ZH =
-  '此組合未記錄。未記錄不等於沒有交互。共用同一個酶或轉運體，也不等於已證實的臨床重要交互。';
+  'This combination is unrecorded. Unrecorded does not equal no interaction. Sharing the same enzyme or transporter does not equal proven clinically significant interaction.';
 
 export const DDI_DISCLAIMER_ZH =
-  '代謝與交互第一版只作定性比較，不含濃度、劑量、效應大小、時間過程、器官功能或基因型，亦不構成處方建議。主圖 +／− 仍是相對基線；較強／較弱是相對同一選藥但去掉作用藥的比較。';
+  'Metabolism and interactions in this version are qualitative comparisons only. They do not include concentration, dose, effect size, time course, organ function, or genotype, and they are not prescribing advice. Main-graph +/− remains relative to baseline. Stronger or weaker is a comparison with the same selected drugs after removing the perpetrator drug.';
 
 const MARKER_LABEL: Record<ComparisonMarker, string> = {
-  stronger: '較強',
-  weaker: '較弱',
-  similar: '相近',
-  unknown: '未知',
+  stronger: 'Stronger',
+  weaker: 'Weaker',
+  similar: 'Similar',
+  unknown: 'Unknown',
 };
 
 export function comparisonLabelZh(marker: ComparisonMarker): string {
@@ -135,13 +135,13 @@ export function buildMetabolismResult(args: {
       let unjudgedReasonZh: string | undefined;
       if (!args.includeMetabolismInteractions) {
         comparison = 'similar';
-        unjudgedReasonZh = '交互層已關閉。作用藥自身藥效仍保留，代謝交互不進入比較。';
+        unjudgedReasonZh = 'Interaction layer disabled. Intrinsic drug efficacy of the acting drug is retained; metabolic interactions are excluded from comparison.';
       } else if (currentState === 'undetermined' || withoutState === 'undetermined') {
         comparison = 'unknown';
-        unjudgedReasonZh = '受影響暴露或活性產物未能判定，因此比較標為未知。作用變弱不會寫成逆轉。';
+        unjudgedReasonZh = 'Affected exposure or active product could not be determined, so the comparison is labeled unknown. Decreased effect is not termed reversal.';
       } else if (pathMarker === 'unknown') {
         comparison = 'unknown';
-        unjudgedReasonZh = '路徑方向未能從自身作用判定。';
+        unjudgedReasonZh = 'Pathway direction cannot be determined from intrinsic action.';
       }
 
       const currentDist = stateDistance(currentState);
@@ -155,16 +155,16 @@ export function buildMetabolismResult(args: {
         withoutDist !== 0
       ) {
         comparison = 'unknown';
-        unjudgedReasonZh = '含作用藥與不含作用藥的基線方向相反，不能把變弱寫成逆轉，比較標為未知。';
+        unjudgedReasonZh = 'Baseline directions with and without the active drug are opposite; weakening cannot be termed reversal, so the comparison is labeled as unknown.';
       }
 
       const enteredMainGraph = Boolean(record?.mayEnterMainGraph) && args.includeMetabolismInteractions && comparison !== 'unknown';
       const status = record ? 'recorded' : 'unconfirmed';
       const statusSentenceZh = record
         ? record.mayEnterMainGraph
-          ? '已記錄交互。'
-          : '已記錄來源觀察，但機制或自身路徑未確認，結果不進入主圖計算。未確認不等於沒有交互。'
-        : '路徑上可能有關，但組合未確認。共用酶或轉運體不是已證實交互。';
+          ? 'Interaction recorded.'
+          : 'Source observation recorded, but mechanism or autopathway unconfirmed; result is excluded from main graph calculation. Unconfirmed does not equal no interaction.'
+        : 'Potentially related in pathway, but combination unconfirmed. Shared enzyme or transporter does not constitute proven interaction.';
 
       const finding: DdiFinding = {
         id: `finding:${perpetrator.drugId}:${substrate.drugId}:${substrate.enzymeOrProcessId}`,
@@ -173,7 +173,7 @@ export function buildMetabolismResult(args: {
         affectedDrugId: substrate.drugId,
         enzymeOrProcessId: substrate.enzymeOrProcessId,
         affectedEntity: substrate.reactionKind === 'activation' ? 'active-metabolite' : substrate.isProdrug ? 'prodrug' : 'parent',
-        mechanismZh: `${drugName(perpetrator.drugId, args.drugsCatalog)} 對共用過程的自身作用，可能改變 ${drugName(substrate.drugId, args.drugsCatalog)} 的暴露或活性產物。`,
+        mechanismZh: `The effect of ${drugName(perpetrator.drugId, args.drugsCatalog)} on its shared process may alter the exposure or active product of ${drugName(substrate.drugId, args.drugsCatalog)}.`,
         statusSentenceZh,
         effectOnExposure: record?.effectOnExposure ?? (comparison === 'stronger' ? 'increase' : comparison === 'weaker' ? 'decrease' : 'unknown'),
         pharmacodynamicEffectZh: record?.pharmacodynamicEffect,
@@ -211,8 +211,8 @@ export function buildMetabolismResult(args: {
             baselineStateWithoutPerpetrator: without,
             noteZh:
               nodeMarker === 'unknown'
-                ? '此節點在含作用藥或不含作用藥時未能判定，比較標為未知，不寫成較弱或逆轉。'
-                : `${comparisonLabelZh(nodeMarker)}是相對不含 ${drugName(perpetrator.drugId, args.drugsCatalog)} 的比較，不是主圖相對基線的 +／−。作用變弱仍保留原方向。`,
+                ? 'This node could not be determined with or without drugs; comparison is labeled as unknown, neither weaker nor reversed.'
+                : `${comparisonLabelZh(nodeMarker)} is a comparison without ${drugName(perpetrator.drugId, args.drugsCatalog)}, not the main-graph +/− relative to baseline. A weaker effect keeps the original direction.`,
           });
         });
       }
@@ -236,10 +236,10 @@ export function buildMetabolismResult(args: {
       affectedDrugId: record.affectedDrugId,
       enzymeOrProcessId: record.enzymeOrProcessId,
       affectedEntity: record.affectedEntity,
-      mechanismZh: `${drugName(record.perpetratorDrugId, args.drugsCatalog)} 與 ${drugName(record.affectedDrugId, args.drugsCatalog)} 的組合有來源記述，但作用藥沒有可走的自身抑制路徑。`,
+      mechanismZh: `The combination of ${drugName(record.perpetratorDrugId, args.drugsCatalog)} and ${drugName(record.affectedDrugId, args.drugsCatalog)} has documented sources, but the interacting drugs lack a viable self-inhibition pathway.`,
       statusSentenceZh: record.mayEnterMainGraph
-        ? '已記錄交互。'
-        : '已記錄來源觀察，但機制或自身路徑未確認，結果不進入主圖計算。未確認不等於沒有交互。',
+        ? 'Interaction recorded.'
+        : 'Source observation recorded, but mechanism or autopathway unconfirmed; result is excluded from main graph calculation. Unconfirmed does not equal no interaction.',
       effectOnExposure: record.effectOnExposure,
       pharmacodynamicEffectZh: record.pharmacodynamicEffect,
       comparison: 'unknown',
@@ -262,7 +262,7 @@ export function buildMetabolismResult(args: {
       perpetratorDrugId: args.drugIds[0],
       affectedDrugId: args.drugIds[1],
       enzymeOrProcessId: '',
-      mechanismZh: '目前選藥沒有已寫入的組合紀錄，也沒有同時出現的抑制或誘導自身路徑。',
+      mechanismZh: 'No recorded drug combination or overlapping self-inhibition/induction pathways found.',
       statusSentenceZh: DDI_UNRECORDED_NOTE_ZH,
       effectOnExposure: 'unknown',
       comparison: 'unknown',

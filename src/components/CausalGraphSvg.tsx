@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Crosshair, EyeOff } from 'lucide-react';
 import {
   APP_PALETTE,
+  METABOLISM_TYPE_COLORS,
   TARGET_CLASS_COLORS,
   TARGET_CLASS_LEGEND,
   formatResultSymbol,
@@ -12,6 +13,7 @@ import {
   BOX_PADDING_Y,
   NAME_LINE_HEIGHT,
   SECONDARY_LINE_HEIGHT,
+  drugCardDetailLines,
   wrapNodeText,
 } from '../engine/layout';
 import { getEndpointIconMeta } from '../data/endpointIcons';
@@ -24,7 +26,7 @@ import {
   QualitativeState,
 } from '../types/pharma';
 import { SelectionTarget } from './InspectorPopover';
-import { CompactDrugCard } from '../engine/compactGraph';
+import { CompactDrugCard, CompactNodeColor, CompactNodeNote } from '../engine/compactGraph';
 
 export interface CausalGraphSvgProps {
   title: string;
@@ -45,7 +47,8 @@ export interface CausalGraphSvgProps {
   onHideNode?: (nodeId: string) => void;
   onToggleIsolateBranch?: (nodeId: string) => void;
   compactCards?: Record<string, CompactDrugCard>;
-  onOpenDdiDetail?: (findingId: string) => void;
+  nodeNotes?: Record<string, CompactNodeNote>;
+  nodeColors?: Record<string, CompactNodeColor>;
 }
 
 function getStateDisplayColor(state: QualitativeState): string {
@@ -172,7 +175,8 @@ export function CausalGraphSvg({
   onHideNode,
   onToggleIsolateBranch,
   compactCards = {},
-  onOpenDdiDetail,
+  nodeNotes = {},
+  nodeColors = {},
 }: CausalGraphSvgProps) {
   const badgeW = isPartialView ? 148 : 0;
 
@@ -264,7 +268,24 @@ export function CausalGraphSvg({
         {title}
       </text>
       <text x="52" y="50" fontSize="12" fill={isPartialView ? '#8A5311' : APP_PALETTE.textSecondary}>
-        {subtitle}
+        {subtitle
+          .split(' · ')
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .reduce<string[][]>((lines, part) => {
+            const current = lines[lines.length - 1] ?? [];
+            const next = current.length === 0 ? part : `${current.join(' · ')} · ${part}`;
+            // Wrap only between whole context items. Never split a word such as baroreflex.
+            if (current.length > 0 && next.length > 72) lines.push([part]);
+            else if (current.length === 0) lines.push([part]);
+            else lines[lines.length - 1] = [...current, part];
+            return lines;
+          }, [])
+          .map((line, idx) => (
+            <tspan key={idx} x="52" dy={idx === 0 ? 0 : 16}>
+              {line.join(' · ')}
+            </tspan>
+          ))}
       </text>
 
       {/* Explicit Partial View badge in SVG header (persists in exported PNG/SVG) */}
@@ -296,9 +317,9 @@ export function CausalGraphSvg({
       {/* Subtle baseline divider below SVG header */}
       <line
         x1="52"
-        y1="60"
+        y1="90"
         x2={layout.width - 52}
-        y2="60"
+        y2="90"
         stroke={isPartialView ? '#E59A3C' : '#EBE3D8'}
         strokeWidth="1"
       />
@@ -434,7 +455,7 @@ export function CausalGraphSvg({
                 matchingNodeIds !== null &&
                 !matchingNodeIds.has(edge.from) &&
                 !matchingNodeIds.has(edge.to);
-              const labelText = edge.verb;
+              const labelText = edge.displayLabel ?? edge.verb;
               const pillW = Math.max(40, labelText.length * 6.2 + 10);
               const pillH = 14;
 
@@ -493,7 +514,13 @@ export function CausalGraphSvg({
             const state: QualitativeState = result?.state ?? '0';
             const limitedChange = Boolean(result?.limitedChange);
             const isDrug = node.nodeClass === 'drug';
-            const classMeta = TARGET_CLASS_COLORS[node.nodeClass];
+            const classMeta = nodeColors[node.id]
+              ? {
+                  ...TARGET_CLASS_COLORS[node.nodeClass],
+                  fillHex: nodeColors[node.id].fillHex,
+                  borderHex: nodeColors[node.id].borderHex,
+                }
+              : TARGET_CLASS_COLORS[node.nodeClass];
             const isSelected = interactive && selection?.type === 'node' && selection.id === node.id;
             const isHideable = node.kind === 'physiology' || node.kind === 'endpoint';
             const isIsolatedNode = isHideable && isolatedBranchIds.has(node.id);
@@ -507,8 +534,7 @@ export function CausalGraphSvg({
             // DRUG NODE: full drug name + drugClass · site (NO abbreviation, NO "drug", NO "input", NO status!)
             if (isDrug) {
               const nameLines = wrapNodeText(node.name, 24);
-              const classLine = `${node.drugClass ?? 'Medication'} · ${node.site}`;
-              const classLines = wrapNodeText(classLine, 28);
+              const classLines = drugCardDetailLines(node.drugClass, node.site);
               const startY = box.y + BOX_PADDING_Y + 13;
               const compact = compactCards[node.id];
               const extraStartY =
@@ -571,25 +597,14 @@ export function CausalGraphSvg({
                     let lineOffset = 0;
                     return compact?.extraLines.flatMap((line, idx) => {
                       const wrapped = wrapNodeText(line, 22);
-                      const isDdi = Boolean(compact.ddiLabelZh && line === compact.ddiLabelZh);
                       const nodes = wrapped.map((ln, wrapIdx) => (
                         <text
                           key={`${node.id}-compact-${idx}-${wrapIdx}`}
                           x={box.x + BOX_PADDING}
                           y={extraStartY + (lineOffset + wrapIdx) * (SECONDARY_LINE_HEIGHT + 1)}
                           fontSize="10.5"
-                          fontWeight={isDdi ? '700' : '500'}
-                          fill={isDdi ? '#8A5311' : APP_PALETTE.textSecondary}
-                          data-ddi-indicator={isDdi ? compact.ddiFindingId : undefined}
-                          className={interactive && isDdi ? 'cursor-pointer' : undefined}
-                          onClick={
-                            interactive && isDdi && compact.ddiFindingId && onOpenDdiDetail
-                              ? (e) => {
-                                  e.stopPropagation();
-                                  onOpenDdiDetail(compact.ddiFindingId!);
-                                }
-                              : undefined
-                          }
+                          fontWeight="500"
+                          fill={APP_PALETTE.textSecondary}
                         >
                           {ln}
                         </text>
@@ -608,12 +623,17 @@ export function CausalGraphSvg({
             const classLabel = classMeta?.label ?? node.nodeClass;
             const classLine = isEndpoint ? node.site : `${classLabel} · ${node.site}`;
             const classLines = wrapNodeText(classLine, isEndpoint ? 24 : 28);
+            const nameOnly = box.layer === 0 && node.nodeClass !== 'drug';
             const nameBaseY = box.y + BOX_PADDING_Y + 13;
             const abbrY = nameBaseY + (nameLines.length - 1) * NAME_LINE_HEIGHT + 16;
-            const classY = isEndpoint
-              ? nameBaseY + (nameLines.length - 1) * NAME_LINE_HEIGHT + 17
-              : abbrY + SECONDARY_LINE_HEIGHT;
-            const unverifiedY = classY + classLines.length * SECONDARY_LINE_HEIGHT - 1;
+            const classY = nameOnly
+              ? nameBaseY + (nameLines.length - 1) * NAME_LINE_HEIGHT
+              : isEndpoint
+                ? nameBaseY + (nameLines.length - 1) * NAME_LINE_HEIGHT + 17
+                : abbrY + SECONDARY_LINE_HEIGHT;
+            const unverifiedY = nameOnly
+              ? nameBaseY + nameLines.length * NAME_LINE_HEIGHT + 2
+              : classY + classLines.length * SECONDARY_LINE_HEIGHT - 1;
 
             // Hover-revealed compact bottom-right action controls (Isolate branch + Hide node)
             const btnSize = 18;
@@ -669,29 +689,8 @@ export function CausalGraphSvg({
                   strokeWidth={isSelected || isIsolatedNode ? 2.2 : 1.5}
                 />
 
-                {/* Reserved TOP-RIGHT status (+, 0, −, or ?) */}
-                {renderTopRightStatus(state, box.x + box.width, box.y + 8, limitedChange)}
-                {inference.metabolism?.nodeMarkers[node.id] && (
-                  <text
-                    x={box.x + BOX_PADDING}
-                    y={box.y + box.height - 6}
-                    fontSize="10"
-                    fontWeight="700"
-                    fill={APP_PALETTE.textPrimary}
-                    data-ddi-indicator={inference.metabolism.nodeMarkers[node.id].findingId}
-                    className={interactive ? 'cursor-pointer' : undefined}
-                    onClick={
-                      interactive && onOpenDdiDetail
-                        ? (e) => {
-                            e.stopPropagation();
-                            onOpenDdiDetail(inference.metabolism!.nodeMarkers[node.id].findingId);
-                          }
-                        : undefined
-                    }
-                  >
-                    {inference.metabolism.nodeMarkers[node.id].labelZh}
-                  </text>
-                )}
+                {/* Reserved TOP-RIGHT status (+, 0, −, or ?). Column 0 shows the enzyme or site name only. */}
+                {!nameOnly && renderTopRightStatus(state, box.x + box.width, box.y + 8, limitedChange)}
 
                 {/* Row 1: Full name (14px / 600 — NEVER truncated!) */}
                 <text
@@ -709,7 +708,7 @@ export function CausalGraphSvg({
                 </text>
 
                 {/* Row 2: Abbreviation ('—' if none) - ONLY for non-endpoints */}
-                {!isEndpoint && (
+                {!isEndpoint && !nameOnly && (
                   <text
                     x={box.x + BOX_PADDING}
                     y={abbrY}
@@ -722,9 +721,9 @@ export function CausalGraphSvg({
                 )}
 
                 {/* Row 3 (or Row 2 for endpoints): Endpoint SVG icon + site, or class · site */}
-                {isEndpoint &&
+                {!nameOnly && isEndpoint &&
                   renderEndpointGlyph(node, box.x + BOX_PADDING, classY - 10.5)}
-                <text
+                {!nameOnly && <text
                   x={box.x + BOX_PADDING + (isEndpoint ? 18 : 0)}
                   y={classY}
                   fontSize="11.5"
@@ -740,10 +739,10 @@ export function CausalGraphSvg({
                       {ln}
                     </tspan>
                   ))}
-                </text>
+                </text>}
 
                 {/* Optional definition vs derived-input evidence label */}
-                {evidenceLabel && displaySettings.highlightUnverified && (
+                {!nameOnly && evidenceLabel && displaySettings.highlightUnverified && (
                   <text
                     x={box.x + BOX_PADDING}
                     y={unverifiedY}
@@ -758,6 +757,32 @@ export function CausalGraphSvg({
                     {evidenceLabel}
                   </text>
                 )}
+
+                {(() => {
+                  const notes = nodeNotes[node.id]?.extraLines ?? [];
+                  if (notes.length === 0) return null;
+                  const noteStartY =
+                    (evidenceLabel && displaySettings.highlightUnverified ? unverifiedY : classY + classLines.length * SECONDARY_LINE_HEIGHT) +
+                    14;
+                  let lineOffset = 0;
+                  return notes.flatMap((line, idx) => {
+                    const wrapped = wrapNodeText(line, 22);
+                    const nodes = wrapped.map((ln, wrapIdx) => (
+                      <text
+                        key={`${node.id}-note-${idx}-${wrapIdx}`}
+                        x={box.x + BOX_PADDING}
+                        y={noteStartY + (lineOffset + wrapIdx) * (SECONDARY_LINE_HEIGHT + 1)}
+                        fontSize="10.5"
+                        fontWeight="500"
+                        fill={APP_PALETTE.textSecondary}
+                      >
+                        {ln}
+                      </text>
+                    ));
+                    lineOffset += wrapped.length;
+                    return nodes;
+                  });
+                })()}
 
                 {/* Hover / keyboard-focus bottom-right actions (Hide EyeOff + Isolate Branch) */}
                 {interactive && isHideable && (onHideNode || onToggleIsolateBranch) && (
@@ -802,8 +827,8 @@ export function CausalGraphSvg({
                       >
                         <title>
                           {isIsolatedNode
-                            ? `目前僅顯示此分支 — 點擊取消（${node.name}）`
-                            : `僅顯示此分支：清掉其他無關分支（${node.name}）`}
+                            ? `Currently showing this branch only — click to cancel (${node.name})`
+                            : `Show only this branch: clear other unrelated branches (${node.name})`}
                         </title>
                         <rect
                           x={isolateX}
@@ -859,7 +884,7 @@ export function CausalGraphSvg({
                           }
                         }}
                       >
-                        <title>{`隱藏此節點（僅影響下游，保留第 2–3 欄）：${node.name}`}</title>
+                        <title>{`Hide this node (affects downstream only, preserves columns 2–3): ${node.name}`}</title>
                         <rect
                           x={hideX}
                           y={actionY}
@@ -883,6 +908,144 @@ export function CausalGraphSvg({
                     )}
                   </g>
                 )}
+              </g>
+            );
+          }
+
+          // === SAME DRUG IDENTITY IN TWO COLUMN 1 LOCATIONS ===
+          const drugMember = box.members.find((member) => member.node.nodeClass === 'drug');
+          if (drugMember) {
+            const drugNode = drugMember.node;
+            const classMeta = TARGET_CLASS_COLORS.drug;
+            const compact = compactCards[drugNode.id];
+            const titleLines = wrapNodeText(box.title, 24);
+            const classLines = drugCardDetailLines(drugNode.drugClass, drugNode.site);
+            const headerTitleY = box.y + BOX_PADDING_Y + 13;
+            const classY = headerTitleY + (titleLines.length - 1) * NAME_LINE_HEIGHT + 17;
+            const extraStartY = classY + classLines.length * SECONDARY_LINE_HEIGHT;
+            const anySelected =
+              interactive &&
+              box.members.some((member) => selection?.type === 'node' && selection.id === member.nodeId);
+            const groupDimmed =
+              matchingNodeIds !== null &&
+              !box.members.some((member) => matchingNodeIds.has(member.nodeId));
+
+            return (
+              <g key={box.id} opacity={groupDimmed ? 0.25 : 1}>
+                <rect
+                  x={box.x}
+                  y={box.y}
+                  width={box.width}
+                  height={box.height}
+                  rx="10"
+                  ry="10"
+                  fill={classMeta.fillHex}
+                  stroke={anySelected ? APP_PALETTE.textPrimary : classMeta.borderHex}
+                  strokeWidth={anySelected ? 2.2 : 1.5}
+                />
+                <text
+                  x={box.x + BOX_PADDING}
+                  y={headerTitleY}
+                  fontSize="14"
+                  fontWeight="600"
+                  fill={APP_PALETTE.textPrimary}
+                >
+                  {titleLines.map((ln, idx) => (
+                    <tspan key={idx} x={box.x + BOX_PADDING} dy={idx === 0 ? 0 : NAME_LINE_HEIGHT}>
+                      {ln}
+                    </tspan>
+                  ))}
+                </text>
+                <text
+                  x={box.x + BOX_PADDING}
+                  y={classY}
+                  fontSize="11.5"
+                  fontWeight="400"
+                  fill={APP_PALETTE.textSecondary}
+                >
+                  {classLines.map((ln, idx) => (
+                    <tspan key={idx} x={box.x + BOX_PADDING} dy={idx === 0 ? 0 : SECONDARY_LINE_HEIGHT}>
+                      {ln}
+                    </tspan>
+                  ))}
+                </text>
+                {(() => {
+                  let lineOffset = 0;
+                  return (compact?.extraLines ?? []).flatMap((line, idx) => {
+                    const wrapped = wrapNodeText(line, 22);
+                    const nodes = wrapped.map((ln, wrapIdx) => (
+                      <text
+                        key={`${drugNode.id}-compact-${idx}-${wrapIdx}`}
+                        x={box.x + BOX_PADDING}
+                        y={extraStartY + (lineOffset + wrapIdx) * (SECONDARY_LINE_HEIGHT + 1)}
+                        fontSize="10.5"
+                        fontWeight="500"
+                        fill={APP_PALETTE.textSecondary}
+                      >
+                        {ln}
+                      </text>
+                    ));
+                    lineOffset += wrapped.length;
+                    return nodes;
+                  });
+                })()}
+                {box.members.map((member, idx) => {
+                  const isMemberSelected =
+                    interactive && selection?.type === 'node' && selection.id === member.nodeId;
+                  const my = box.y + member.yOffset;
+                  const sectionLines = wrapNodeText(member.sectionLabel ?? member.node.name, 22);
+                  const isLast = idx === box.members.length - 1;
+                  return (
+                    <g
+                      key={member.nodeId}
+                      data-interactive={interactive ? 'true' : undefined}
+                      data-node-id={member.nodeId}
+                      className={interactive ? 'cursor-pointer' : undefined}
+                      onClick={
+                        interactive && onSelect
+                          ? (e) => {
+                              e.stopPropagation();
+                              onSelect({ type: 'node', id: member.nodeId });
+                            }
+                          : undefined
+                      }
+                    >
+                      <line
+                        x1={box.x + 1}
+                        y1={my}
+                        x2={box.x + box.width - 1}
+                        y2={my}
+                        stroke={classMeta.borderHex}
+                        strokeOpacity="0.45"
+                        strokeWidth="1"
+                      />
+                      {isMemberSelected && (
+                        <rect
+                          x={box.x + 1.5}
+                          y={my + 1}
+                          width={box.width - 3}
+                          height={member.height - 2.5}
+                          rx={isLast ? '8' : '0'}
+                          fill="#F2A679"
+                          fillOpacity="0.22"
+                        />
+                      )}
+                      <text
+                        x={box.x + BOX_PADDING}
+                        y={my + 20}
+                        fontSize="11.5"
+                        fontWeight="500"
+                        fill={APP_PALETTE.textPrimary}
+                      >
+                        {sectionLines.map((ln, li) => (
+                          <tspan key={li} x={box.x + BOX_PADDING} dy={li === 0 ? 0 : SECONDARY_LINE_HEIGHT}>
+                            {ln}
+                          </tspan>
+                        ))}
+                      </text>
+                    </g>
+                  );
+                })}
               </g>
             );
           }
@@ -1036,7 +1199,7 @@ export function CausalGraphSvg({
           x="0"
           y="0"
           width={Math.max(856, layout.width - 104)}
-          height="142"
+          height="148"
           rx="12"
           fill="#F9F5F0"
           stroke={isPartialView ? '#E59A3C' : '#EBE3D8'}
@@ -1056,7 +1219,7 @@ export function CausalGraphSvg({
           markerEnd={`url(#${interactive ? 'pv' : 'pv-exp'}-arrow-promote)`}
         />
         <text x="154" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          Promote (促進)
+          Promote
         </text>
 
         <line
@@ -1069,7 +1232,7 @@ export function CausalGraphSvg({
           markerEnd={`url(#${interactive ? 'pv' : 'pv-exp'}-tbar-inhibit)`}
         />
         <text x="304" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          Inhibit (抑制)
+          Inhibit
         </text>
 
         <line
@@ -1082,11 +1245,11 @@ export function CausalGraphSvg({
           strokeDasharray="6 4"
         />
         <text x="446" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          Feedback (外側虛線回饋；線色仍表促進／抑制，非風險警報)
+          Feedback
         </text>
-        <circle cx="808" cy="17" r="3.2" fill={APP_PALETTE.cautionText} />
-        <text x="818" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          Limit (限制幅度)
+        <circle cx="530" cy="17" r="3.2" fill={APP_PALETTE.cautionText} />
+        <text x="540" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
+          Limit magnitude
         </text>
 
         {/* States row */}
@@ -1094,25 +1257,16 @@ export function CausalGraphSvg({
           Top-right status:
         </text>
         <text x="122" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+</text>
-        <text x="135" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>上升</text>
-        <text x="174" y="43" fontSize="11.5" fill="#6B5B4D" fontWeight="700">0</text>
-        <text x="187" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>無明顯改變</text>
-        <text x="256" y="43" fontSize="11.5" fill="#B91C1C" fontWeight="700">−</text>
-        <text x="269" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>下降</text>
-        <text x="310" y="43" fontSize="11.5" fill="#8A5311" fontWeight="700">?</text>
-        <text x="323" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          未能判定（可能因相反輸入、回饋或計算未收斂；不等於 0）
+        <text x="148" y="43" fontSize="11.5" fill="#6B5B4D" fontWeight="700">0</text>
+        <text x="174" y="43" fontSize="11.5" fill="#B91C1C" fontWeight="700">−</text>
+        <text x="200" y="43" fontSize="11.5" fill="#8A5311" fontWeight="700">?</text>
+        <text x="214" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>
+          Undetermined (possibly due to conflicting inputs, feedback, or non-convergence; does not equal 0)
         </text>
-        <text x="700" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+*</text>
-        <text x="722" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>升幅受限</text>
-        <text x="790" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+↩</text>
-        <text x="816" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>逆轉</text>
-        <text x="16" y="108" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
-          DDI:
-        </text>
-        <text x="48" y="108" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。主圖不畫代謝過程大節點。
-        </text>
+        <text x="590" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+*</text>
+        <text x="612" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>Increase limited</text>
+        <text x="680" y="43" fontSize="11.5" fill="#15803D" fontWeight="700">+↩</text>
+        <text x="706" y="43" fontSize="11" fill={APP_PALETTE.textSecondary}>Reversal</text>
 
         {/* Target class tint + border swatches row */}
         <text x="16" y="66" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
@@ -1132,6 +1286,26 @@ export function CausalGraphSvg({
             />
             <text x="16" y="10" fontSize="9.5" fill={APP_PALETTE.textSecondary}>
               {item.label.split(' ')[0]}
+            </text>
+          </g>
+        ))}
+        <text x="16" y="88" fontSize="11" fontWeight="600" fill={APP_PALETTE.textPrimary}>
+          Metabolism:
+        </text>
+        {Object.values(METABOLISM_TYPE_COLORS).map((item, idx) => (
+          <g key={item.label} transform={`translate(${108 + idx * 150}, 78)`}>
+            <rect
+              x="0"
+              y="0"
+              width="12"
+              height="12"
+              rx="3"
+              fill={item.fillHex}
+              stroke={item.hex}
+              strokeWidth="1.2"
+            />
+            <text x="16" y="10" fontSize="9.5" fill={APP_PALETTE.textSecondary}>
+              {item.label}
             </text>
           </g>
         ))}

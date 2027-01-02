@@ -212,6 +212,8 @@ export interface CausalEdge {
    * An unraised pool is not pushed below baseline. No partner drug is named.
    */
   neutralizesRaisedPool?: boolean;
+  /** Optional main-graph label. Used for Column 0 metabolism roles without changing stored verbs. */
+  displayLabel?: string;
 }
 
 export interface DrugTargetAction {
@@ -526,6 +528,8 @@ export interface LayoutNodeBox {
     node: CausalNode;
     yOffset: number;
     height: number;
+    /** Display-only location label, such as Prodrug or Active metabolite. */
+    sectionLabel?: string;
   }>;
 }
 

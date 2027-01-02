@@ -2,16 +2,19 @@ import { METABOLISM_PATHS } from '../data/metabolism';
 import { NODE_MAP } from '../data/nodes';
 import { SOURCE_MAP } from '../data/sources';
 import { DRUG_MAP } from '../data/drugs';
+import { METABOLISM_TYPE_COLORS } from '../data/constants';
 import {
   CausalEdge,
   CausalNode,
   DdiFinding,
   DrugDefinition,
+  EdgeVerb,
   InferenceOutput,
   MetabolismPath,
+  MetabolismProcessKind,
 } from '../types/pharma';
-import { comparisonLabelZh } from './metabolism';
-import { wrapNodeText } from './layout';
+import { comparisonLabelEn, displayMedicalTextEn, findingStatusLabelEn } from './ddiDisplay';
+import { assignFiveColumnIndex, wrapNodeText } from './layout';
 
 export interface CompactMetaboliteLine {
   metaboliteName: string;
@@ -25,8 +28,16 @@ export interface CompactDrugCard {
   isProdrug: boolean;
   metaboliteLines: CompactMetaboliteLine[];
   extraLines: string[];
-  ddiFindingId?: string;
-  ddiLabelZh?: string;
+}
+
+export interface CompactNodeNote {
+  extraLines: string[];
+  processKind?: MetabolismProcessKind;
+}
+
+export interface CompactNodeColor {
+  fillHex: string;
+  borderHex: string;
 }
 
 export interface DdiDetailView {
@@ -49,6 +60,22 @@ export interface CompactMainGraph {
   compactCards: Record<string, CompactDrugCard>;
   extraLineCounts: Record<string, number>;
   displayEdgeIds: string[];
+  nodeNotes: Record<string, CompactNodeNote>;
+  nodeColors: Record<string, CompactNodeColor>;
+  displayLayerByNodeId: Record<string, number>;
+  columnZeroNodeIds: string[];
+  deckPairs: Array<{ upperId: string; lowerId: string }>;
+  leftwardEdgeIds: string[];
+  displayGroups: Record<
+    string,
+    {
+      groupKey: string;
+      groupName: string;
+      groupAbbreviation?: string;
+      groupOrder: number;
+      sectionLabel: string;
+    }
+  >;
 }
 
 const METABOLISM_STEP_RULES = new Set(['activation-step', 'clearance-step']);
@@ -75,6 +102,73 @@ function outgoingTargets(
   return edges.filter((edge) => edge.from === fromId && visible.has(edge.to) && !edge.isFeedback);
 }
 
+function interactionsEnabled(inference: InferenceOutput): boolean {
+  return inference.metabolism?.includeMetabolismInteractions !== false;
+}
+
+function columnZeroIdsFromPaths(paths: MetabolismPath[]): Set<string> {
+  const ids = new Set<string>();
+  paths.forEach((path) => {
+    if (path.role === 'inducer' || path.role === 'inhibitor') {
+      ids.add(path.enzymeOrProcessId);
+      return;
+    }
+    ids.add(path.enzymeOrProcessId);
+    if (path.renalRouteId) ids.add(path.renalRouteId);
+  });
+  return ids;
+}
+
+function processKindForNode(nodeId: string, paths: MetabolismPath[]): MetabolismProcessKind | undefined {
+  const match = paths.find((path) => path.enzymeOrProcessId === nodeId || path.renalRouteId === nodeId);
+  if (!match) return undefined;
+  if (match.renalRouteId === nodeId && match.enzymeOrProcessId !== nodeId) return 'renal';
+  return match.processKind;
+}
+
+function substrateRoleLabel(path: MetabolismPath): string {
+  if (path.reactionKind === 'activation') return 'substrate · activation';
+  if (path.reactionKind === 'transport') return 'substrate · transport';
+  if (path.reactionKind === 'excretion') return 'substrate · excretion';
+  return 'substrate · clearance';
+}
+
+function substrateVerb(path: MetabolismPath): EdgeVerb {
+  if (path.reactionKind === 'activation') return 'convert';
+  if (path.reactionKind === 'transport') return 'transport';
+  return 'clear';
+}
+
+function displayEdge(args: {
+  id: string;
+  from: string;
+  to: string;
+  direction: CausalEdge['direction'];
+  verb: EdgeVerb;
+  displayLabel: string;
+  sourceId: string;
+  mechanismDetailZh: string;
+  drugId?: string;
+  drugAbbreviation?: string;
+  tissue?: string;
+}): CausalEdge {
+  return {
+    id: args.id,
+    from: args.from,
+    to: args.to,
+    direction: args.direction,
+    verb: args.verb,
+    displayLabel: args.displayLabel,
+    isFeedback: false,
+    tissue: args.tissue ?? 'Systemic',
+    sourceId: args.sourceId,
+    reviewStatus: 'unverified',
+    mechanismDetailZh: args.mechanismDetailZh,
+    drugId: args.drugId,
+    drugAbbreviation: args.drugAbbreviation,
+  };
+}
+
 /**
  * Display-only projection of the main graph.
  * Inference, stored metabolism nodes, and stored edges stay unchanged.
@@ -96,16 +190,37 @@ export function projectCompactMainGraph(args: {
     .map((id) => args.inference.edgeResults[id]?.edge)
     .filter((edge): edge is CausalEdge => Boolean(edge));
   const activePaths = selectedPaths(args.drugIds, paths);
+  const includeInteractions = interactionsEnabled(args.inference);
+  const displayPaths = activePaths.filter((path) => {
+    if (path.role === 'inhibitor' || path.role === 'inducer') return includeInteractions;
+    return true;
+  });
 
   const hidden = new Set<string>();
+  const extraVisible = new Set<string>();
+  const compactCards: Record<string, CompactDrugCard> = {};
+  const displayEdges: CausalEdge[] = [];
+  const nodeNotes: Record<string, CompactNodeNote> = {};
+  const nodeColors: Record<string, CompactNodeColor> = {};
+  const displayLayerByNodeId: Record<string, number> = {};
+  const deckPairs: Array<{ upperId: string; lowerId: string }> = [];
+  const leftwardEdgeIds: string[] = [];
+  const displayGroups: CompactMainGraph['displayGroups'] = {};
 
-  // Process / clearance / transport steps stay in data and inference, but leave the main graph.
   args.visibleNodeIds.forEach((id) => {
     if (isMetabolismStep(nodesById[id])) hidden.add(id);
   });
 
-  const compactCards: Record<string, CompactDrugCard> = {};
-  const displayEdges: CausalEdge[] = [];
+  const columnZeroCandidates = columnZeroIdsFromPaths(displayPaths);
+  columnZeroCandidates.forEach((id) => {
+    if (visible.has(id) || args.inference.activeNodeIds.includes(id)) extraVisible.add(id);
+  });
+
+  const addDisplayEdge = (edge: CausalEdge, leftward = false) => {
+    if (displayEdges.some((item) => item.id === edge.id)) return;
+    displayEdges.push(edge);
+    if (leftward) leftwardEdgeIds.push(edge.id);
+  };
 
   activePaths.forEach((path) => {
     if (!path.isProdrug) return;
@@ -118,14 +233,33 @@ export function projectCompactMainGraph(args: {
     if (path.exposureNodeId && visible.has(path.exposureNodeId)) hidden.add(path.exposureNodeId);
 
     const metaboliteLines: CompactMetaboliteLine[] = [];
-    activeMetabolites.forEach((metabolite) => {
+    const activeEdges = args.inference.activeEdgeIds
+      .map((id) => args.inference.edgeResults[id]?.edge)
+      .filter((edge): edge is CausalEdge => Boolean(edge));
+
+    const drugName = drugs[path.drugId]?.name ?? path.drugId;
+    const drugAbbreviation = drugs[path.drugId]?.abbreviation;
+    displayGroups[drugNodeId] = {
+      groupKey: `drug-identity:${path.drugId}`,
+      groupName: drugName,
+      groupAbbreviation: drugAbbreviation,
+      groupOrder: 0,
+      sectionLabel: 'Prodrug',
+    };
+
+    activeMetabolites.forEach((metabolite, metaboliteIndex) => {
       const metaboliteId = metabolite.nodeId!;
-      if (visible.has(metaboliteId)) hidden.add(metaboliteId);
-      const activeEdges = args.inference.activeEdgeIds
-        .map((id) => args.inference.edgeResults[id]?.edge)
-        .filter((edge): edge is CausalEdge => Boolean(edge));
+      extraVisible.add(metaboliteId);
+      hidden.delete(metaboliteId);
+      displayGroups[metaboliteId] = {
+        groupKey: `drug-identity:${path.drugId}`,
+        groupName: drugName,
+        groupAbbreviation: drugAbbreviation,
+        groupOrder: metaboliteIndex + 1,
+        sectionLabel: activeMetabolites.length === 1 ? 'Active metabolite' : metabolite.name,
+      };
       const targetEdges = outgoingTargets(metaboliteId, activeEdges, visible)
-        .filter((edge) => !hidden.has(edge.to) && !isMetabolismStep(nodesById[edge.to]));
+        .filter((edge) => !isMetabolismStep(nodesById[edge.to]));
       const targetNodeIds = Array.from(new Set(targetEdges.map((edge) => edge.to)));
       metaboliteLines.push({
         metaboliteName: metabolite.name,
@@ -133,121 +267,198 @@ export function projectCompactMainGraph(args: {
         targetNodeIds,
         targetNames: targetNodeIds.map((id) => nodeName(id, nodesById, drugs)),
       });
-
-      targetEdges.forEach((edge) => {
-        const displayId = `display-edge:${path.drugId}:${metaboliteId}:${edge.to}:${edge.id}`;
-        if (displayEdges.some((item) => item.id === displayId)) return;
-        displayEdges.push({
-          id: displayId,
-          from: drugNodeId,
-          to: edge.to,
-          direction: edge.direction,
-          verb: edge.verb,
-          isFeedback: false,
-          tissue: edge.tissue,
-          sourceId: edge.sourceId,
-          reviewStatus: edge.reviewStatus,
-          mechanismDetailZh: `${drugs[path.drugId]?.name ?? path.drugId} 前藥經活化後，由 ${metabolite.name} 作用於 ${nodeName(edge.to, nodesById, drugs)}。主圖精簡顯示此段，推論仍走活性代謝物。`,
-          drugId: path.drugId,
-          drugAbbreviation: drugs[path.drugId]?.abbreviation,
-        });
-      });
+      deckPairs.push({ upperId: drugNodeId, lowerId: metaboliteId });
     });
 
-    const finding = args.inference.metabolism?.findings.find(
-      (item) => item.affectedDrugId === path.drugId && (item.enteredMainGraph || item.status === 'recorded' || item.status === 'unconfirmed'),
-    );
     const extraLines: string[] = [];
-    if (metaboliteLines.length === 1) {
-      extraLines.push('前藥 → 活性代謝物');
-      const targetLabels = metaboliteLines[0].targetNodeIds.map(
-        (id) => nodesById[id]?.abbreviation ?? nodeName(id, nodesById, drugs),
-      );
-      if (targetLabels.length > 0) extraLines.push(`→ ${targetLabels.join('、')}`);
-    } else {
-      metaboliteLines.forEach((line) => {
-        extraLines.push(`前藥 → ${line.metaboliteName}`);
-        const targetLabels = line.targetNodeIds.map(
-          (id) => nodesById[id]?.abbreviation ?? nodeName(id, nodesById, drugs),
-        );
-        if (targetLabels.length > 0) extraLines.push(`→ ${targetLabels.join('、')}`);
-      });
-    }
-
-    let ddiFindingId: string | undefined;
-    let ddiLabelZh: string | undefined;
-    if (finding && args.inference.metabolism?.includeMetabolismInteractions !== false) {
-      ddiFindingId = finding.id;
-      const marker = finding.comparisonLabelZh;
-      ddiLabelZh = `DDI ${marker}`;
-      extraLines.push(ddiLabelZh);
-      if (finding.comparison === 'weaker') {
-        extraLines.push('活性代謝物較單用時減少');
-      } else if (finding.comparison === 'stronger') {
-        extraLines.push('活性代謝物較單用時增加');
-      }
-      extraLines.push('比較：單用，非基線 +／−');
-    }
 
     compactCards[drugNodeId] = {
       drugId: path.drugId,
       isProdrug: true,
       metaboliteLines,
       extraLines,
-      ddiFindingId,
-      ddiLabelZh,
     };
   });
 
-  // Hide a substrate-only enzyme on the main graph when no selected drug directly inhibits or induces it.
-  const perpetratorEnzymes = new Set(
-    activePaths
-      .filter((path) => path.role === 'inhibitor' || path.role === 'inducer')
-      .map((path) => path.enzymeOrProcessId),
-  );
-  activePaths
-    .filter((path) => path.role === 'substrate')
-    .forEach((path) => {
-      if (perpetratorEnzymes.has(path.enzymeOrProcessId)) return;
-      const enzymeId = path.enzymeOrProcessId;
-      if (!visible.has(enzymeId) || hidden.has(enzymeId)) return;
-      const selectedDrugActsOnEnzyme = args.drugIds.some((drugId) =>
-        (drugs[drugId]?.actions ?? []).some((action) => action.targetNodeId === enzymeId),
-      );
-      if (!selectedDrugActsOnEnzyme) hidden.add(enzymeId);
-    });
-
-  // Parent-exposure bookkeeping nodes stay hidden when the drug already has a non-metabolism path on the main graph.
-  activePaths.forEach((path) => {
+  displayPaths.forEach((path) => {
     path.metabolites.forEach((item) => {
-      if (item.nodeId && visible.has(item.nodeId)) hidden.add(item.nodeId);
+      if (!item.nodeId) return;
+      if (item.activity === 'active' && path.isProdrug) return;
+      if (visible.has(item.nodeId) || extraVisible.has(item.nodeId)) hidden.add(item.nodeId);
     });
   });
 
-  activePaths.forEach((path) => {
-    if (path.isProdrug) return;
-    const exposureId = path.exposureNodeId;
-    if (!exposureId || !visible.has(exposureId)) return;
-    const drug = drugs[path.drugId];
-    const hasOwnPharmacologicTarget = (drug?.actions ?? []).some((action) => {
+  const hasOwnPharmacologicTarget = (drug: DrugDefinition | undefined, exposureId: string | undefined): boolean => {
+    return (drug?.actions ?? []).some((action) => {
       const target = nodesById[action.targetNodeId];
       if (!target) return false;
-      if (action.targetNodeId === exposureId) return false;
+      if (exposureId && action.targetNodeId === exposureId) return false;
       if (isMetabolismStep(target)) return false;
-      if (path.enzymeOrProcessId === action.targetNodeId) return false;
-      return visible.has(action.targetNodeId);
+      if (columnZeroCandidates.has(action.targetNodeId)) return false;
+      return visible.has(action.targetNodeId) || args.inference.activeNodeIds.includes(action.targetNodeId);
     });
-    if (hasOwnPharmacologicTarget) hidden.add(exposureId);
+  };
+
+  args.drugIds.forEach((drugId) => {
+    const drugNodeId = `drug:${drugId}`;
+    if (!visible.has(drugNodeId)) return;
+    const drugPaths = displayPaths.filter((path) => path.drugId === drugId);
+    if (drugPaths.length === 0) return;
+
+    drugPaths.forEach((path) => {
+      const fromId = drugNodeId;
+      const toId = path.enzymeOrProcessId;
+      if (!columnZeroCandidates.has(toId)) return;
+      const label = path.role === 'inhibitor' ? 'inhibit' : path.role === 'inducer' ? 'induce' : substrateRoleLabel(path);
+      const verb: EdgeVerb = path.role === 'inhibitor' ? 'inhibit' : path.role === 'inducer' ? 'modulate' : substrateVerb(path);
+      const direction: CausalEdge['direction'] =
+        path.role === 'inhibitor' ? 'inhibit' : path.role === 'inducer' ? 'promote' : 'promote';
+      addDisplayEdge(
+        displayEdge({
+          id: `display-edge:${path.id}:left`,
+          from: fromId,
+          to: toId,
+          direction,
+          verb,
+          displayLabel: label,
+          sourceId: path.sourceId,
+          drugId,
+          drugAbbreviation: drugs[drugId]?.abbreviation,
+          tissue: nodesById[toId]?.site ?? 'Systemic',
+          mechanismDetailZh:
+            path.role === 'inhibitor'
+              ? `${drugs[drugId]?.name ?? drugId} inhibits ${nodeName(toId, nodesById, drugs)}. This line is display only and does not add an inference edge.`
+              : path.role === 'inducer'
+                ? `${drugs[drugId]?.name ?? drugId} induces ${nodeName(toId, nodesById, drugs)}. This line is display only and does not add an inference edge.`
+                : `${drugs[drugId]?.name ?? drugId} is a substrate for ${label.replace('substrate · ', '')} at ${nodeName(toId, nodesById, drugs)}. This line is display only and does not add an inference edge.`,
+        }),
+        true,
+      );
+
+      if (path.role === 'substrate' && path.isProdrug) {
+        path.metabolites
+          .filter((item) => item.activity === 'active' && item.nodeId)
+          .forEach((metabolite) => {
+            addDisplayEdge(
+              displayEdge({
+                id: `display-edge:${path.id}:return:${metabolite.nodeId}`,
+                from: toId,
+                to: metabolite.nodeId!,
+                direction: 'promote',
+                verb: 'convert',
+                displayLabel: 'activation product',
+                sourceId: path.sourceId,
+                tissue: nodesById[toId]?.site ?? 'Liver',
+                mechanismDetailZh: `${nodeName(toId, nodesById, drugs)} activates the ${drugs[drugId]?.name ?? drugId} prodrug. The product returns to the lower section of column 1. The active metabolite does not act on this enzyme.`,
+              }),
+            );
+          });
+      }
+
+      if (path.role === 'substrate' && path.renalRouteId && path.renalRouteId !== path.enzymeOrProcessId) {
+        addDisplayEdge(
+          displayEdge({
+            id: `display-edge:${path.id}:renal`,
+            from: path.enzymeOrProcessId,
+            to: path.renalRouteId,
+            direction: 'promote',
+            verb: 'clear',
+            displayLabel: 'then excreted',
+            sourceId: path.sourceId,
+            tissue: nodesById[path.renalRouteId]?.site ?? 'Kidney',
+            mechanismDetailZh: `Products of ${nodeName(path.enzymeOrProcessId, nodesById, drugs)} may then be excreted through ${nodeName(path.renalRouteId, nodesById, drugs)}.`,
+          }),
+        );
+      }
+    });
+
+    const exposureId = drugPaths.find((path) => path.exposureNodeId)?.exposureNodeId;
+    const drug = drugs[drugId];
+    const ownPd = hasOwnPharmacologicTarget(drug, exposureId);
+    if (exposureId && (visible.has(exposureId) || args.inference.activeNodeIds.includes(exposureId))) {
+      if (ownPd || drugPaths.some((path) => path.isProdrug)) {
+        hidden.add(exposureId);
+      } else {
+        hidden.add(exposureId);
+        const state = args.inference.nodeResults[exposureId]?.state;
+        const card = compactCards[drugNodeId] ?? {
+          drugId,
+          isProdrug: false,
+          metaboliteLines: [],
+          extraLines: [],
+        };
+        card.extraLines.push(state ? `Parent exposure ${state}` : 'Parent exposure');
+        compactCards[drugNodeId] = card;
+      }
+    }
   });
 
-  const visibleNodeIds = args.visibleNodeIds.filter((id) => !hidden.has(id));
+  const columnZeroNodeIds = Array.from(columnZeroCandidates).filter(
+    (id) => (visible.has(id) || extraVisible.has(id)) && !hidden.has(id) && nodesById[id],
+  );
+  const hasColumnZero = columnZeroNodeIds.length > 0;
+
+  columnZeroNodeIds.forEach((id) => {
+    nodeNotes[id] = {
+      extraLines: [],
+      processKind: processKindForNode(id, displayPaths),
+    };
+    const kind = nodeNotes[id].processKind;
+    if (kind) {
+      nodeColors[id] = {
+        fillHex: METABOLISM_TYPE_COLORS[kind].fillHex,
+        borderHex: METABOLISM_TYPE_COLORS[kind].borderHex,
+      };
+    }
+  });
+
+  const keptBase = args.visibleNodeIds.filter((id) => !hidden.has(id));
+  const visibleNodeIds = Array.from(new Set([...keptBase, ...columnZeroNodeIds, ...extraVisible])).filter(
+    (id) => !hidden.has(id) && (nodesById[id] || id.startsWith('drug:') || drugs[id]),
+  );
+  extraVisible.forEach((id) => {
+    if (!visibleNodeIds.includes(id) && !hidden.has(id) && (nodesById[id] || args.inference.nodeResults[id])) {
+      visibleNodeIds.push(id);
+    }
+  });
+
+  visibleNodeIds.forEach((id) => {
+    if (!hasColumnZero) return;
+    if (columnZeroNodeIds.includes(id)) {
+      displayLayerByNodeId[id] = 0;
+      return;
+    }
+    if (id.startsWith('drug:') || deckPairs.some((pair) => pair.lowerId === id)) {
+      displayLayerByNodeId[id] = 1;
+      return;
+    }
+    const node = nodesById[id];
+    if (!node) return;
+    displayLayerByNodeId[id] = assignFiveColumnIndex(node) + 1;
+  });
+
   const kept = new Set(visibleNodeIds);
-  const keptEdges = visibleEdges.filter((edge) => kept.has(edge.from) && kept.has(edge.to));
-  const compactVisibleEdges = [...keptEdges, ...displayEdges.filter((edge) => kept.has(edge.from) && kept.has(edge.to))];
+  const keptEdges = visibleEdges.filter((edge) => {
+    if (!kept.has(edge.from) || !kept.has(edge.to)) return false;
+    if (columnZeroNodeIds.includes(edge.to) && edge.from.startsWith('drug:')) return false;
+    if (columnZeroNodeIds.includes(edge.from) && isMetabolismStep(nodesById[edge.to])) return false;
+    if (isMetabolismStep(nodesById[edge.from]) || isMetabolismStep(nodesById[edge.to])) return false;
+    return true;
+  });
+  const compactVisibleEdges = [
+    ...keptEdges,
+    ...displayEdges.filter((edge) => kept.has(edge.from) && kept.has(edge.to)),
+  ];
 
   const extraLineCounts: Record<string, number> = {};
   Object.entries(compactCards).forEach(([nodeId, card]) => {
     extraLineCounts[nodeId] = card.extraLines.reduce(
+      (sum, line) => sum + wrapNodeText(line, 22).length,
+      0,
+    );
+  });
+  Object.entries(nodeNotes).forEach(([nodeId, note]) => {
+    extraLineCounts[nodeId] = (extraLineCounts[nodeId] ?? 0) + note.extraLines.reduce(
       (sum, line) => sum + wrapNodeText(line, 22).length,
       0,
     );
@@ -260,6 +471,13 @@ export function projectCompactMainGraph(args: {
     compactCards,
     extraLineCounts,
     displayEdgeIds: displayEdges.map((edge) => edge.id),
+    nodeNotes,
+    nodeColors,
+    displayLayerByNodeId,
+    columnZeroNodeIds,
+    deckPairs,
+    leftwardEdgeIds: leftwardEdgeIds.filter((id) => compactVisibleEdges.some((edge) => edge.id === id)),
+    displayGroups,
   };
 }
 
@@ -273,74 +491,26 @@ export function buildDdiDetailView(
   },
 ): DdiDetailView {
   const drugs = args.drugsCatalog ?? DRUG_MAP;
-  const nodesById = args.nodesById ?? NODE_MAP;
-  const paths = args.paths ?? METABOLISM_PATHS;
   const perpetrator = drugs[finding.perpetratorDrugId];
   const affected = drugs[finding.affectedDrugId];
-  const enzymeName = nodeName(finding.enzymeOrProcessId, nodesById, drugs);
-  const perpetratorPath = paths.find(
-    (path) =>
-      path.drugId === finding.perpetratorDrugId &&
-      path.enzymeOrProcessId === finding.enzymeOrProcessId &&
-      (path.role === 'inhibitor' || path.role === 'inducer'),
-  );
-  const substratePath = paths.find(
-    (path) =>
-      path.drugId === finding.affectedDrugId &&
-      path.enzymeOrProcessId === finding.enzymeOrProcessId &&
-      path.role === 'substrate',
-  );
 
+  // The graph already shows the inhibition or induction line and the affected drug card.
+  // Keep only source, limits, conditions, and uncertainty that the graph does not show.
   const mechanismStepsZh: string[] = [];
-  if (perpetratorPath?.role === 'inhibitor') {
-    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} 抑制 ${enzymeName}`);
-  } else if (perpetratorPath?.role === 'inducer') {
-    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} 誘導 ${enzymeName}`);
-  } else {
-    mechanismStepsZh.push(finding.mechanismZh);
-  }
-
-  if (substratePath?.reactionKind === 'activation') {
-    if (finding.comparison === 'weaker' || finding.effectOnExposure === 'decrease') {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} 活化減少`);
-      mechanismStepsZh.push('→ 活性代謝物生成減少');
-    } else if (finding.comparison === 'stronger' || finding.effectOnExposure === 'increase') {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} 活化增加`);
-      mechanismStepsZh.push('→ 活性代謝物生成增加');
-    } else {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} 活化改變未能判定`);
-    }
-  } else if (substratePath) {
-    mechanismStepsZh.push(`→ 受影響實體：${finding.affectedEntity === 'parent' ? '原藥' : finding.affectedEntity ?? '未標明'}`);
-  }
-
   const processNotesZh: string[] = [];
-  if (substratePath?.stepNodeId) {
-    processNotesZh.push(`過程節點（只在此詳細說明出現）：${nodeName(substratePath.stepNodeId, nodesById, drugs)}`);
-  }
-  paths
-    .filter((path) => path.drugId === finding.perpetratorDrugId && path.stepNodeId)
-    .forEach((path) => {
-      processNotesZh.push(`作用藥自身過程：${nodeName(path.stepNodeId!, nodesById, drugs)}`);
-    });
-  if (substratePath?.metabolites.some((item) => item.activity === 'active')) {
-    substratePath.metabolites
-      .filter((item) => item.activity === 'active')
-      .forEach((item) => {
-        processNotesZh.push(`活性代謝物：${item.name}${item.nodeId ? `（${nodeName(item.nodeId, nodesById, drugs)}）` : ''}`);
-      });
-  }
 
   return {
     findingId: finding.id,
-    titleZh: `${finding.status === 'recorded' ? '已記錄交互' : finding.status === 'unconfirmed' ? '未確認' : '未記錄'} · ${finding.comparisonLabelZh}`,
+    titleZh: findingStatusLabelEn(finding.status),
     mechanismStepsZh,
     processNotesZh,
-    comparisonBaselineZh: `DDI「${comparisonLabelZh(finding.comparison)}」是相對不含 ${perpetrator?.name ?? finding.perpetratorDrugId}、也就是相對 ${affected?.name ?? finding.affectedDrugId} 單用或去掉作用藥後的比較。主圖 +／− 仍是相對所選情境基線。抑制變弱不是轉為促進，也不是逆轉。`,
+    comparisonBaselineZh: `DDI “${comparisonLabelEn(finding.comparison)}” is a comparison without ${perpetrator?.name ?? finding.perpetratorDrugId}, that is, against ${affected?.name ?? finding.affectedDrugId} alone or after removing the perpetrator drug. Main-graph +/− remains relative to the selected baseline. A weaker inhibition is not a change to promotion, and it is not reversal.`,
     sourceTitles: finding.sourceIds.map((id) => SOURCE_MAP[id]?.title ?? id),
-    uncertaintyZh: finding.uncertaintyZh ?? finding.unjudgedReasonZh,
-    limitsZh: finding.limitsZh,
-    conditionsZh: finding.conditionsZh,
+    uncertaintyZh: finding.uncertaintyZh || finding.unjudgedReasonZh
+      ? displayMedicalTextEn(finding.uncertaintyZh ?? finding.unjudgedReasonZh ?? '')
+      : undefined,
+    limitsZh: finding.limitsZh ? displayMedicalTextEn(finding.limitsZh) : undefined,
+    conditionsZh: finding.conditionsZh ? displayMedicalTextEn(finding.conditionsZh) : undefined,
     enteredMainGraph: finding.enteredMainGraph,
   };
 }

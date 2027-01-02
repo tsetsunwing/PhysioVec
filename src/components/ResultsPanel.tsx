@@ -14,6 +14,8 @@ interface ResultsPanelProps {
   onToggleNodeVisibility: (nodeId: string, currentStatus: NodeVisibilityReason) => void;
   onToggleIsolateBranch: (nodeId: string) => void;
   onResetVisibility: () => void;
+  hiddenCompactNodeIds?: string[];
+  graphVisibleNodeIds?: string[];
 }
 
 function stateBadgeClass(state: QualitativeState): string {
@@ -26,7 +28,7 @@ function stateBadgeClass(state: QualitativeState): string {
 function hideReasonLabel(status: NodeVisibilityReason): string | null {
   if (status === 'manual-hidden') return '已隱藏';
   if (status === 'upstream-hidden') return '隨上游自動隱藏';
-  if (status === 'outside-branch') return '非目前分支';
+  if (status === 'outside-branch') return 'Not the current branch';
   return null;
 }
 
@@ -39,6 +41,8 @@ export function ResultsPanel({
   onToggleNodeVisibility,
   onToggleIsolateBranch,
   onResetVisibility,
+  hiddenCompactNodeIds = [],
+  graphVisibleNodeIds = [],
 }: ResultsPanelProps) {
   const { isFiltered, isIsolated, validIsolatedIds, nodeStatusMap, hiddenNodeCount } =
     visibilityResult;
@@ -70,11 +74,16 @@ export function ResultsPanel({
   }> = [];
 
   // ALWAYS list every active physiology measure and clinical endpoint from the FULL unfiltered inference
+  const compactHidden = new Set(hiddenCompactNodeIds);
+  const graphVisible = new Set(graphVisibleNodeIds);
   inference.activeNodeIds.forEach((id) => {
     const def = resolveNodeDefinition(id);
     const res = inference.nodeResults[id];
     if (!def || !res || def.nodeClass === 'drug') return;
+    if (compactHidden.has(id)) return;
     const status = nodeStatusMap[id] ?? 'visible';
+    // Physiology already drawn on the graph does not need a second list row.
+    if (def.kind === 'physiology' && graphVisible.has(id) && status === 'visible') return;
     const evidenceLabelZh = getDerivedEvidenceLabelZh(
       def.reviewStatus,
       res.hasUnverifiedInputDependency,
@@ -209,7 +218,7 @@ export function ResultsPanel({
               )}
               {row.hasContext && (
                 <span className="text-[9.5px] text-[#8A5311]">
-                  ·情境敏感
+                  Context-sensitive
                 </span>
               )}
               {reasonText && (
@@ -252,17 +261,17 @@ export function ResultsPanel({
             onClick={() => onSelectNode(row.id)}
             aria-label={
               row.state === 'undetermined'
-                ? `Inspect ${row.name} (? — 未能判定，點擊查看原因)`
+                ? `Inspect ${row.name} (? — unable to determine, click to view reason)`
                 : row.limitedChange
-                  ? `Inspect ${row.name} (${displaySymbol} — 升幅受限，點擊查看原因)`
+                  ? `Inspect ${row.name} (${displaySymbol} — increase limited, click to view reason)`
                   : `Inspect ${row.name} (${row.state})`
             }
             title={
               row.state === 'undetermined'
-                ? '未能判定（點擊檢視推導依據）'
+                ? 'Undetermined (click to view derivation basis)'
                 : row.limitedChange
-                  ? `推導結果：${displaySymbol}（方向仍在，但升幅或降幅受限；點擊檢視推導依據）`
-                  : `推導結果：${row.state}（點擊檢視推導依據）`
+                  ? `Derived result: ${displaySymbol} (direction remains, but the increase or decrease is limited; click to view the basis)`
+                  : `Derivation result: ${row.state} (Click to view derivation basis)`
             }
             className={`inline-flex min-w-[24px] h-[22px] items-center justify-center rounded-[6px] border px-1.5 font-mono-tabular text-xs font-semibold shadow-2xs hover:scale-105 transition-transform ${
               row.limitedChange ? 'min-w-[32px]' : ''
@@ -280,7 +289,7 @@ export function ResultsPanel({
   return (
     <aside
       aria-label="Derived qualitative results"
-      className="flex w-full min-h-[280px] flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden xl:min-h-[72%]"
+      className="flex h-full min-h-[520px] w-full flex-1 flex-col overflow-hidden rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs"
     >
       {/* Header */}
       <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5 bg-[#FAF6F0]/60">
@@ -297,14 +306,13 @@ export function ResultsPanel({
           )}
         </div>
         <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
-          點擊狀態標籤查看依據 · 點準星可僅顯示此分支
+          Click a state badge to view the evidence. Use the crosshair to show only that branch.
         </p>
-        <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
-          {inference.calculationMode === 'primary'
-            ? '主路徑：不含回饋，並非包含回饋的合計結果。'
-            : '完整結果：計入模型中啟用的回饋。'}
-          {sharedEvidenceLabel ? ` ${sharedEvidenceLabel}` : ''}
-        </p>
+        {sharedEvidenceLabel && (
+          <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
+            {sharedEvidenceLabel}
+          </p>
+        )}
       </div>
 
       {/* Partial View Status Banner (Compact) */}
@@ -351,7 +359,7 @@ export function ResultsPanel({
         {/* Section 1: Clinical Endpoints */}
         <section
           aria-label="Clinical endpoints"
-          className="flex flex-1 min-h-0 flex-col border-b border-[#EBE3D8]"
+          className="flex min-h-[280px] flex-1 flex-col border-b border-[#EBE3D8]"
         >
           <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1 border-b border-[#EBE3D8]/60">
             <h3 className="text-xs font-semibold text-[#2B2118]">Clinical Endpoints</h3>
@@ -362,19 +370,22 @@ export function ResultsPanel({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
+          <div
+            data-testid="results-endpoint-list"
+            className="min-h-[220px] flex-1 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]"
+          >
             {endpointRows.length === 0 ? (
-              <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之臨床終點。</p>
+              <p className="py-2 text-xs text-[#6B5B4D]">No active clinical endpoint.</p>
             ) : (
               endpointRows.map(renderRow)
             )}
           </div>
         </section>
 
-        {/* Section 2: Physiology */}
+        {/* Section 2: Physiology. An empty list stays short so endpoints keep several visible rows. */}
         <section
           aria-label="Physiology variables"
-          className="flex flex-1 min-h-0 flex-col"
+          className={`flex flex-col ${physiologyRows.length === 0 ? 'shrink-0' : 'max-h-[32%] min-h-0'}`}
         >
           <div className="shrink-0 flex items-center justify-between bg-[#FAF6F0]/80 px-4 py-1 border-b border-[#EBE3D8]/60">
             <h3 className="text-xs font-semibold text-[#2B2118]">Physiology</h3>
@@ -385,9 +396,13 @@ export function ResultsPanel({
             </span>
           </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
+          <div
+            className={`px-4 py-2 pv-scroll divide-y divide-[#F1EBE2] ${
+              physiologyRows.length === 0 ? '' : 'min-h-0 overflow-y-auto'
+            }`}
+          >
             {physiologyRows.length === 0 ? (
-              <p className="py-2 text-xs text-[#6B5B4D]">尚無啟用之生理量節點。</p>
+              <p className="py-2 text-xs text-[#6B5B4D]">No physiology beyond the graph.</p>
             ) : (
               physiologyRows.map(renderRow)
             )}

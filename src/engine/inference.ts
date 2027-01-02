@@ -265,13 +265,13 @@ function resolveNodeStateCore(
   const uncertaintyReasonsZh: string[] = [];
 
   if (hasOscillation) {
-    const reason = '回饋循環於迭代停止條件內出現正負震盪（混合反應），停止並標示 ?。';
+    const reason = 'Positive and negative oscillations occurred within feedback calculation iteration stop conditions (mixed response); stopped and marked as ?.';
     return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
   }
 
   if (unconvergedLimitReached) {
-    const capText = maxFeedbackIterUsed ? `（${maxFeedbackIterUsed} 次）` : '';
-    const reason = `回饋計算達最大迭代上限${capText}仍未收斂，停止並將受影響結果標示為 ?。`;
+    const capText = maxFeedbackIterUsed ? ` (${maxFeedbackIterUsed} iterations)` : '';
+    const reason = `Feedback calculation reached the maximum iteration cap${capText} without convergence; stopped and marked affected results as ?.`;
     return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
   }
 
@@ -282,7 +282,7 @@ function resolveNodeStateCore(
   if (active.length === 0) {
     return {
       state: '0',
-      reasonZh: '本次藥物組合無活性輸入路徑抵達此節點。',
+      reasonZh: 'No active drug combination input pathway reaches this node.',
       uncertaintyReasonsZh: [],
     };
   }
@@ -299,13 +299,13 @@ function resolveNodeStateCore(
       const substrateRaised = substrateInputs.some((c) => c.impliedEffect === '+');
       const substrateUndetermined = substrateInputs.some((c) => c.impliedEffect === 'undetermined');
       if (substrateUndetermined || (substrateRaised && enzymeUndetermined) || (enzymePos && enzymeNeg)) {
-        const reason = '活化步驟的底物或酶輸入未能判定，停止並標示 ?。';
+        const reason = 'Substrate or enzyme input for activation step could not be determined; stopped and marked with ?.';
         return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
       }
       if (!substrateRaised) {
         return {
           state: '0',
-          reasonZh: '前藥或底物量未相對基線上升，活化步驟不改變。',
+          reasonZh: 'Activation step unchanged when prodrug or substrate amount does not increase relative to baseline.',
           uncertaintyReasonsZh: [],
         };
       }
@@ -313,33 +313,33 @@ function resolveNodeStateCore(
         state: '+',
         reasonZh:
           enzymeNeg
-            ? '底物量上升，活化步驟相對未給藥基線仍上升。酶活性下降只作交互比較，不把活化寫成低於基線，也不把後續抑制作用寫成逆轉。'
-            : '底物量上升且酶步驟可進行，活化步驟相對基線上升。',
+            ? 'Substrate level increases, and the activation step remains increased relative to the undosed baseline. Decreased enzyme activity is used only for interaction comparison; activation is not described as lower than baseline, and subsequent inhibition is not described as reversal.'
+            : 'Substrate level increases and the enzymatic step can proceed, resulting in an activation step relative to baseline.',
         uncertaintyReasonsZh: [],
       };
     }
 
     if (enzymeUndetermined || (enzymePos && enzymeNeg)) {
-      const reason = '清除或轉運步驟的酶或轉運體輸入未能判定，停止並標示 ?。';
+      const reason = 'Enzyme or transporter input for clearance or transport steps cannot be determined; stop and mark with ?.';
       return { state: 'undetermined', reasonZh: reason, uncertaintyReasonsZh: [reason] };
     }
     if (enzymeNeg) {
       return {
         state: '−',
-        reasonZh: '酶或轉運體相對基線下降，清除或轉運步驟下降。',
+        reasonZh: 'Enzyme or transporter decreased relative to baseline, clearance or transport step decreased.',
         uncertaintyReasonsZh: [],
       };
     }
     if (enzymePos) {
       return {
         state: '+',
-        reasonZh: '酶或轉運體相對基線上升，清除或轉運步驟上升。',
+        reasonZh: 'Enzyme or transporter increased relative to baseline, clearance or transport step increased.',
         uncertaintyReasonsZh: [],
       };
     }
     return {
       state: '0',
-      reasonZh: '酶或轉運體相對基線無明顯改變，清除或轉運步驟維持基線。底物出現本身不把此步驟推離基線。',
+      reasonZh: 'Enzyme or transporter unchanged relative to baseline, clearance or transport step maintains baseline. The substrate itself does not drive this step away from baseline.',
       uncertaintyReasonsZh: [],
     };
   }
@@ -348,7 +348,7 @@ function resolveNodeStateCore(
   if (nonZero.length === 0) {
     return {
       state: '0',
-      reasonZh: '所有已建模的輸入訊號目前皆為 0（無明顯變化）。',
+      reasonZh: 'All modeled input signals are currently 0 (no significant change).',
       uncertaintyReasonsZh: [],
     };
   }
@@ -368,7 +368,7 @@ function resolveNodeStateCore(
       return {
         state: '−',
         reasonZh:
-          '同一酶反應中之關鍵酶（如 ACE）活性下降，雖然回饋解除令受質（如 Ang I）累積上升，但不代表產物增加；依酶限速定性規則推導為 −。',
+          'In the same enzymatic reaction, decreased activity of a key enzyme (e.g., ACE) causes substrate (e.g., Ang I) accumulation due to released feedback, but does not imply increased product; deduced as − according to the enzyme rate-limiting qualitative rule.',
         uncertaintyReasonsZh: [],
       };
     }
@@ -388,7 +388,7 @@ function resolveNodeStateCore(
       if (allNonMatchingAreReflexDriven) {
         return {
           state: ffState,
-          reasonZh: `主要路徑推導為 ${ffState}；動脈壓力反射帶來之補償性回饋輸入（${nonMatching.map((c) => c.fromNodeLabel).join('、')}）屬負回饋緩衝，定性方向維持 ${ffState}（實際幅度可能被部分抵消）。`,
+          reasonZh: `The primary path derives ${ffState}. Compensatory baroreflex feedback from ${nonMatching.map((c) => c.fromNodeLabel).join(', ')} buffers the change. The qualitative direction remains ${ffState}, and the magnitude may be partly offset.`,
           uncertaintyReasonsZh: [],
         };
       }
@@ -410,7 +410,7 @@ function resolveNodeStateCore(
       return {
         state: '+',
         reasonZh:
-          '交感神經透過腎臟 β1 促進 Renin 釋放（+）；下游 AT1 經短環負回饋（AT1 ⊣ Renin）緩衝升幅，定性方向維持 +。',
+          'Sympathics promote renal renin release via β1 (+); downstream AT1 buffers the increase via a short-loop negative feedback (AT1 ⊣ Renin), maintaining a qualitative direction of +.',
         uncertaintyReasonsZh: [],
       };
     }
@@ -442,11 +442,11 @@ function resolveNodeStateCore(
         (c) => c.impliedEffect === (hasNegVsFeedback ? '+' : '−'),
       );
       const mainReason = hasKnownOpposingFeedback
-        ? `混合反應：直接藥物作用（${directLabels}）方向為 ${directDir}，同時存在回饋輸入（${fbSummary}），兩者方向衝突，故合計狀態標示為 ?。`
-        : `直接藥物作用（${directLabels}）方向為 ${directDir}，但回饋輸入（${fbSummary}）未能確定，故合計狀態標示為 ?；這不代表已證實方向衝突。`;
+        ? `Mixed response: direct drug action (${directLabels}) direction is ${directDir}, with concurrent feedback input (${fbSummary}); since directions conflict, combined state is marked as ?.`
+        : `Direct drug action (${directLabels}) direction is ${directDir}, but feedback input (${fbSummary}) is undetermined, so the combined status is marked as ?; this does not indicate confirmed directional conflict.`;
       const extraReasons = explicitUndet
         .filter((c) => !feedbackInputs.some((fb) => fb.edgeId === c.edgeId) || Boolean(c.reasonZh))
-        .map((c) => c.reasonZh || `上游 ${c.fromNodeLabel} 為混合反應（?）。`);
+        .map((c) => c.reasonZh || `Upstream ${c.fromNodeLabel} is a mixed response (?).`);
       const allReasons = Array.from(new Set([mainReason, ...extraReasons]));
       return {
         state: 'undetermined',
@@ -457,7 +457,7 @@ function resolveNodeStateCore(
   }
 
   const undetReasons = explicitUndet.map(
-    (c) => c.reasonZh || `上游 ${c.fromNodeLabel} 狀態或關係為混合反應（?）。`,
+    (c) => c.reasonZh || `Upstream ${c.fromNodeLabel} status or relationship is a mixed response (?).`,
   );
 
   // === Pathway rule: neutralization of a raised exogenous pool ===
@@ -470,14 +470,14 @@ function resolveNodeStateCore(
     if (neutralizeDown.length > 0 && otherPos.length > 0 && otherNeg.length === 0) {
       return {
         state: '0',
-        reasonZh: `已升高之池被中和路徑（${neutralizeDown.map((c) => c.fromNodeLabel).join('、')}）拉回基線，合計為 0。此結果由路徑推導，不是混合反應 ?。`,
+        reasonZh: `The raised pool is returned to baseline by the neutralizing path from ${neutralizeDown.map((c) => c.fromNodeLabel).join(', ')}, so the result is 0. This is derived from the path, not a mixed-response ?.`,
         uncertaintyReasonsZh: [],
       };
     }
     if (neutralizeDown.length > 0 && otherPos.length === 0 && otherNeg.length === 0) {
       return {
         state: '0',
-        reasonZh: `中和路徑（${neutralizeDown.map((c) => c.fromNodeLabel).join('、')}）出現，但目標池未被其他輸入升高，故不把此池推至基線以下。`,
+        reasonZh: `A neutralizing path from ${neutralizeDown.map((c) => c.fromNodeLabel).join(', ')} is present, but the target pool was not raised by other inputs, so this pool is not pushed below baseline.`,
         uncertaintyReasonsZh: [],
       };
     }
@@ -490,8 +490,8 @@ function resolveNodeStateCore(
 
     const conflictReason =
       directDrugNeg.length > 0 && directDrugPos.length > 0
-        ? `存在直接藥物相反作用（${directDrugPos.map((c) => c.drugAbbreviation).join(', ')} ↑ vs ${directDrugNeg.map((c) => c.drugAbbreviation).join(', ')} ↓），缺乏劑量與親和力強度換算，不可假設抵消。`
-        : `存在相反且無法於定性模型判斷主次之輸入：促進方向（${pos.map((c) => c.fromNodeLabel).join('、')} → +）與抑制方向（${neg.map((c) => c.fromNodeLabel).join('、')} → −）。不可當作互相抵消為 0。`;
+        ? `Direct opposing drug actions are present (${directDrugPos.map((c) => c.drugAbbreviation).join(', ')} increase versus ${directDrugNeg.map((c) => c.drugAbbreviation).join(', ')} decrease). Dose and affinity strength are not converted, so cancellation cannot be assumed.`
+        : `Opposing inputs cannot be ranked in this qualitative model: promotion from ${pos.map((c) => c.fromNodeLabel).join(', ')} gives +, and inhibition from ${neg.map((c) => c.fromNodeLabel).join(', ')} gives −. They are not cancelled to 0.`;
 
     const allReasons = [conflictReason, ...undetReasons];
     return {
@@ -539,7 +539,7 @@ function resolveNodeStateCore(
       if (singleState !== 'undetermined') {
         return {
           state: singleState,
-          reasonZh: `儘管部分上游輸入為不確定（?），經所有可能方向重新計算，下游一致推導為 ${singleState}。`,
+          reasonZh: `Despite some upstream inputs being uncertain (?), recalculated across all possible directions, downstream consistently derives as ${singleState}.`,
           uncertaintyReasonsZh: undetReasons,
         };
       }
@@ -557,13 +557,13 @@ function resolveNodeStateCore(
     if (node.conflictRule === 'gfr-triad' && nodeStates.renal_perfusion === '0') {
       return {
         state: '+',
-        reasonZh: '儘管腎灌注方向為 0，其他腎小球小動脈輸入仍推導 GFR 為 +。',
+        reasonZh: 'Despite renal perfusion direction being 0, other afferent arteriolar inputs still derive GFR as +.',
         uncertaintyReasonsZh: [],
       };
     }
     return {
       state: '+',
-      reasonZh: `所有有效輸入（${pos.map((c) => c.fromNodeLabel).join('、')}）一致推導為 +（相對基線上升）。`,
+      reasonZh: `All active inputs (${pos.map((c) => c.fromNodeLabel).join(', ')}) consistently derive + (increase relative to baseline).`,
       uncertaintyReasonsZh: [],
     };
   }
@@ -572,18 +572,18 @@ function resolveNodeStateCore(
     if (node.conflictRule === 'gfr-triad' && nodeStates.renal_perfusion === '0') {
       return {
         state: '−',
-        reasonZh: '腎灌注為 0 並不代表 GFR 必然為 0：出球／入球小動脈張力變化仍推導 GFR 為 −。',
+        reasonZh: 'Renal perfusion of 0 does not necessarily mean GFR is 0: changes in efferent/afferent arteriole tone still drive GFR to −.',
         uncertaintyReasonsZh: [],
       };
     }
     return {
       state: '−',
-      reasonZh: `所有有效輸入（${neg.map((c) => c.fromNodeLabel).join('、')}）一致推導為 −（相對基線下降）。`,
+      reasonZh: `All active inputs (${neg.map((c) => c.fromNodeLabel).join(', ')}) consistently derive − (decrease relative to baseline).`,
       uncertaintyReasonsZh: [],
     };
   }
 
-  const fallbackReason = '無法判定此節點之定性變化。';
+  const fallbackReason = 'Qualitative change of this node cannot be determined.';
   return { state: 'undetermined', reasonZh: fallbackReason, uncertaintyReasonsZh: [fallbackReason] };
 }
 
@@ -605,11 +605,11 @@ function applyMagnitudeLimit(
   let reasonZh = resolved.reasonZh;
   const uncertaintyReasonsZh = [...resolved.uncertaintyReasonsZh];
   if (activeLimiters.length > 0) {
-    const changeWord = resolved.state === '+' ? '升幅' : '降幅';
-    reasonZh = `${reasonZh} ${activeLimiters.map((c) => c.fromNodeLabel).join('、')} 上升，限制此節點之${changeWord}；方向仍為 ${resolved.state}，並非相反輸入衝突。`;
+    const changeWord = resolved.state === '+' ? 'Amplitude of increase' : 'Magnitude of decrease';
+    reasonZh = `${reasonZh} ${activeLimiters.map((c) => c.fromNodeLabel).join(', ')} increased and limited this node's ${changeWord.toLowerCase()}. The direction remains ${resolved.state}, and this is not an opposing-input conflict.`;
   }
   if (uncertainLimiters.length > 0) {
-    const uncertainReason = `${uncertainLimiters.map((c) => c.fromNodeLabel).join('、')} 之限制幅度未能判定；方向仍保留為 ${resolved.state}。`;
+    const uncertainReason = `The magnitude limit from ${uncertainLimiters.map((c) => c.fromNodeLabel).join(', ')} could not be judged. The direction remains ${resolved.state}.`;
     reasonZh = `${reasonZh} ${uncertainReason}`;
     uncertaintyReasonsZh.push(uncertainReason);
   }
@@ -660,7 +660,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
   drugEdges.forEach((edge) => {
     if (!catalogNodesById[edge.to]) {
       missingTargetWarnings.push(
-        `藥物「${edge.drugId ?? edge.from}」參考之目標節點「${edge.to}」不存在於目前節點目錄中，組織位置已標示為 Unknown。`,
+        `Drug "${edge.drugId ?? edge.from}" reference target node "${edge.to}" does not exist in the current node catalog; tissue location is marked as Unknown.`,
       );
     }
   });
@@ -675,18 +675,18 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
   // Track which context assumptions are unknown
   const defaultsUsedZh: string[] = [];
-  if (context.volume === 'unknown') defaultsUsedZh.push('容量狀態未指定（unknown），不假設容量正常或不足。');
-  if (context.asthma === 'unknown') defaultsUsedZh.push('哮喘狀態未指定（unknown），不假設沒有哮喘。');
+  if (context.volume === 'unknown') defaultsUsedZh.push('Volume status unspecified (unknown); do not assume euvolemia or volume depletion.');
+  if (context.asthma === 'unknown') defaultsUsedZh.push('Asthma status unspecified (unknown), do not assume absence of asthma.');
   if (context.nsaidSensitivity === 'unknown')
-    defaultsUsedZh.push('NSAID 氣道敏感未指定（unknown），不假設敏感或不敏感。');
+    defaultsUsedZh.push('Unspecified NSAID airway sensitivity (unknown), without assuming sensitivity or insensitivity.');
   if (context.renalBaseline === 'unknown')
-    defaultsUsedZh.push('基礎腎功能未指定（unknown），不假設儲備完全正常。');
+    defaultsUsedZh.push('Baseline renal function unspecified (unknown), do not assume reserve is completely normal.');
   if (context.diabetes === 'unknown')
-    defaultsUsedZh.push('血糖情境未指定（unknown），不假設無糖尿病。');
+    defaultsUsedZh.push('Blood glucose context unspecified (unknown); diabetes is not assumed to be absent.');
   if (context.baroreflex === 'unknown')
-    defaultsUsedZh.push('壓力反射狀態未指定（unknown），不假設壓力反射完整或減弱。');
+    defaultsUsedZh.push('Baroreflex status unspecified (unknown), do not assume baroreflex is intact or attenuated.');
   if (context.copd === 'unknown')
-    defaultsUsedZh.push('慢性阻塞性肺病情境未指定（unknown），不假設沒有此情境。');
+    defaultsUsedZh.push('Chronic obstructive pulmonary disease scenario unspecified (unknown); absence of this scenario is not assumed.');
 
   // Identify direct drug targets & map drugAbbreviation -> targeted node IDs
   const directTargetDrugs = new Map<string, string[]>();
@@ -901,22 +901,22 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
 
       if (cond.forceUndetermined) {
         impliedEffect = 'undetermined';
-        reasonZh = cond.noteZh ?? `條件未滿足且不可假設為無影響（${edge.verb}）。`;
+        reasonZh = cond.noteZh ?? `Condition not met and cannot be assumed to have no effect (${edge.verb}).`;
       } else if (edge.limitsMagnitude) {
         impliedEffect = '0';
         const displayFrom = fromNode.nodeClass === 'drug' ? '+' : fromState === 'undetermined' ? '?' : fromState;
-        reasonZh = `${fromNode.name}（${displayFrom}）限制目標變化幅度，不把此輸入當作相反方向。`;
+        reasonZh = `${fromNode.name} (${displayFrom}) limits the target change magnitude and does not treat this input as the opposite direction.`;
       } else if (edge.direction === 'undetermined') {
         impliedEffect = 'undetermined';
-        reasonZh = edge.uncertaintyNoteZh ?? `邊關係方向為混合（${edge.verb}）。`;
+        reasonZh = edge.uncertaintyNoteZh ?? `Edge relationship direction is mixed (${edge.verb}).`;
       } else if (fromNode.nodeClass === 'drug') {
         impliedEffect = edge.direction === 'promote' ? '+' : '−';
-        reasonZh = `${fromNode.name} 直接 ${edge.verb} ${nodesById[edge.to]?.name ?? edge.to}（方向：${impliedEffect}）。`;
+        reasonZh = `${fromNode.name} directly ${edge.verb} ${nodesById[edge.to]?.name ?? edge.to} (direction: ${impliedEffect}).`;
       } else {
         impliedEffect = transmitQualitative(fromState, edge.direction, edge.anyDeviationPromotes);
         const displayEffect = impliedEffect === 'undetermined' ? '?' : impliedEffect;
         const displayFrom = fromState === 'undetermined' ? '?' : fromState;
-        reasonZh = `${fromNode.name}（${displayFrom}）經由「${edge.verb}」（${edge.direction === 'promote' ? '促進' : '抑制'}）傳導為 ${displayEffect}。`;
+        reasonZh = `${fromNode.name} (${displayFrom}) is transmitted by ${edge.verb} (${edge.direction === 'promote' ? 'promote' : 'inhibit'}) as ${displayEffect}.`;
       }
 
       results.push({
@@ -960,7 +960,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
               sourceId: path.sourceId,
               reviewStatus: path.reviewStatus,
               reactionRole: 'substrate',
-              mechanismDetailZh: '前藥或底物量上升後，活化步驟才可進行。',
+              mechanismDetailZh: 'Activation step proceeds only after increased prodrug or substrate amount.',
             };
           }
           results.push({
@@ -972,7 +972,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
             verb: 'convert',
             isFeedback: false,
             impliedEffect: fromState,
-            reasonZh: `${nodesById[path.exposureNodeId]?.name ?? path.exposureNodeId} 作為活化步驟的底物量。`,
+            reasonZh: `${nodesById[path.exposureNodeId]?.name ?? path.exposureNodeId} is the substrate amount for the activation step.`,
             reviewStatus: path.reviewStatus,
             conditionMet: true,
           });
@@ -1208,7 +1208,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     const resolved = isDrug
       ? {
           state: '+' as QualitativeState,
-          reasonZh: `使用者選取之藥物輸入（${node.abbreviation ?? node.name}）；第一版不輸入劑量，不顯示 1.0x。`,
+          reasonZh: `User-selected drug input (${node.abbreviation ?? node.name}); version 1 does not input dosage and does not display 1.0x.`,
           uncertaintyReasonsZh: [],
         }
       : applyMagnitudeLimit(
@@ -1308,28 +1308,28 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
       reasonZh: cond.forceUndetermined
         ? cond.noteZh ?? edge.mechanismDetailZh
         : !cond.met
-          ? `未啟用（${cond.noteZh ?? '目前情境條件不符'}）`
+          ? `Inactive (${cond.noteZh ?? 'Current context conditions are not met'})`
           : edge.mechanismDetailZh,
     };
   });
 
   const warningsZh: string[] = [...missingTargetWarnings];
   if (calculationMode === 'primary') {
-    warningsZh.push('主路徑模式不計算回饋路徑；所示方向並非包含回饋的合計結果。');
+    warningsZh.push('Main pathway mode does not calculate feedback paths; shown directions are not net results including feedback.');
   }
   if (hasUnverifiedLinks) {
-    warningsZh.push('目前圖譜包含標示「未核對」或「資料不足」之來源連線，推導結果不可視為已完全驗證。');
+    warningsZh.push('The current graph contains source connections labeled "unreconciled" or "insufficient data"; inference results cannot be considered fully validated.');
   }
   if (oscillatingNodes.size > 0) {
-    warningsZh.push(`回饋循環於 ${oscillatingNodes.size} 個節點觸發震盪保護並停止，已標示為 ?（混合反應）。`);
+    warningsZh.push(`Feedback cycle triggered oscillation protection and stopped at ${oscillatingNodes.size} nodes, marked as ? (mixed response).`);
   }
   if (feedbackHitLimitWithoutConverging && unconvergedNodes.size > 0) {
     warningsZh.push(
-      `回饋計算達最大迭代上限（${maxFeedbackIter} 次）仍未收斂，已停止並將 ${unconvergedNodes.size} 個受影響節點標示為 ?。`,
+      `Feedback calculation reached the maximum iteration limit (${maxFeedbackIter} iterations) without convergence; stopped and marked ${unconvergedNodes.size} affected nodes as ?.`,
     );
   }
   if (defaultsUsedZh.length > 0 && selectedDrugs.length > 0) {
-    warningsZh.push('部分情境未指定（unknown），未將未指定假設為正常或無疾病。');
+    warningsZh.push('Some contexts are unspecified (unknown), and unspecified conditions are not assumed to be normal or disease-free.');
   }
 
   // Filter out empty orphan nodes only if drugs are selected and a filter shrunk the set
@@ -1385,7 +1385,7 @@ export function runQualitativeInference(options: InferenceOptions): InferenceOut
     if (!includeMetabolismInteractions) {
       output.warningsZh = [
         ...output.warningsZh,
-        '交互層已關閉：作用藥自身藥效仍計算，代謝抑制或誘導不進入主圖。',
+        'Interaction layer disabled: intrinsic drug efficacy of the acting drug is still calculated, while metabolic inhibition or induction is excluded from the main graph.',
       ];
     }
   }

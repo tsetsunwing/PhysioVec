@@ -15,7 +15,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     layerHint: 1,
     descriptionZh:
-      '位於血管內皮細胞（尤其肺循環）之非激酶酶；促進 Ang I 轉化為 Ang II，並降解緩激肽（Bradykinin）。',
+      'Non-kinase enzyme located on vascular endothelial cells (especially in the pulmonary circulation); promotes the conversion of Ang I to Ang II and degrades bradykinin.',
   },
   {
     id: 'renin',
@@ -28,7 +28,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '由腎臟近球細胞（JGA）分泌之蛋白酶，受 Ang II 負回饋及腎交感 β1 調節。',
+    descriptionZh: 'Protease secreted by renal juxtaglomerular cells (JGA), regulated by Ang II negative feedback and renal sympathetic β1.',
   },
   {
     id: 'cox_kidney',
@@ -45,7 +45,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 1,
     layerHint: 1,
-    descriptionZh: '腎臟組織環氧合酶，參與合成前列腺素 E2（PGE2）以維持入球小動脈舒張。',
+    descriptionZh: 'Renal tissue cyclooxygenase, involved in synthesizing prostaglandin E2 (PGE2) to maintain afferent arteriole vasodilation.',
   },
   {
     id: 'cox_gi',
@@ -62,7 +62,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 2,
     layerHint: 1,
-    descriptionZh: '胃腸黏膜環氧合酶（COX-1 為主），合成保護黏膜與抑制胃酸分泌之前列腺素。',
+    descriptionZh: 'Gastrointestinal mucosal cyclooxygenase (primarily COX-1), synthesizing prostaglandins that protect the mucosa and inhibit gastric acid secretion.',
   },
   {
     id: 'cox_platelet',
@@ -79,7 +79,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 3,
     layerHint: 1,
-    descriptionZh: '血小板環氧合酶，促進血栓素 A2（TXA2）生成與血小板聚集。',
+    descriptionZh: 'Platelet cyclooxygenase, promotes thromboxane A2 (TXA2) generation and platelet aggregation.',
   },
   {
     id: 'cox_airway',
@@ -96,7 +96,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 4,
     layerHint: 1,
-    descriptionZh: '氣道環氧合酶；於 NSAID 氣道敏感者中受抑制時，可能使花生四烯酸分流至白三烯路徑。',
+    descriptionZh: 'Airway cyclooxygenase; inhibition in NSAID-sensitive airways may shunt arachidonic acid to the leukotriene pathway.',
   },
   {
     id: 'cox_joint',
@@ -113,7 +113,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 5,
     layerHint: 1,
-    descriptionZh: '關節組織環氧合酶，合成促進關節及痛風炎症之前列腺素樣介質。與腎臟 PGE2 節點分開建模。',
+    descriptionZh: 'Joint tissue cyclooxygenase synthesizes prostaglandin-like mediators promoting joint and gout inflammation. Modeled separately from the renal PGE2 node.',
   },
   {
     id: 'cox_soft_tissue',
@@ -130,7 +130,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 6,
     layerHint: 1,
-    descriptionZh: '軟組織局部環氧合酶，供局部抗炎製劑建模。不接到全身腎臟、胃黏膜或血小板 COX 分區。',
+    descriptionZh: 'Soft tissue local cyclooxygenase for local anti-inflammatory formulation modeling. Does not affect systemic renal, gastric mucosal, or platelet COX isoforms.',
   },
 
   // === DRUG TARGETS: TRANSPORTERS ===
@@ -145,7 +145,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '位於亨利氏環粗升支管腔膜之轉運蛋白；負責重吸收鈉、鉀及氯離子。',
+    descriptionZh: 'Transporter located at the luminal membrane of the thick ascending limb of the loop of Henle; responsible for the reabsorption of sodium, potassium, and chloride ions.',
   },
   {
     id: 'ncc',
@@ -158,7 +158,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '位於遠端曲小管之鈉氯共轉運蛋白，為噻嗪類利尿劑（hydrochlorothiazide）直接標的。',
+    descriptionZh: 'Sodium-chloride cotransporter located in the distal convoluted tubule, the direct target of thiazide diuretics (e.g., hydrochlorothiazide).',
   },
 
   // === DRUG TARGETS: ION CHANNELS (MULTI-TISSUE GROUP) ===
@@ -177,7 +177,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'Cav1.2',
     groupOrder: 1,
     layerHint: 1,
-    descriptionZh: '血管平滑肌電位門控 L 型鈣離子通道，調控小動脈收縮張力。',
+    descriptionZh: 'Vascular smooth muscle voltage-gated L-type calcium channels regulate arteriolar contractile tone.',
   },
   {
     id: 'cav12_cardiac',
@@ -194,7 +194,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'Cav1.2',
     groupOrder: 2,
     layerHint: 1,
-    descriptionZh: '心肌與房室結 L 型鈣離子通道，調控房室傳導及心肌收縮力。',
+    descriptionZh: 'Myocardial and AV nodal L-type calcium channels regulate AV conduction and myocardial contractility.',
   },
   {
     id: 'cav12_gi',
@@ -211,7 +211,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'Cav1.2',
     groupOrder: 3,
     layerHint: 1,
-    descriptionZh: '腸道平滑肌 L 型鈣離子通道；開放後鈣內流，參與收縮。與血管及心肌 Cav1.2 分開建模。',
+    descriptionZh: 'Intestinal smooth muscle L-type calcium channel; opening allows calcium influx, contributing to contraction. Modeled separately from vascular and myocardial Cav1.2.',
   },
 
   // === DRUG TARGETS: GPCRs (MULTI-TISSUE GROUPS) ===
@@ -231,7 +231,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupOrder: 1,
     conflictRule: 'baroreflex-beta1',
     layerHint: 2,
-    descriptionZh: '心臟竇房結及心肌細胞 β1 受體；可同時受到藥物直接作用及動脈壓力反射之交感輸入影響。',
+    descriptionZh: 'Cardiac sinoatrial node and cardiomyocyte beta-1 receptors; subject to both direct drug effects and sympathetic input from arterial baroreflex.',
   },
   {
     id: 'beta1_kidney',
@@ -249,7 +249,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupOrder: 2,
     conflictRule: 'baroreflex-beta1',
     layerHint: 2,
-    descriptionZh: '腎臟近球旁器（JGA）細胞之 β1 受體，促進 Renin 分泌。與心臟 β1 具獨立身份與狀態。',
+    descriptionZh: 'β1 receptors on renal juxtaglomerular apparatus (JGA) cells promote renin secretion, independent of cardiac β1 identity and status.',
   },
   {
     id: 'beta2_airway',
@@ -266,7 +266,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'β2',
     groupOrder: 1,
     layerHint: 1,
-    descriptionZh: '氣道平滑肌 β2 受體，促進支氣管舒張；非選擇性 β 阻斷劑可阻斷此受體。',
+    descriptionZh: 'Airway smooth muscle β2 receptors promote bronchodilation; non-selective β-blockers block this receptor.',
   },
   {
     id: 'beta2_vascular',
@@ -283,7 +283,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'β2',
     groupOrder: 2,
     layerHint: 1,
-    descriptionZh: '骨骼肌血管與代謝相關組織 β2 受體，參與血管舒張及糖原分解調節。',
+    descriptionZh: 'Skeletal muscle vascular and metabolic tissue $\\beta_2$ receptor, involved in the regulation of vasodilation and glycogenolysis.',
   },
   {
     id: 'alpha1_vascular',
@@ -296,7 +296,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '血管平滑肌 α1 受體，介導動脈與靜脈收縮。',
+    descriptionZh: 'Vascular smooth muscle alpha-1 receptors mediate arterial and venous constriction.',
   },
   {
     id: 'at1',
@@ -311,7 +311,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 3,
     columnRole: 'mediator_receptor',
     descriptionZh:
-      '血管與腎小動脈 AT1 受體；同時接受循環 Ang II 訊號及 ARB 類藥物（如 Losartan）之直接拮抗。Ang II 排列於 AT1 左側。',
+      'Vascular and arteriolar AT1 receptors; simultaneously receiving circulating Ang II signals and direct antagonism by ARBs (e.g., Losartan). Ang II aligned to the left of AT1.',
   },
 
   // === DRUG TARGETS: NUCLEAR RECEPTORS ===
@@ -327,7 +327,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     layerHint: 3,
     columnRole: 'mediator_receptor',
-    descriptionZh: '遠端腎單位核受體；由醛固酮（Aldosterone）活化，為 Spironolactone 直接拮抗標的。',
+    descriptionZh: 'Distal nephron nuclear receptor; activated by aldosterone and directly antagonized by spironolactone.',
   },
 
   // === MEDIATORS ===
@@ -342,7 +342,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '血漿中經 Renin 切割形成之十肽前驅物，由 ACE 進一步轉化為 Ang II。',
+    descriptionZh: 'Plasma decapeptide precursor cleaved by Renin, further converted to Ang II by ACE.',
   },
   {
     id: 'ang_ii',
@@ -355,7 +355,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '主要升壓肽，作用於 AT1 受體以收縮出球小動脈與周邊血管，並促進醛固酮分泌。',
+    descriptionZh: 'Primary vasopressor peptide, acting on AT1 receptors to constrict efferent arterioles and peripheral vessels, and stimulating aldosterone secretion.',
   },
   {
     id: 'aldosterone',
@@ -368,7 +368,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '腎上腺皮質球狀帶分泌之鹽皮質激素，促進遠端腎單位保鈉排鉀。',
+    descriptionZh: 'Mineralocorticoids secreted by the zona glomerulosa of the adrenal cortex promote renal distal tubular sodium retention and potassium excretion.',
   },
   {
     id: 'pge2',
@@ -381,7 +381,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '局部擴血管前列腺素，特別在容量不足或 RAAS 活化時維持入球小動脈舒張。',
+    descriptionZh: 'Local vasodilatory prostaglandins maintain afferent arteriole dilation, especially during volume depletion or RAAS activation.',
   },
   {
     id: 'txa2',
@@ -394,7 +394,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '由血小板 COX 合成之脂類介質，促進血小板聚集。',
+    descriptionZh: 'Lipid mediator synthesized by platelet COX, promoting platelet aggregation.',
   },
   {
     id: 'leukotrienes',
@@ -407,7 +407,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '僅於 NSAID 氣道敏感（nsaidSensitivity = present）情境下考慮白三烯分流效應。',
+    descriptionZh: 'Consider leukotriene shunting effect only in the context of NSAID-exacerbated respiratory disease (nsaidSensitivity = present).',
   },
   {
     id: 'bradykinin',
@@ -420,7 +420,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '血漿緩激肽，經 ACE 降解；ACE 受抑制時可上升並刺激氣道感覺神經。',
+    descriptionZh: 'Plasma bradykinin is degraded by ACE; ACE inhibition increases it and stimulates airway sensory nerves.',
   },
   {
     id: 'sympathetic_tone',
@@ -433,12 +433,12 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '自律神經交感輸出；血壓下降時可經動脈壓力反射上升。',
+    descriptionZh: 'Autonomic sympathetic output; can increase via the arterial baroreflex when blood pressure drops.',
     contextNotes: {
       baroreflex: {
-        normal: '一般壓力反射（normal）：動脈壓力反射負回饋完整，血壓下降時可經回饋令交感張力上升（無數值幅度模型）。',
-        attenuated: '壓力反射減弱（attenuated）：減弱不等於完全不存在（0），在缺乏反射增益與門檻依據下，不假設必然產生完整補償（+），下游受影響結果保留為 ?。',
-        unknown: '未指定壓力反射狀態（unknown），不假設壓力反射完整或減弱。',
+        normal: 'Normal baroreflex: intact negative feedback; decreased blood pressure reflexively increases sympathetic tone (without numerical amplitude model).',
+        attenuated: 'Attenuated baroreflex: attenuation does not mean complete absence (0). Lacking reflex gain and threshold evidence, do not assume full compensation (+) necessarily occurs; downstream affected outcomes remain ?.',
+        unknown: 'Unspecified baroreflex status (unknown); baroreflex integrity or impairment is not assumed.',
       },
     },
   },
@@ -453,7 +453,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '氣道感覺 C 纖維末梢神經活動，對緩激肽累積敏感。',
+    descriptionZh: 'Airway sensory C-fiber terminal nerve activity, sensitive to bradykinin accumulation.',
   },
 
   // === PHYSIOLOGICAL VARIABLES & PROCESSES ===
@@ -468,7 +468,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腎小球入球小動脈收縮張力；上升時降低腎小球毛細血管灌注與 GFR。',
+    descriptionZh: 'Afferent arteriolar tone; increased tone decreases glomerular capillary perfusion and GFR.',
   },
   {
     id: 'efferent_tone',
@@ -481,7 +481,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腎小球出球小動脈收縮張力；下降時降低跨腎小球濾過壓與 GFR。',
+    descriptionZh: 'Efferent arteriolar tone; decreased tone reduces transglomerular filtration pressure and GFR.',
   },
   {
     id: 'natriuresis',
@@ -494,7 +494,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '尿液排鈉量；受 NKCC2、NCC 及 MR/Aldosterone 共同調控。',
+    descriptionZh: 'Urinary sodium excretion; co-regulated by NKCC2, NCC, and MR/Aldosterone.',
   },
   {
     id: 'urine_output',
@@ -507,7 +507,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '每單位時間排尿量。',
+    descriptionZh: 'Urine output per unit time.',
   },
   {
     id: 'ecfv',
@@ -522,11 +522,11 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 4,
     contextNotes: {
       volume: {
-        depleted: '情境起點調整：容量不足（depleted）使有效循環血容量起點偏低；符號仍代表相對於此基線之藥物方向變化。',
-        unknown: '容量狀態未指定（unknown），不假設為正常容量。',
+        depleted: 'Context baseline adjustment: volume depletion lowers the effective circulating blood volume baseline; symbols still represent drug-induced directional changes relative to this baseline.',
+        unknown: 'Volume status unspecified (unknown); do not assume euvolemia.',
       },
     },
-    descriptionZh: '有效循環血容量；受利尿與容量狀態情境影響。',
+    descriptionZh: 'Effective circulating blood volume; influenced by diuresis and volume status.',
   },
   {
     id: 'renal_perfusion',
@@ -541,11 +541,11 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 4,
     contextNotes: {
       volume: {
-        depleted: '情境起點調整：容量不足（depleted）降低腎灌注儲備與補償緩衝。',
-        unknown: '容量狀態未指定（unknown），不假設為正常容量。',
+        depleted: 'Context baseline adjustment: volume depletion reduces renal perfusion reserve and compensatory buffering.',
+        unknown: 'Volume status unspecified (unknown); do not assume euvolemia.',
       },
     },
-    descriptionZh: '腎臟血流灌注；腎灌注為 0 並不代表 GFR 必然為 0，因出球小動脈張力亦影響 GFR。',
+    descriptionZh: 'Renal blood perfusion; renal perfusion of 0 does not necessarily mean GFR is 0 because efferent arteriole tone also affects GFR.',
   },
   {
     id: 'gfr',
@@ -559,7 +559,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     conflictRule: 'gfr-triad',
     layerHint: 5,
-    descriptionZh: '綜合入球小動脈張力、出球小動脈張力及腎灌注所推導之定性濾過率方向。',
+    descriptionZh: 'Derives qualitative GFR direction from afferent/efferent arteriolar tone and renal perfusion.',
   },
   {
     id: 'serum_k',
@@ -572,7 +572,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 5,
-    descriptionZh: '血清鉀離子相對變化方向；同時受醛固酮／MR 與利尿劑排鉀路徑影響。',
+    descriptionZh: 'Relative directional change of serum potassium ion; co-affected by aldosterone/MR and diuretic potassium-wasting pathways.',
   },
   {
     id: 'serum_na',
@@ -585,7 +585,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 5,
-    descriptionZh: '血清鈉離子定性變化；受遠端腎單位鈉水排泄影響，待更完整 ADH 路徑核對。',
+    descriptionZh: 'Qualitative change in serum sodium ion; affected by distal nephron sodium-water excretion, pending more complete ADH pathway verification.',
   },
   {
     id: 'vascular_tone',
@@ -599,7 +599,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     conflictRule: 'baroreflex-bp',
     layerHint: 4,
-    descriptionZh: '周邊血管平滑肌張力，受 AT1、Cav1.2、α1 及 β2 受體共同調控。',
+    descriptionZh: 'Peripheral vascular smooth muscle tone is co-regulated by AT1, Cav1.2, alpha1, and beta2 receptors.',
   },
   {
     id: 'svr',
@@ -612,7 +612,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '體循環總外周血管阻力。',
+    descriptionZh: 'Total systemic peripheral vascular resistance.',
   },
   {
     id: 'bp',
@@ -626,7 +626,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     conflictRule: 'baroreflex-bp',
     layerHint: 5,
-    descriptionZh: '動脈血壓相對基線之定性方向；受 SVR、心率、心肌收縮力及有效循環血容量影響。',
+    descriptionZh: 'Qualitative direction of arterial blood pressure relative to baseline; affected by SVR, heart rate, myocardial contractility, and effective circulating blood volume.',
   },
   {
     id: 'hr',
@@ -639,7 +639,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '心率相對基線方向。心率 + 不等同必然出現臨床心動過速。',
+    descriptionZh: 'Heart rate relative to baseline direction. Heart rate + does not necessarily equate to clinical tachycardia.',
   },
   {
     id: 'contractility',
@@ -652,7 +652,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '心肌收縮力；受心臟 β1 與心肌 Cav1.2 調控。',
+    descriptionZh: 'Myocardial contractility; regulated by cardiac beta1 receptors and myocardial Cav1.2.',
   },
   {
     id: 'av_conduction',
@@ -665,7 +665,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '房室結傳導速度；受心臟 Cav1.2 與 β1 影響。',
+    descriptionZh: 'Atrioventricular nodal conduction velocity; influenced by cardiac Cav1.2 and β1.',
   },
   {
     id: 'myocardial_o2',
@@ -678,7 +678,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 5,
-    descriptionZh: '心肌耗氧需求，隨心率與心肌收縮力上升而增加。',
+    descriptionZh: 'Myocardial oxygen demand increases with heart rate and myocardial contractility.',
   },
   {
     id: 'airway_tone',
@@ -691,7 +691,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '支氣管平滑肌張力與氣道阻力；β2 活性下降可令氣道張力上升。',
+    descriptionZh: 'Bronchial smooth muscle tone and airway resistance; decreased beta2 activity increases airway tone.',
   },
   {
     id: 'cough_reflex',
@@ -704,7 +704,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'verified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '氣道咳嗽反射敏感度。',
+    descriptionZh: 'Airway cough reflex sensitivity.',
   },
   {
     id: 'gastric_mucosal_defense',
@@ -717,7 +717,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '胃黏膜屏障保護力；未核對之延伸消化路徑。',
+    descriptionZh: 'Gastric mucosal barrier protective capacity; unverified extended digestive pathway.',
   },
   {
     id: 'platelet_function',
@@ -730,7 +730,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '血小板聚集功能；未核對之延伸凝血路徑。',
+    descriptionZh: 'Platelet aggregation function; unverified extended coagulation pathway.',
   },
   {
     id: 'blood_glucose',
@@ -743,7 +743,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '血糖定性方向；與 β2 調節糖原分解有關，未完全核對。',
+    descriptionZh: 'Blood glucose qualitative direction; related to β2-regulated glycogenolysis, not fully verified.',
   },
   {
     id: 'alertness',
@@ -756,7 +756,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '中樞警覺或焦慮反應；受中樞交感／β 受體調節，證據待核對。',
+    descriptionZh: 'Central arousal or anxiety response; regulated by central sympathetic/$\\beta$ receptors, evidence pending verification.',
   },
 
   // === CLINICAL ENDPOINTS (RISKS) ===
@@ -775,14 +775,14 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 6,
     contextNotes: {
       volume: {
-        depleted: '情境門檻說明：容量不足（depleted）與腎臟三重打擊路徑重疊，風險敏感度升高（非必然發生 AKI）。',
-        unknown: '容量狀態未指定（unknown），不假設為正常容量。',
+        depleted: 'Context threshold explanation: volume depletion overlaps with the renal triple-whammy pathway, increasing risk sensitivity (not inevitable AKI).',
+        unknown: 'Volume status unspecified (unknown); do not assume euvolemia.',
       },
       renalBaseline: {
-        reduced: '情境門檻說明：基礎腎功能儲備偏低（reduced），對腎小球濾過壓變化較敏感。',
+        reduced: 'Context threshold explanation: reduced baseline renal reserve increases sensitivity to glomerular filtration pressure changes.',
       },
     },
-    descriptionZh: '急性腎損傷風險變化；風險上升不等同已確診或必然發生 AKI。',
+    descriptionZh: 'Acute kidney injury risk change; increased risk does not equal confirmed or inevitable AKI.',
   },
   {
     id: 'hyperkalemia_risk',
@@ -797,7 +797,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '高血鉀風險變化。',
+    descriptionZh: 'Change in hyperkalemia risk.',
   },
   {
     id: 'hypokalemia_risk',
@@ -812,7 +812,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '低血鉀風險變化。',
+    descriptionZh: 'Change in hypokalemia risk.',
   },
   {
     id: 'dry_cough_risk',
@@ -827,7 +827,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '乾咳風險相對基線方向；非固定強度，亦不代表必然出現乾咳。',
+    descriptionZh: 'Direction of dry cough risk relative to baseline; intensity is not fixed, nor does it imply dry cough will definitely occur.',
   },
   {
     id: 'bronchospasm_risk',
@@ -844,12 +844,12 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 6,
     contextNotes: {
       asthma: {
-        present: '情境門檻說明：哮喘情境（present）使氣道反應起點較敏感；但不可假設每位哮喘患者必然發生支氣管痙攣。',
-        absent: '情境門檻說明：無哮喘對照（absent）基線穩定，支氣管 β2 阻斷之臨床事件風險門檻較高。',
-        unknown: '哮喘情境未指定（unknown），不假設無哮喘。',
+        present: 'Context threshold explanation: asthma context (present) sensitizes the airway response baseline; however, one cannot assume bronchospasm inevitably occurs in every asthma patient.',
+        absent: 'Context threshold explanation: non-asthma control (absent) has a stable baseline, raising the clinical event risk threshold for bronchial beta-2 blockade.',
+        unknown: 'Asthma context unspecified (unknown), do not assume absence of asthma.',
       },
     },
-    descriptionZh: '支氣管痙攣風險；需配合哮喘與 NSAID 氣道敏感等情境判讀，不能預測個人事件機率。',
+    descriptionZh: 'Risk of bronchospasm; must be interpreted in the context of asthma and NSAID-induced airway sensitivity, and does not predict individual event probability.',
   },
   {
     id: 'tachycardia_risk',
@@ -864,7 +864,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '心動過速風險；反射性心率上升不等於必然出現明顯心動過速。',
+    descriptionZh: 'Risk of tachycardia; reflex heart rate elevation does not necessarily equate to significant tachycardia.',
   },
   {
     id: 'bradycardia_risk',
@@ -879,7 +879,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '心動過緩風險變化。',
+    descriptionZh: 'Change in risk of bradycardia.',
   },
   {
     id: 'orthostatic_hypotension_risk',
@@ -896,10 +896,10 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 6,
     contextNotes: {
       volume: {
-        depleted: '情境門檻說明：容量不足（depleted）可能增加姿勢性低血壓之敏感度。',
+        depleted: 'Context threshold explanation: volume depletion may increase susceptibility to postural hypotension.',
       },
     },
-    descriptionZh: '姿勢性低血壓風險；與動脈血壓與容量狀態有關。',
+    descriptionZh: 'Risk of orthostatic hypotension; related to arterial blood pressure and volume status.',
   },
   {
     id: 'peripheral_edema_risk',
@@ -914,7 +914,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: 'CCB 相關周邊水腫與水鈉滯留分開建模：來自小動脈舒張所導致之微血管靜水壓變化。',
+    descriptionZh: 'CCB-related peripheral edema and sodium-water retention modeled separately: derived from microvascular hydrostatic pressure changes caused by arteriolar vasodilation.',
   },
   {
     id: 'gi_bleeding_risk',
@@ -929,7 +929,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '胃腸道出血風險（未核對延伸路徑，綜合胃黏膜屏障下降與血小板功能抑制）。',
+    descriptionZh: 'Gastrointestinal bleeding risk (extended pathway not verified, combining decreased gastric mucosal barrier and platelet function inhibition).',
   },
   {
     id: 'bleeding_risk',
@@ -944,7 +944,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '出血風險（未核對延伸路徑）。',
+    descriptionZh: 'Bleeding risk (extension pathway not verified).',
   },
   {
     id: 'hypoglycemia_risk',
@@ -961,10 +961,10 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     layerHint: 6,
     contextNotes: {
       diabetes: {
-        present: '情境門檻說明：糖尿病情境（present）下需注意低血糖與交感症狀遮蔽風險。',
+        present: 'Context threshold explanation: in the context of diabetes (present), vigilance is required for hypoglycemia and masked sympathetic symptoms.',
       },
     },
-    descriptionZh: '低血糖風險與交感症狀遮蔽考量（未核對延伸路徑）。',
+    descriptionZh: 'Consideration of hypoglycemia risk and sympathetic symptom masking (extended pathway not verified).',
   },
   {
     id: 'arrhythmia_risk',
@@ -979,7 +979,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '心律不整風險；受房室傳導及血鉀變化影響，仍待核對完整離子通道條件。',
+    descriptionZh: 'Risk of arrhythmia; influenced by atrioventricular conduction and serum potassium changes, pending verification of complete ion channel conditions.',
   },
 
   // === CARDIOVASCULAR LIBRARY BATCH 1 ===
@@ -994,7 +994,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞突觸前 α2 受體；活化後降低交感流出。未核對。',
+    descriptionZh: 'Central presynaptic $\\alpha 2$ receptor; activation decreases sympathetic outflow. Unverified.',
   },
   {
     id: 'arteriolar_relaxant_pathway',
@@ -1007,7 +1007,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '直接小動脈舒張路徑。Hydralazine 之分子標的尚未完全確立，此節點只代表可觀察之小動脈舒張作用。',
+    descriptionZh: 'Direct arteriolar vasodilation pathway. The molecular target of Hydralazine is not fully established; this node represents observable arteriolar vasodilatory action only.',
   },
   {
     id: 'neprilysin',
@@ -1020,7 +1020,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '降解利鈉肽與緩激肽之胜肽酶；Sacubitril 抑制此酶。',
+    descriptionZh: 'Peptidase that degrades natriuretic peptides and bradykinin; inhibited by sacubitril.',
   },
   {
     id: 'eta_receptor',
@@ -1033,7 +1033,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '肺血管平滑肌 ETA 受體，介導內皮素收縮。Bosentan 同時拮抗 ETA／ETB，本圖以 ETA 為主要建模標的。',
+    descriptionZh: 'Pulmonary vascular smooth muscle ETA receptor, mediating endothelin-induced vasoconstriction. Bosentan antagonizes both ETA/ETB, with ETA as the primary modeled target in this diagram.',
   },
   {
     id: 'pde5_vascular',
@@ -1046,7 +1046,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '分解 cGMP 之磷酸二酯酶；抑制後延長一氧化氮－cGMP 舒張訊號。',
+    descriptionZh: 'Phosphodiesterase hydrolyzing cGMP; inhibition prolongs nitric oxide-cGMP relaxation signaling.',
   },
   {
     id: 'nitrate_bioactivation',
@@ -1059,7 +1059,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '有機硝酸酯在血管平滑肌生物活化並釋放一氧化氮。連續使用可出現耐受，本模型無時間軸。',
+    descriptionZh: 'Organic nitrates undergo bioactivation in vascular smooth muscle and release nitric oxide. Tolerance may develop with continuous use; this model lacks a time axis.',
   },
   {
     id: 'soluble_gc',
@@ -1072,7 +1072,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '一氧化氮活化之可溶性鳥苷酸環化酶，催化生成 cGMP。',
+    descriptionZh: 'Nitric oxide-activated soluble guanylyl cyclase catalyzes cGMP production.',
   },
   {
     id: 'hcn_sa',
@@ -1085,7 +1085,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '竇房結舒張期 If 電流通道；Ivabradine 阻斷後選擇性減慢心率，不直接降低收縮力。',
+    descriptionZh: 'Sinoatrial node diastolic If current channel; Ivabradine blockade selectively slows heart rate without directly reducing contractility.',
   },
   {
     id: 'ikr_cardiac',
@@ -1098,7 +1098,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '心肌快速延遲整流鉀電流，參與動作電位第三相復極。',
+    descriptionZh: 'Myocardial rapid delayed rectifier potassium current, participating in phase 3 repolarization of the action potential.',
   },
   {
     id: 'nav15_cardiac',
@@ -1111,7 +1111,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '心肌快鈉通道，決定 0 相除極與希氏－浦肯野傳導速度。',
+    descriptionZh: 'Myocardial fast sodium channel, determining phase 0 depolarization and His-Purkinje conduction velocity.',
   },
   {
     id: 'm2_cardiac',
@@ -1124,7 +1124,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '心臟 M2 受體介導迷走神經減慢心率與房室傳導；Atropine 拮抗此受體。',
+    descriptionZh: 'Cardiac M2 receptors mediate vagal slowing of heart rate and AV conduction; Atropine antagonizes this receptor.',
   },
   {
     id: 'nak_atpase_cardiac',
@@ -1137,7 +1137,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '心肌細胞膜鈉鉀泵；Digoxin 抑制後間接提高細胞內鈣並增強迷走張力。',
+    descriptionZh: 'Myocardial cell membrane sodium-potassium pump; inhibited by Digoxin, which indirectly increases intracellular calcium and enhances vagal tone.',
   },
   {
     id: 'pde3_cardiac',
@@ -1150,7 +1150,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '分解心肌與血管平滑肌 cAMP 之磷酸二酯酶。',
+    descriptionZh: 'Phosphodiesterase hydrolyzing myocardial and vascular smooth muscle cAMP.',
   },
   {
     id: 'adenosine_a1',
@@ -1163,7 +1163,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '房室結 A1 受體活化後抑制房室傳導。腺苷三磷酸可迅速轉為腺苷而作用於此受體。',
+    descriptionZh: 'Atrioventricular node A1 receptor activation inhibits atrioventricular conduction. Adenosine triphosphate can be rapidly converted to adenosine to act on this receptor.',
   },
   {
     id: 'troponin_c_sensitizer',
@@ -1177,7 +1177,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: 'Levosimendan 結合之心肌肌鈣蛋白 C 鈣增敏位點。分類暫置於標的欄，並非酵素催化本身。',
+    descriptionZh: 'Levosimendan binds to the calcium-sensitizing site of cardiac troponin C. Categorized under target column, not enzyme catalysis itself.',
   },
   {
     id: 'katp_vascular',
@@ -1190,7 +1190,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '血管平滑肌 ATP 敏感性鉀通道；開放後促進舒張。',
+    descriptionZh: 'Vascular smooth muscle ATP-sensitive potassium channels; opening promotes relaxation.',
   },
   {
     id: 'cardiac_myosin',
@@ -1203,7 +1203,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '心肌肌球蛋白 ATP 酶；Mavacamten 抑制橫橋形成。',
+    descriptionZh: 'Cardiac myosin ATPase; Mavacamten inhibits cross-bridge formation.',
   },
   {
     id: 'plasminogen_activator',
@@ -1216,7 +1216,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '將纖溶酶原轉為纖溶酶之活化活性；Alteplase 提高此活性。',
+    descriptionZh: 'Activator activity converting plasminogen to plasmin; Alteplase increases this activity.',
   },
   {
     id: 'natriuretic_peptide',
@@ -1229,7 +1229,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: 'ANP／BNP 等利鈉肽，促進排鈉並降低血管張力；受腦啡肽酶降解。',
+    descriptionZh: 'Natriuretic peptides such as ANP/BNP promote natriuresis and decrease vascular tone; degraded by neprilysin.',
   },
   {
     id: 'nitric_oxide',
@@ -1242,7 +1242,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '血管內皮與硝酸酯釋放之一氧化氮，活化可溶性鳥苷酸環化酶。',
+    descriptionZh: 'Nitric oxide from vascular endothelium and nitrates activates soluble guanylyl cyclase.',
   },
   {
     id: 'cgmp',
@@ -1255,7 +1255,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '血管平滑肌第二信使，降低細胞內鈣並促進舒張。',
+    descriptionZh: 'Vascular smooth muscle second messenger, decreases intracellular calcium and promotes relaxation.',
   },
   {
     id: 'camp_cardiac',
@@ -1268,7 +1268,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '心肌與血管平滑肌 cAMP；PDE3 抑制後上升，分別增強收縮與促進血管舒張。',
+    descriptionZh: 'Myocardial and vascular smooth muscle cAMP; increases upon PDE3 inhibition, enhancing contraction and promoting vasodilation respectively.',
   },
   {
     id: 'plasmin',
@@ -1281,7 +1281,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '纖溶酶降解纖維蛋白，同時提高出血傾向。',
+    descriptionZh: 'Plasmin degrades fibrin while increasing bleeding tendency.',
   },
   {
     id: 'vagal_tone',
@@ -1294,7 +1294,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '心臟迷走張力；上升時減慢心率與房室傳導。',
+    descriptionZh: 'Cardiac vagal tone; elevation decreases heart rate and atrioventricular conduction.',
   },
   {
     id: 'venous_tone',
@@ -1307,7 +1307,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '靜脈容量血管張力；下降時減少靜脈回流與前負荷。',
+    descriptionZh: 'Venous capacitance vessel tone; decreased tone reduces venous return and preload.',
   },
   {
     id: 'preload',
@@ -1320,7 +1320,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '心室舒張末期充盈所代表之前負荷。',
+    descriptionZh: 'Preload represented by left ventricular end-diastolic filling.',
   },
   {
     id: 'coronary_flow',
@@ -1333,7 +1333,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '冠狀動脈血流；硝酸酯相關舒張可增加心肌供氧。',
+    descriptionZh: 'Coronary blood flow; nitrate-related relaxation increases myocardial oxygen supply.',
   },
   {
     id: 'qt_interval',
@@ -1346,7 +1346,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '心室復極時程之定性方向；IKr 受阻時傾向延長。',
+    descriptionZh: 'Qualitative direction of ventricular repolarization duration; tends to prolong when IKr is inhibited.',
   },
   {
     id: 'ventricular_conduction',
@@ -1359,7 +1359,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '希氏－浦肯野與心室肌傳導速度。',
+    descriptionZh: 'His-Purkinje and ventricular muscle conduction velocity.',
   },
   {
     id: 'pulmonary_vascular_resistance',
@@ -1372,7 +1372,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肺循環血管阻力。',
+    descriptionZh: 'Pulmonary vascular resistance.',
   },
   {
     id: 'fibrin_clot',
@@ -1385,7 +1385,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '纖維蛋白血栓穩定度；纖溶酶活性上升時下降。',
+    descriptionZh: 'Fibrin thrombus stability; decreases with increased plasmin activity.',
   },
   {
     id: 'lvot_gradient',
@@ -1398,7 +1398,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肥厚型心肌病左室流出道壓力階差之定性模型；一般心臟不應直接套用。',
+    descriptionZh: 'Qualitative model of left ventricular outflow tract pressure gradient in hypertrophic cardiomyopathy; not directly applicable to normal hearts.',
   },
   {
     id: 'headache_risk',
@@ -1413,7 +1413,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '硝酸酯或血管舒張相關頭痛風險。',
+    descriptionZh: 'Risk of nitrate- or vasodilation-related headache.',
   },
   {
     id: 'angioedema_risk',
@@ -1428,7 +1428,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '緩激肽累積相關血管性水腫風險；不等於必然發生。',
+    descriptionZh: 'Bradykinin accumulation-associated angioedema risk; does not imply inevitability.',
   },
   {
     id: 'myocardial_ischemia_risk',
@@ -1443,7 +1443,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '心肌缺血風險；前負荷或耗氧下降、冠脈血流上升時風險方向下降。此為候選定性關係。',
+    descriptionZh: 'Myocardial ischemia risk; decreases when preload or oxygen demand falls, or when coronary blood flow increases. This is a candidate qualitative relationship.',
   },
   {
     id: 'qt_prolongation_risk',
@@ -1458,7 +1458,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: 'QT 延長風險；QT 方向延長時上升。',
+    descriptionZh: 'QT prolongation risk; increases when QT direction is prolonged.',
   },
   {
     id: 'reperfusion_benefit',
@@ -1473,7 +1473,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '纖維蛋白溶解後冠脈再灌注之效益標記，不是臨床風險。',
+    descriptionZh: 'Marker of coronary reperfusion benefit following fibrinolysis, not a clinical risk.',
   },
   {
     id: 'digoxin_toxicity_risk',
@@ -1488,7 +1488,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: 'Digoxin 毒性風險；低血鉀可加重，但現行情境欄位無法表達血鉀基線。',
+    descriptionZh: 'Digoxin toxicity risk; hypokalemia can exacerbate it, but the current context field cannot express baseline serum potassium.',
   },
   {
     id: 'hf_worsening_risk',
@@ -1503,7 +1503,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '收縮力過度下降時之心衰竭惡化風險。',
+    descriptionZh: 'Risk of worsening heart failure when contractility is excessively decreased.',
   },
 
   // === DIURETIC-RENAL LIBRARY BATCH 1 ===
@@ -1518,7 +1518,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '集尿管主細胞上皮鈉通道；Amiloride 直接阻斷後減少鈉重吸收並減少鉀排泄。',
+    descriptionZh: 'Collecting duct principal cell epithelial sodium channel; direct blockade by amiloride reduces sodium reabsorption and potassium excretion.',
   },
   {
     id: 'plasma_osmolality',
@@ -1532,7 +1532,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '血漿滲透壓。Mannitol 作為外源性滲透溶質提高此變量；並非受體結合標的。',
+    descriptionZh: 'Plasma osmolality. Mannitol increases this variable as an exogenous osmotic solute; not a receptor-binding target.',
   },
   {
     id: 'tubular_osmotic_load',
@@ -1545,7 +1545,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腎小管腔內不易重吸收之滲透溶質負荷，可限制水分重吸收。',
+    descriptionZh: 'The load of poorly reabsorbable osmotic solutes in the renal tubular lumen limits water reabsorption.',
   },
   {
     id: 'volume_depletion_risk',
@@ -1560,7 +1560,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '有效循環血容量下降時之容量不足風險；風險上升不等同必然出現低血壓或休克。',
+    descriptionZh: 'Risk of volume depletion when effective circulating blood volume decreases; increased risk does not necessarily manifest as hypotension or shock.',
   },
 
   // === LIPID LIBRARY BATCH 1 ===
@@ -1575,7 +1575,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '肝臟膽固醇合成限速酶；他汀類直接抑制。',
+    descriptionZh: 'Rate-limiting enzyme of hepatic cholesterol synthesis; directly inhibited by statins.',
   },
   {
     id: 'npc1l1',
@@ -1588,7 +1588,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '小腸膽固醇吸收轉運蛋白；Ezetimibe 直接抑制。',
+    descriptionZh: 'Small intestinal cholesterol absorption transporter; directly inhibited by Ezetimibe.',
   },
   {
     id: 'pcsk9',
@@ -1601,7 +1601,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '促進肝臟 LDL 受體降解之蛋白；抑制後 LDL 受體可保留於細胞表面。',
+    descriptionZh: 'Protein promoting hepatic LDL receptor degradation; inhibition preserves LDL receptors on the cell surface.',
   },
   {
     id: 'ppar_alpha',
@@ -1614,7 +1614,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '調節脂肪酸氧化與脂蛋白脂酶相關基因之核受體；Fibrate 激動。',
+    descriptionZh: 'Nuclear receptor regulating fatty acid oxidation and lipoprotein lipase-related genes; Fibrate agonism.',
   },
   {
     id: 'intestinal_bile_acid',
@@ -1628,7 +1628,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '腸腔膽酸池；樹脂類結合後減少膽酸再吸收。',
+    descriptionZh: 'Luminal bile acid pool; resins bind to reduce bile acid reabsorption.',
   },
   {
     id: 'hepatic_cholesterol_synthesis',
@@ -1641,7 +1641,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肝臟膽固醇合成速率。',
+    descriptionZh: 'Hepatic cholesterol synthesis rate.',
   },
   {
     id: 'intestinal_cholesterol_absorption',
@@ -1654,7 +1654,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '小腸膽固醇吸收量。',
+    descriptionZh: 'Small intestinal cholesterol absorption amount.',
   },
   {
     id: 'ldl_receptor',
@@ -1667,7 +1667,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肝臟清除循環 LDL 之受體活性。',
+    descriptionZh: 'Receptor activity for hepatic clearance of circulating LDL.',
   },
   {
     id: 'ldl_c',
@@ -1680,7 +1680,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 5,
-    descriptionZh: '循環低密度脂蛋白膽固醇定性方向。',
+    descriptionZh: 'Qualitative direction of circulating low-density lipoprotein cholesterol.',
   },
   {
     id: 'triglyceride',
@@ -1693,7 +1693,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 5,
-    descriptionZh: '血漿三酸甘油酯定性方向。',
+    descriptionZh: 'Qualitative direction of plasma triglycerides.',
   },
   {
     id: 'ldl_lowering_benefit',
@@ -1708,7 +1708,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: 'LDL-C 下降之效益標記，不是臨床風險；不等同個人心血管事件已被預防。',
+    descriptionZh: 'Marker of LDL-C reduction benefit, not clinical risk; does not equate to personal cardiovascular events being prevented.',
   },
   {
     id: 'myopathy_risk',
@@ -1723,7 +1723,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '他汀或 Fibrate 相關肌肉病變風險；引擎未表達藥物交互作用強度。',
+    descriptionZh: 'Risk of statin- or fibrate-related myopathy; engine does not express drug interaction strength.',
   },
 
   // === COAGULATION LIBRARY BATCH 1 ===
@@ -1738,7 +1738,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '維他命 K 環氧化物還原酶；抑制後減少維他命 K 循環。',
+    descriptionZh: 'Vitamin K epoxide reductase; inhibition reduces vitamin K recycling.',
   },
   {
     id: 'vitamin_k',
@@ -1751,7 +1751,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 2,
-    descriptionZh: '可供凝血因子活化使用之維他命 K。VKOR 維持其循環；外源補充可提高其可利用率。',
+    descriptionZh: 'Vitamin K available for coagulation factor activation. VKOR maintains its cycle; exogenous supplementation increases its availability.',
   },
   {
     id: 'heparin_molecule',
@@ -1764,7 +1764,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 1,
-    descriptionZh: '循環中之肝素分子。肝素提高此池；魚精蛋白結合可中和已升高之肝素池。',
+    descriptionZh: 'Circulating heparin molecules. Heparin increases this pool; protamine binding neutralizes the elevated heparin pool.',
   },
   {
     id: 'protamine_binding',
@@ -1777,7 +1777,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '魚精蛋白與肝素結合之過程。單獨出現時，若循環肝素池未升高，不把抗凝血酶推至基線以下。',
+    descriptionZh: 'Protamine binds to heparin. When present alone and circulating heparin is not elevated, it does not push antithrombin below baseline.',
   },
   {
     id: 'antithrombin',
@@ -1790,7 +1790,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '抗凝血酶活性；循環肝素增強其對凝血酶與 Xa 之抑制。',
+    descriptionZh: 'Antithrombin activity; circulating heparin enhances its inhibition of thrombin and Xa.',
   },
   {
     id: 'factor_xa',
@@ -1803,7 +1803,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '凝血級聯中活化 X 因子，促進凝血酶生成。',
+    descriptionZh: 'Activates factor X in the coagulation cascade, promoting thrombin generation.',
   },
   {
     id: 'thrombin',
@@ -1816,7 +1816,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '凝血酶將纖維蛋白原轉為纖維蛋白，並活化血小板。',
+    descriptionZh: 'Thrombin converts fibrinogen to fibrin and activates platelets.',
   },
   {
     id: 'p2y12',
@@ -1829,7 +1829,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '血小板 ADP 受體；拮抗後減少血小板聚集。',
+    descriptionZh: 'Platelet ADP receptor; antagonism decreases platelet aggregation.',
   },
   {
     id: 'factor_viii_activity',
@@ -1843,7 +1843,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '凝血因子 VIII 活性；補充治療提高此活性。並非小分子受體標的。',
+    descriptionZh: 'Coagulation factor VIII activity; replacement therapy increases this activity. Not a small molecule receptor target.',
   },
   {
     id: 'local_endothelial_injury',
@@ -1857,7 +1857,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '局部靜脈內皮損傷，用於硬化劑造成之局部血栓閉塞模型。',
+    descriptionZh: 'Local venous endothelial injury, used for sclerosant-induced local thrombus occlusion model.',
   },
   {
     id: 'vitamin_k_factors',
@@ -1870,7 +1870,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '因子 II、VII、IX、X 之功能性活性。',
+    descriptionZh: 'Functional activity of factors II, VII, IX, and X.',
   },
   {
     id: 'thrombosis_risk',
@@ -1885,7 +1885,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血栓形成風險；纖維蛋白凝塊穩定度下降時風險方向下降。',
+    descriptionZh: 'Thrombosis risk; risk direction decreases when fibrin clot stability decreases.',
   },
   {
     id: 'local_sclerosis_benefit',
@@ -1900,7 +1900,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '局部靜脈硬化閉塞之效益標記；只代表局部作用，不是全身抗凝效果。',
+    descriptionZh: 'Benefit marker of local venous sclerosis and occlusion; represents local action only, not systemic anticoagulant effect.',
   },
 
   // === RESPIRATORY LIBRARY BATCH 1 ===
@@ -1915,7 +1915,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '氣道平滑肌 M3 受體，促進支氣管收縮；抗膽鹼支氣管擴張劑拮抗此受體。',
+    descriptionZh: 'Airway smooth muscle M3 receptors promote bronchoconstriction; anticholinergic bronchodilators antagonize this receptor.',
   },
   {
     id: 'pde_airway',
@@ -1928,7 +1928,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '氣道磷酸二酯酶；抑制後 cAMP 上升，支氣管舒張。Theophylline 之腺苷拮抗細節未完整建模。',
+    descriptionZh: 'Airway phosphodiesterase; inhibition increases cAMP, causing bronchodilation. Theophylline adenosine antagonism details not fully modeled.',
   },
   {
     id: 'cyslt1',
@@ -1942,7 +1942,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     layerHint: 3,
-    descriptionZh: '氣道 CysLT1 受體，介導白三烯所致之支氣管收縮。',
+    descriptionZh: 'Airway CysLT1 receptors mediate leukotriene-induced bronchoconstriction.',
   },
   {
     id: 'pde4_inflammatory',
@@ -1955,7 +1955,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '氣道炎症細胞 PDE4；抑制後降低炎症訊號。',
+    descriptionZh: 'Airway inflammatory cell PDE4; inhibition reduces inflammatory signaling.',
   },
   {
     id: 'mu_opioid_cough',
@@ -1968,7 +1968,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '延腦咳嗽通路 μ 受體；激動後抑制咳嗽反射。',
+    descriptionZh: 'Medullary cough pathway $\\mu$ receptor; activation inhibits the cough reflex.',
   },
   {
     id: 'respiratory_drive',
@@ -1981,7 +1981,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '中樞呼吸驅動。腦幹腺苷受體活化、鎮痛通路 μ 受體活化與麻醉深度上升均可降低此變量。',
+    descriptionZh: 'Central respiratory drive. Brainstem adenosine receptor activation, analgesic pathway $\\mu$-receptor activation, and increased depth of anesthesia can all decrease this variable.',
   },
   {
     id: 'adenosine_cns_respiratory',
@@ -1994,7 +1994,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '腦幹呼吸調控區的腺苷 A1 與 A2A 受體；活化後抑制中樞呼吸驅動。與房室結 A1 受體分開建模。',
+    descriptionZh: 'Adenosine A1 and A2A receptors in the brainstem respiratory control area; activation inhibits central respiratory drive. Modeled separately from the atrioventricular node A1 receptor.',
   },
   {
     id: 'airway_mucus_viscosity',
@@ -2008,7 +2008,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '氣道黏液黏稠度；黏液溶解藥降低此變量。',
+    descriptionZh: 'Airway mucus viscosity; mucolytics decrease this variable.',
   },
   {
     id: 'airway_inflammation',
@@ -2021,7 +2021,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '氣道炎症活動之定性方向。',
+    descriptionZh: 'Qualitative direction of airway inflammatory activity.',
   },
   {
     id: 'alveolar_surface_tension',
@@ -2035,7 +2035,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '肺泡表面張力；肺表面活性物質降低此張力。',
+    descriptionZh: 'Alveolar surface tension; pulmonary surfactant decreases this tension.',
   },
   {
     id: 'mucus_clearance_benefit',
@@ -2050,7 +2050,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '黏液黏稠度下降時之清除效益標記，不是臨床風險。',
+    descriptionZh: 'Benefit biomarker of decreased mucus viscosity, not a clinical risk.',
   },
   {
     id: 'cough_suppression_benefit',
@@ -2065,7 +2065,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '咳嗽反射下降時之鎮咳效益標記。呼吸抑制等鴉片類其他效應未在本組完整展開。',
+    descriptionZh: 'Marker of antitussive efficacy when the cough reflex is decreased. Other opioid effects such as respiratory depression are not fully elaborated in this group.',
   },
   {
     id: 'neonatal_rds_benefit',
@@ -2080,7 +2080,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '肺泡表面張力下降時，新生兒呼吸窘迫相關效益標記。',
+    descriptionZh: 'Benefit biomarker associated with neonatal respiratory distress when alveolar surface tension decreases.',
   },
 
   {
@@ -2096,7 +2096,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '中樞呼吸驅動上升時，呼吸暫停相關效益標記。',
+    descriptionZh: 'Apnea-related benefit marker when central respiratory drive increases.',
   },
 
   // === ENDOCRINE-DIABETES LIBRARY BATCH 1 ===
@@ -2111,7 +2111,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '胰島素受體；活化後促進葡萄糖利用並促使鉀離子進入細胞。',
+    descriptionZh: 'Insulin receptor; activation promotes glucose utilization and intracellular potassium influx.',
   },
   {
     id: 'hepatic_glucose_production',
@@ -2124,7 +2124,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肝臟葡萄糖生成。升糖素受體活化提高此過程；肝細胞線粒體複合體 I 活性維持其能量供應。',
+    descriptionZh: 'Hepatic gluconeogenesis. Upregulated by glucagon receptor activation; supplied with energy by hepatic mitochondrial complex I activity.',
   },
   {
     id: 'mitochondrial_complex_i',
@@ -2137,7 +2137,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '肝細胞線粒體呼吸鏈複合體 I。抑制後氧化磷酸化下降，不利於耗能的肝糖生成。腺苷酸能量電荷與 AMPK 是否為必要中介，文獻尚未一致。',
+    descriptionZh: 'Hepatocyte mitochondrial respiratory chain complex I. Inhibition leads to decreased oxidative phosphorylation, unfavorable for energy-consuming hepatic gluconeogenesis. Literature lacks consensus on whether adenylate energy charge and AMPK are obligatory mediators.',
   },
   {
     id: 'katp_beta_cell',
@@ -2150,7 +2150,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '胰島 β 細胞 KATP 通道；關閉後促進胰島素分泌。',
+    descriptionZh: 'Pancreatic beta-cell KATP channel; closure promotes insulin secretion.',
   },
   {
     id: 'sglt2',
@@ -2163,7 +2163,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '近端腎小管鈉－葡萄糖共同轉運蛋白；抑制後增加尿糖與排鈉。',
+    descriptionZh: 'Proximal renal tubule sodium-glucose cotransporter; inhibition increases urinary glucose and sodium excretion.',
   },
   {
     id: 'glp1_receptor',
@@ -2176,7 +2176,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: 'GLP-1 受體；激動後以葡萄糖依賴方式促進胰島素分泌。',
+    descriptionZh: 'GLP-1 receptor; agonism promotes glucose-dependent insulin secretion.',
   },
   {
     id: 'glucagon_receptor',
@@ -2189,7 +2189,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '肝臟升糖素受體；活化後提高肝糖輸出。',
+    descriptionZh: 'Hepatic glucagon receptor; activation increases hepatic glucose output.',
   },
   {
     id: 'thyroid_peroxidase',
@@ -2202,7 +2202,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '甲狀腺過氧化酶，參與甲狀腺激素合成。',
+    descriptionZh: 'Thyroid peroxidase, involved in thyroid hormone synthesis.',
   },
   {
     id: 'thyroid_hormone_receptor',
@@ -2215,7 +2215,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '甲狀腺激素核受體；活化後提高代謝需求並可增加心率。',
+    descriptionZh: 'Thyroid nuclear hormone receptor; activation increases metabolic demand and can increase heart rate.',
   },
   {
     id: 'glucocorticoid_receptor',
@@ -2228,7 +2228,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '糖皮質激素受體；活化後提高血糖並降低炎症活動。',
+    descriptionZh: 'Glucocorticoid receptor; activation increases blood glucose and decreases inflammatory activity.',
   },
   {
     id: 'd2_pituitary',
@@ -2241,7 +2241,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '垂體泌乳素細胞 D2 受體；活化後抑制泌乳素分泌。',
+    descriptionZh: 'Pituitary lactotroph D2 receptor; activation inhibits prolactin secretion.',
   },
   {
     id: 'v2_receptor',
@@ -2254,7 +2254,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '集尿管 V2 受體；活化後促進水通道插入與自由水重吸收。',
+    descriptionZh: 'Collecting duct V2 receptor; activation promotes aquaporin insertion and free water reabsorption.',
   },
   {
     id: 'v1_vascular',
@@ -2267,7 +2267,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '血管平滑肌 V1 受體；活化後促進血管收縮。',
+    descriptionZh: 'Vascular smooth muscle V1 receptors; activation promotes vasoconstriction.',
   },
   {
     id: 'cyp11b1',
@@ -2280,7 +2280,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '腎上腺皮質醇合成酶；抑制後皮質醇生成下降。',
+    descriptionZh: 'Adrenal cortisol synthase; inhibition reduces cortisol production.',
   },
   {
     id: 'insulin_secretion',
@@ -2293,7 +2293,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '胰島素分泌之定性方向。',
+    descriptionZh: 'Qualitative direction of insulin secretion.',
   },
   {
     id: 'circulating_thyroid_hormone',
@@ -2306,7 +2306,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '循環甲狀腺激素定性方向。',
+    descriptionZh: 'Qualitative direction of circulating thyroid hormones.',
   },
   {
     id: 'cortisol_activity',
@@ -2319,7 +2319,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '皮質醇活性之定性方向。',
+    descriptionZh: 'Qualitative direction of cortisol activity.',
   },
   {
     id: 'prolactin',
@@ -2332,7 +2332,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '泌乳素分泌之定性方向。',
+    descriptionZh: 'Qualitative direction of prolactin secretion.',
   },
   {
     id: 'free_water_reabsorption',
@@ -2345,7 +2345,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腎臟自由水重吸收；上升時尿量下降、血鈉傾向下降。',
+    descriptionZh: 'Renal free water reabsorption; when increased, urine volume decreases and serum sodium tends to decrease.',
   },
   {
     id: 'hyperglycemia_risk',
@@ -2360,7 +2360,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血糖上升相關風險；風險上升不等同必然出現高血糖急症。',
+    descriptionZh: 'Blood glucose elevation-related risk; increased risk does not equate to the inevitable occurrence of hyperglycemic emergencies.',
   },
   {
     id: 'hyponatremia_risk',
@@ -2375,7 +2375,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血鈉下降相關風險。',
+    descriptionZh: 'Risks associated with decreased blood sodium.',
   },
   {
     id: 'prolactin_suppression_benefit',
@@ -2390,7 +2390,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '泌乳素分泌下降之效益標記。',
+    descriptionZh: 'Efficacy marker for decreased prolactin secretion.',
   },
 
   // === FLUID-ELECTROLYTE LIBRARY BATCH 1 ===
@@ -2406,7 +2406,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '細胞外鈉負荷；含鈉晶體液提高此變量。',
+    descriptionZh: 'Extracellular sodium load; increased by sodium-containing crystalloids.',
   },
   {
     id: 'extracellular_potassium_load',
@@ -2420,7 +2420,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '細胞外鉀負荷；補鉀製劑提高此變量。',
+    descriptionZh: 'Extracellular potassium load; increased by potassium supplementation.',
   },
   {
     id: 'intestinal_potassium_binding',
@@ -2434,7 +2434,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '腸道鉀結合；鉀結合劑提高此過程並降低血鉀。',
+    descriptionZh: 'Intestinal potassium binding; potassium binders enhance this process and lower serum potassium.',
   },
   {
     id: 'plasma_oncotic_pressure',
@@ -2448,7 +2448,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '血漿膠體滲透壓；白蛋白提高此變量。',
+    descriptionZh: 'Plasma colloid osmotic pressure; albumin increases this variable.',
   },
   {
     id: 'serum_calcium',
@@ -2462,7 +2462,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '血清鈣定性方向。',
+    descriptionZh: 'Qualitative direction of serum calcium.',
   },
   {
     id: 'serum_magnesium',
@@ -2476,7 +2476,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '血清鎂定性方向。',
+    descriptionZh: 'Qualitative direction of serum magnesium.',
   },
   {
     id: 'serum_phosphate',
@@ -2490,7 +2490,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '血清磷酸鹽定性方向。',
+    descriptionZh: 'Qualitative direction of serum phosphate.',
   },
   {
     id: 'plasma_bicarbonate',
@@ -2504,7 +2504,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '血漿碳酸氫鹽定性方向。',
+    descriptionZh: 'Plasma bicarbonate qualitative trend.',
   },
   {
     id: 'calcium_sensing_receptor',
@@ -2517,7 +2517,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '副甲狀腺鈣敏感受體；活化後抑制 PTH 分泌。',
+    descriptionZh: 'Parathyroid calcium-sensing receptor; activation inhibits PTH secretion.',
   },
   {
     id: 'pth',
@@ -2530,7 +2530,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '副甲狀腺激素，提高血鈣。',
+    descriptionZh: 'Parathyroid hormone, increases blood calcium.',
   },
   {
     id: 'intestinal_phosphate_binding',
@@ -2544,7 +2544,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '腸道磷酸鹽結合；磷結合劑提高此過程。',
+    descriptionZh: 'Intestinal phosphate binding; phosphate binders enhance this process.',
   },
   {
     id: 'fluid_overload_risk',
@@ -2559,7 +2559,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '有效循環血容量上升時之容量負荷風險。',
+    descriptionZh: 'Risk of volume overload when effective circulating blood volume increases.',
   },
   {
     id: 'hypernatremia_risk',
@@ -2574,7 +2574,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血鈉上升相關風險。',
+    descriptionZh: 'Risks associated with increased blood sodium.',
   },
   {
     id: 'hypercalcemia_risk',
@@ -2589,7 +2589,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血鈣上升相關風險。',
+    descriptionZh: 'Risks associated with increased blood calcium.',
   },
   {
     id: 'hypermagnesemia_risk',
@@ -2604,7 +2604,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血鎂上升相關風險。',
+    descriptionZh: 'Risks associated with increased serum magnesium.',
   },
 
   {
@@ -2620,7 +2620,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血漿碳酸氫鹽上升相關鹼中毒風險。',
+    descriptionZh: 'Alkalosis risk associated with increased plasma bicarbonate.',
   },
   {
     id: 'hyperphosphatemia_risk',
@@ -2635,7 +2635,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血磷上升相關風險。',
+    descriptionZh: 'Risks associated with elevated serum phosphorus.',
   },
 
   {
@@ -2649,7 +2649,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '左室射血分數。Mavacamten 可降低 LVEF；此節點不直接驅動全身血壓。',
+    descriptionZh: 'Left ventricular ejection fraction. Mavacamten can reduce LVEF; this node does not directly drive systemic blood pressure.',
   },
   {
     id: 'beta2_cardiac',
@@ -2666,7 +2666,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'β2',
     groupOrder: 3,
     layerHint: 1,
-    descriptionZh: '心臟 β2 受體約佔心臟 β 受體一部分；激動後可提高心率。選擇性 β2 激動劑仍可出現心動過速。',
+    descriptionZh: 'Cardiac beta-2 receptors constitute a fraction of cardiac beta receptors; stimulation increases heart rate. Selective beta-2 agonists can still cause tachycardia.',
   },
 
   // === GI LIBRARY BATCH 2 ===
@@ -2682,7 +2682,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '抗酸劑在胃腔中和已分泌胃酸的化學過程；不代表壁細胞分泌下降。',
+    descriptionZh: 'Chemical neutralization of secreted gastric acid by antacids in the gastric lumen; does not imply decreased parietal cell secretion.',
   },
   {
     id: 'alginate_raft',
@@ -2696,7 +2696,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '藻酸鹽在胃內容物表面形成筏狀屏障，減少酸性反流上湧。',
+    descriptionZh: 'Alginate forms a raft-like barrier on the surface of gastric contents, reducing acidic reflux.',
   },
   {
     id: 'h2_parietal',
@@ -2709,7 +2709,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '壁細胞 H2 受體；活化後促進胃酸分泌。',
+    descriptionZh: 'Parietal cell H2 receptor; activation promotes gastric acid secretion.',
   },
   {
     id: 'hk_atpase',
@@ -2722,7 +2722,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '壁細胞酸泵；質子泵抑制劑不可逆抑制此轉運體。',
+    descriptionZh: 'Parietal cell acid pump; proton pump inhibitors irreversibly inhibit this transporter.',
   },
   {
     id: 'sucralfate_barrier',
@@ -2736,7 +2736,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '硫糖鋁在酸性環境形成黏附屏障，覆蓋潰瘍面。聚合依賴胃酸，引擎未能以情境欄位表達。',
+    descriptionZh: 'Sucralfate forms an adhesive barrier in acidic environments to cover ulcer surfaces. Polymerization depends on gastric acid, which cannot be expressed by the context field.',
   },
   {
     id: 'm3_gi',
@@ -2753,7 +2753,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'M3',
     groupOrder: 2,
     layerHint: 1,
-    descriptionZh: '腸胃平滑肌 M3 受體；活化後提高平滑肌張力與蠕動。與氣道 M3 分開建模。',
+    descriptionZh: 'Gastrointestinal smooth muscle M3 receptors; activation increases smooth muscle tone and peristalsis. Modeled separately from airway M3.',
   },
   {
     id: 'm3_salivary',
@@ -2770,7 +2770,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'M3',
     groupOrder: 3,
     layerHint: 1,
-    descriptionZh: '唾液腺 M3 受體；活化後促進唾液分泌。',
+    descriptionZh: 'Salivary gland M3 receptors; activation promotes saliva secretion.',
   },
   {
     id: 'intestinal_smooth_muscle_tone',
@@ -2783,7 +2783,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腸道平滑肌張力。腸胃 M3 受體、平滑肌鈉通道與 L 型鈣通道均可調控此變量。',
+    descriptionZh: 'Intestinal smooth muscle tone. Regulated by gastrointestinal M3 receptors, smooth muscle sodium channels, and L-type calcium channels.',
   },
   {
     id: 'nav_gi_smooth_muscle',
@@ -2796,7 +2796,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '腸道平滑肌電壓門控鈉通道。鈉內流參與收縮所需的離子通透。與神經及心肌鈉通道分開建模。美貝維林的確切分子標的未完全確立。',
+    descriptionZh: 'Intestinal smooth muscle voltage-gated sodium channel. Sodium influx contributes to contraction-associated ion permeability. Modeled separately from neuronal and cardiac sodium channels. The exact molecular target of mebeverine is not fully established.',
   },
   {
     id: 'intestinal_aluminium_binding',
@@ -2810,7 +2810,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '鋁鹽在腸腔結合水分與磷酸鹽，糞便含水量下降。',
+    descriptionZh: 'Aluminum salts bind water and phosphate in the intestinal lumen, decreasing fecal water content.',
   },
   {
     id: 'intestinal_magnesium_load',
@@ -2824,7 +2824,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '口服鎂鹽在腸腔的滲透負荷；部分吸收後亦可提高血鎂。',
+    descriptionZh: 'Osmotic load of oral magnesium salts in the intestinal lumen; partial absorption can also increase blood magnesium.',
   },
   {
     id: 'fibre_water_retention',
@@ -2838,7 +2838,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '膨鬆性纖維保留糞便水分並增加糞便體積。',
+    descriptionZh: 'Bulk-forming fiber retains stool water and increases stool volume.',
   },
   {
     id: 'osmotic_colonic_load',
@@ -2852,7 +2852,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '不被完全吸收的滲透活性溶質把水分留在腸腔。',
+    descriptionZh: 'Incompletely absorbed osmotically active solutes retain water in the intestinal lumen.',
   },
   {
     id: 'enteric_stimulant',
@@ -2866,7 +2866,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '刺激性瀉藥提高腸神經叢驅動與結腸蠕動。',
+    descriptionZh: 'Stimulant laxatives increase enteric plexus drive and colonic motility.',
   },
   {
     id: 'intestinal_5asa',
@@ -2880,7 +2880,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '美沙拉嗪等氨基水楊酸在腸黏膜的局部抗炎活性；單一分子標的未完全確立。',
+    descriptionZh: 'Local anti-inflammatory activity of aminosalicylates such as mesalazine in the intestinal mucosa; the single molecular target is not fully established.',
   },
   {
     id: 'mu_opioid_gut',
@@ -2893,7 +2893,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '腸道 μ 受體；激動後抑制蠕動。與咳嗽通路 μ 受體分開，避免止瀉藥誤降咳嗽反射。',
+    descriptionZh: 'Intestinal mu receptors; agonism inhibits motility. Separate from cough pathway mu receptors to avoid unintended suppression of the cough reflex by antidiarrheals.',
   },
   {
     id: 'intestinal_adsorbent',
@@ -2907,7 +2907,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '蒙脫石等吸附劑在腸腔吸附水分與刺激物，提高糞便稠度。',
+    descriptionZh: 'Adsorbents such as smectite adsorb water and irritants in the intestinal lumen, increasing stool consistency.',
   },
   {
     id: 'biliary_cholesterol_saturation',
@@ -2921,7 +2921,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '膽汁膽固醇飽和度；熊去氧膽酸降低此變量，有利膽固醇結石溶解。',
+    descriptionZh: 'Biliary cholesterol saturation; ursodiol decreases this variable, favoring cholesterol gallstone dissolution.',
   },
   {
     id: 'pancreatic_enzyme_activity',
@@ -2935,7 +2935,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 4,
-    descriptionZh: '腸腔胰酶活性；胰酶補充提高此變量。',
+    descriptionZh: 'Luminal pancreatic enzyme activity; pancreatic enzyme supplementation increases this variable.',
   },
   {
     id: 'ht3_emetic',
@@ -2948,7 +2948,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '化學感受器觸發區及迷走傳入之 5-HT3 受體，促進嘔吐中樞活動。',
+    descriptionZh: '5-HT3 receptors in the chemoreceptor trigger zone and vagal afferents promote vomiting center activity.',
   },
   {
     id: 'd2_ctz',
@@ -2961,7 +2961,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '化學感受器觸發區 D2 受體；拮抗後減少嘔吐驅動。與垂體 D2 分開建模。',
+    descriptionZh: 'Chemoreceptor trigger zone D2 receptor; antagonism reduces emetic drive. Modeled separately from pituitary D2.',
   },
   {
     id: 'vestibular_histamine',
@@ -2975,7 +2975,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '前庭相關組織胺活性；倍他司汀作用於此通路，分子細節仍未完全確立。',
+    descriptionZh: 'Vestibular histamine pathway activity; betahistine acts here, molecular details not fully established.',
   },
   {
     id: 'gastric_acid_secretion',
@@ -2988,7 +2988,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '壁細胞胃酸分泌定性方向。',
+    descriptionZh: 'Qualitative direction of parietal cell gastric acid secretion.',
   },
   {
     id: 'luminal_gastric_acidity',
@@ -3001,7 +3001,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '胃腔酸度；可由分泌增加或中和減少而改變。',
+    descriptionZh: 'Gastric acidity; can be altered by increased secretion or decreased neutralization.',
   },
   {
     id: 'acid_reflux',
@@ -3014,7 +3014,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '食道酸性反流暴露。',
+    descriptionZh: 'Esophageal acid reflux exposure.',
   },
   {
     id: 'gut_motility',
@@ -3027,7 +3027,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腸胃推進性蠕動。',
+    descriptionZh: 'Gastrointestinal propulsive peristalsis.',
   },
   {
     id: 'stool_water',
@@ -3040,7 +3040,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '糞便含水量。',
+    descriptionZh: 'fecal water content',
   },
   {
     id: 'bowel_frequency',
@@ -3053,7 +3053,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '排便頻率定性方向。',
+    descriptionZh: 'Qualitative direction of defecation frequency.',
   },
   {
     id: 'bowel_inflammation',
@@ -3066,7 +3066,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腸黏膜炎症活動。',
+    descriptionZh: 'Intestinal mucosal inflammatory activity.',
   },
   {
     id: 'salivation',
@@ -3079,7 +3079,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '唾液分泌。',
+    descriptionZh: 'Salivary secretion.',
   },
   {
     id: 'vomiting_centre',
@@ -3092,7 +3092,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '嘔吐中樞活動。',
+    descriptionZh: 'Vomiting center activity.',
   },
   {
     id: 'vestibular_symptom_drive',
@@ -3105,7 +3105,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '前庭症狀驅動。',
+    descriptionZh: 'Vestibular symptom drive.',
   },
   {
     id: 'dietary_fat_absorption',
@@ -3118,7 +3118,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '膳食脂肪吸收。',
+    descriptionZh: 'Dietary fat absorption.',
   },
   {
     id: 'dyspepsia_relief_benefit',
@@ -3133,7 +3133,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '胃腔酸度下降相關之消化不良緩解效益標記。',
+    descriptionZh: 'Dyspepsia relief benefit marker related to decreased gastric acidity.',
   },
   {
     id: 'reflux_relief_benefit',
@@ -3148,7 +3148,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '酸性反流暴露下降之效益標記。',
+    descriptionZh: 'Biomarker of decreased acidic reflux exposure benefit.',
   },
   {
     id: 'ulcer_protection_benefit',
@@ -3163,7 +3163,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '胃黏膜屏障上升相關之潰瘍保護效益標記。',
+    descriptionZh: 'Ulcer protection efficacy markers related to increased gastric mucosal barrier.',
   },
   {
     id: 'antispasmodic_benefit',
@@ -3178,7 +3178,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '腸道平滑肌張力下降相關之解痙效益標記。',
+    descriptionZh: 'Spasmolytic benefit marker associated with decreased intestinal smooth muscle tone.',
   },
   {
     id: 'constipation_risk',
@@ -3193,7 +3193,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '排便頻率下降相關之便秘風險。',
+    descriptionZh: 'Constipation risk associated with decreased defecation frequency.',
   },
   {
     id: 'laxation_benefit',
@@ -3208,7 +3208,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '排便頻率上升相關之通便效益標記。',
+    descriptionZh: 'Laxative efficacy marker associated with increased defecation frequency.',
   },
   {
     id: 'diarrhoea_risk',
@@ -3223,7 +3223,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '排便頻率上升相關之腹瀉風險。',
+    descriptionZh: 'Diarrhea risk associated with increased defecation frequency.',
   },
   {
     id: 'diarrhoea_control_benefit',
@@ -3238,7 +3238,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '蠕動或腸腔刺激負荷下降相關之止瀉效益標記。',
+    descriptionZh: 'Biomarker of antidiarrheal efficacy related to reduced peristalsis or luminal irritation load.',
   },
   {
     id: 'ibd_control_benefit',
@@ -3253,7 +3253,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '腸黏膜炎症下降相關之炎症性腸病控制效益標記。',
+    descriptionZh: 'Inflammatory bowel disease control benefit marker related to decreased intestinal mucosal inflammation.',
   },
   {
     id: 'antiemetic_benefit',
@@ -3268,7 +3268,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '嘔吐中樞活動下降相關之止嘔效益標記。',
+    descriptionZh: 'Antiemetic efficacy marker associated with decreased vomiting center activity.',
   },
   {
     id: 'vertigo_control_benefit',
@@ -3283,7 +3283,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '前庭症狀驅動下降相關之眩暈控制效益標記。',
+    descriptionZh: 'Vertigo control efficacy marker related to decreased vestibular symptom drive.',
   },
   {
     id: 'dry_mouth_risk',
@@ -3298,7 +3298,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '唾液分泌下降相關之口乾風險。',
+    descriptionZh: 'Dry mouth risk associated with decreased salivary secretion.',
   },
   {
     id: 'extrapyramidal_risk',
@@ -3313,7 +3313,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '止嘔相關 D2 拮抗之錐體外症狀風險。黑質紋狀體路徑未另建節點。',
+    descriptionZh: 'Risk of extrapyramidal symptoms from anti-emetic D2 antagonism. Nigrostriatal pathway not separately modeled.',
   },
   {
     id: 'gallstone_dissolution_benefit',
@@ -3328,7 +3328,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '膽汁膽固醇飽和度下降相關之結石溶解效益標記。',
+    descriptionZh: 'Marker of gallstone dissolution efficacy related to decreased biliary cholesterol saturation.',
   },
   {
     id: 'pancreatic_enzyme_benefit',
@@ -3343,7 +3343,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '膳食脂肪吸收上升相關之胰酶補充效益標記。',
+    descriptionZh: 'Marker of pancreatic enzyme replacement efficacy related to increased dietary fat absorption.',
   },
 
   // === PSYCHIATRIC LIBRARY BATCH 2 ===
@@ -3358,7 +3358,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中腦邊緣多巴胺 D2 受體。與化學感受器觸發區 D2、垂體 D2 分開建模。',
+    descriptionZh: 'Mesolimbic dopamine D2 receptor, modeled separately from CTZ D2 and pituitary D2.',
   },
   {
     id: 'd2_nigrostriatal',
@@ -3371,7 +3371,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '黑質紋狀體多巴胺 D2 受體。拮抗後錐體外症狀風險上升。',
+    descriptionZh: 'Nigrostriatal dopamine D2 receptor. Antagonism increases extrapyramidal symptom risk.',
   },
   {
     id: 'ht2a_cns',
@@ -3384,7 +3384,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞 5-HT2A 受體。非典型抗精神病藥常拮抗此受體。',
+    descriptionZh: 'Central 5-HT2A receptors. Atypical antipsychotics commonly antagonize this receptor.',
   },
   {
     id: 'ht2c_cns',
@@ -3397,7 +3397,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞 5-HT2C 受體。拮抗與食慾及血糖上升有關，代謝路徑仍屬多因素。',
+    descriptionZh: 'Central 5-HT2C receptors. Antagonism is associated with increased appetite and blood glucose; metabolic pathways remain multifactorial.',
   },
   {
     id: 'h1_cns',
@@ -3410,7 +3410,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞組織胺 H1 受體。活化促進覺醒；拮抗可致鎮靜。',
+    descriptionZh: 'Central histamine H1 receptor. Activation promotes wakefulness; antagonism causes sedation.',
   },
   {
     id: 'lithium_cellular_signalling',
@@ -3424,7 +3424,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '鋰鹽作用之細胞內訊號過程。單一分子標的未完全確立，此節點只代表可觀察之鋰鹽暴露。',
+    descriptionZh: 'Intracellular signaling process of lithium salt action. Single molecular target not fully established; this node represents only observable lithium exposure.',
   },
   {
     id: 'sert',
@@ -3437,7 +3437,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '血清素轉運體。抑制後突觸血清素上升。',
+    descriptionZh: 'Serotonin transporter. Inhibition increases postsynaptic serotonin.',
   },
   {
     id: 'net_cns',
@@ -3450,7 +3450,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞正腎上腺素轉運體。抑制後突觸正腎上腺素上升。',
+    descriptionZh: 'Central norepinephrine transporter. Inhibition increases postsynaptic norepinephrine.',
   },
   {
     id: 'dat',
@@ -3463,7 +3463,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '多巴胺轉運體。抑制後突觸多巴胺上升。',
+    descriptionZh: 'Dopamine transporter. Inhibition increases postsynaptic dopamine.',
   },
   {
     id: 'maoa',
@@ -3476,7 +3476,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '單胺氧化酶 A。抑制後血清素與正腎上腺素降解減少。',
+    descriptionZh: 'Monoamine oxidase A. Inhibition decreases serotonin and norepinephrine degradation.',
   },
   {
     id: 'gaba_a',
@@ -3489,7 +3489,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: 'GABA-A 氯離子通道受體。苯二氮䓬類與 Z 類藥物為正向異位調節。',
+    descriptionZh: 'GABA-A chloride channel receptor. Benzodiazepines and Z-drugs are positive allosteric modulators.',
   },
   {
     id: 'melatonin_receptor',
@@ -3502,7 +3502,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '褪黑激素 MT1／MT2 受體。激動後促進睡眠傾向。',
+    descriptionZh: 'Melatonin MT1/MT2 receptors. Agonism promotes sleep propensity.',
   },
   {
     id: 'mu_opioid_cns',
@@ -3515,7 +3515,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞獎賞通路 μ 受體。與咳嗽通路、腸道 μ 受體分開建模。',
+    descriptionZh: 'Central reward pathway $\\mu$ receptor. Modeled separately from the cough pathway and enteric $\\mu$ receptors.',
   },
   {
     id: 'nachr_alpha4beta2',
@@ -3528,7 +3528,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞尼古丁 α4β2 受體。激動可減輕尼古丁戒斷驅動。',
+    descriptionZh: 'Central nicotinic $\\alpha 4 \\beta 2$ receptor. Agonism reduces nicotine withdrawal drive.',
   },
   {
     id: 'ache_cns',
@@ -3541,7 +3541,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞乙醯膽鹼酯酶。抑制後突觸乙醯膽鹼上升。',
+    descriptionZh: 'Central acetylcholinesterase. Inhibition increases postsynaptic acetylcholine.',
   },
   {
     id: 'nmda_cns',
@@ -3554,7 +3554,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞 NMDA 受體。美金剛為非競爭性拮抗。',
+    descriptionZh: 'Central NMDA receptors. Memantine is a non-competitive antagonist.',
   },
   {
     id: 'psychosis_symptom_drive',
@@ -3567,7 +3567,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '陽性精神病症狀驅動之定性方向。',
+    descriptionZh: 'Qualitative direction driven by positive psychotic symptoms.',
   },
   {
     id: 'mania_symptom_drive',
@@ -3580,7 +3580,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '躁狂症狀驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of manic symptom drive.',
   },
   {
     id: 'synaptic_serotonin',
@@ -3593,7 +3593,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '突觸間隙血清素之定性方向。',
+    descriptionZh: 'Qualitative direction of synaptic cleft serotonin.',
   },
   {
     id: 'synaptic_noradrenaline',
@@ -3606,7 +3606,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '突觸間隙正腎上腺素之定性方向。',
+    descriptionZh: 'Qualitative direction of synaptic cleft norepinephrine.',
   },
   {
     id: 'synaptic_dopamine',
@@ -3619,7 +3619,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '突觸間隙多巴胺之定性方向。',
+    descriptionZh: 'Qualitative direction of synaptic cleft dopamine.',
   },
   {
     id: 'depressive_symptom_drive',
@@ -3632,7 +3632,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '抑鬱症狀驅動之定性方向。抗抑鬱藥臨床起效延遲未能以時間軸表達。',
+    descriptionZh: 'Qualitative direction of depression symptom drive. Clinical onset delay of antidepressants is not represented on the timeline.',
   },
   {
     id: 'anxiety_drive',
@@ -3645,7 +3645,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '焦慮驅動之定性方向。與既有警覺度節點分開，以免興奮劑路徑被誤讀為抗焦慮。',
+    descriptionZh: 'Qualitative direction of anxiety drive. Kept separate from existing arousal nodes to prevent stimulant pathways from being misread as anxiolytic.',
   },
   {
     id: 'sleep_propensity',
@@ -3658,7 +3658,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '入睡傾向之定性方向。',
+    descriptionZh: 'Qualitative direction of sleep propensity.',
   },
   {
     id: 'attention_control',
@@ -3671,7 +3671,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '注意力調控之定性方向。',
+    descriptionZh: 'Qualitative direction of attention regulation.',
   },
   {
     id: 'reward_drive',
@@ -3684,7 +3684,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '物質相關獎賞驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of substance-related reward drive.',
   },
   {
     id: 'nicotine_withdrawal_drive',
@@ -3697,7 +3697,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '尼古丁戒斷驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of nicotine withdrawal drive.',
   },
   {
     id: 'central_cholinergic_transmission',
@@ -3710,7 +3710,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '中樞膽鹼能傳遞之定性方向。',
+    descriptionZh: 'Qualitative direction of central cholinergic transmission.',
   },
   {
     id: 'cognitive_function',
@@ -3723,7 +3723,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '認知功能之定性方向。失智症藥物之效益幅度未以數值表達。',
+    descriptionZh: 'Qualitative direction of cognitive function. Dementia drug benefit magnitude is not expressed numerically.',
   },
   {
     id: 'antipsychotic_benefit',
@@ -3738,7 +3738,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '精神病症狀驅動下降相關之抗精神病效益標記。',
+    descriptionZh: 'Antipsychotic efficacy marker associated with decreased psychotic symptom drive.',
   },
   {
     id: 'mood_stabilisation_benefit',
@@ -3753,7 +3753,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '躁狂症狀驅動下降相關之情緒穩定效益標記。',
+    descriptionZh: 'Mood stabilization efficacy marker related to decreased manic symptom drive.',
   },
   {
     id: 'antidepressant_benefit',
@@ -3768,7 +3768,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '抑鬱症狀驅動下降相關之抗抑鬱效益標記。',
+    descriptionZh: 'Antidepressant efficacy marker associated with decreased depression symptom drive.',
   },
   {
     id: 'anxiolytic_benefit',
@@ -3783,7 +3783,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '焦慮驅動下降相關之抗焦慮效益標記。',
+    descriptionZh: 'Marker of anxiolytic efficacy associated with decreased anxiety drive.',
   },
   {
     id: 'hypnotic_benefit',
@@ -3798,7 +3798,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '入睡傾向上升相關之催眠效益標記。',
+    descriptionZh: 'Hypnotic efficacy markers related to increased sleep propensity.',
   },
   {
     id: 'sedation_risk',
@@ -3813,7 +3813,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '警覺度下降相關之鎮靜風險。',
+    descriptionZh: 'Sedation risk related to decreased alertness.',
   },
   {
     id: 'hyperprolactinemia_risk',
@@ -3828,7 +3828,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '泌乳素分泌上升相關之高泌乳素風險。',
+    descriptionZh: 'Hyperprolactinemia risk associated with increased prolactin secretion.',
   },
   {
     id: 'adhd_control_benefit',
@@ -3843,7 +3843,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '注意力調控上升相關之專注力不足／過度活躍症狀控制效益標記。',
+    descriptionZh: 'Biomarker of attention regulation-associated ADHD symptom control efficacy.',
   },
   {
     id: 'substance_use_reduction_benefit',
@@ -3858,7 +3858,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '獎賞驅動下降相關之物質使用減少效益標記。',
+    descriptionZh: 'Marker of substance use reduction efficacy associated with decreased reward drive.',
   },
   {
     id: 'nicotine_withdrawal_relief_benefit',
@@ -3873,7 +3873,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '尼古丁戒斷驅動下降相關之戒斷緩解效益標記。',
+    descriptionZh: 'Marker of reduced nicotine withdrawal drive-associated relief efficacy.',
   },
   {
     id: 'cognitive_benefit',
@@ -3888,7 +3888,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '認知功能上升相關之認知效益標記。',
+    descriptionZh: 'Cognitive benefit marker associated with increased cognitive function.',
   },
 
   // === NEUROLOGY LIBRARY BATCH 2 ===
@@ -3903,7 +3903,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞神經元電壓門控鈉通道。與心肌 Nav1.5 分開建模。阻斷後降低重複放電。',
+    descriptionZh: 'Central neuronal voltage-gated sodium channel. Modeled separately from cardiac Nav1.5. Blockade reduces repetitive firing.',
   },
   {
     id: 'sv2a',
@@ -3917,7 +3917,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '突觸囊泡蛋白 2A。左乙拉西坦結合此蛋白並降低囊泡遞質釋放；此節點代表可觀察之 SV2A 相關釋放活性。',
+    descriptionZh: 'Synaptic vesicle glycoprotein 2A. Levetiracetam binds to this protein and reduces vesicular neurotransmitter release; this node represents observable SV2A-related release activity.',
   },
   {
     id: 'valproate_cellular_action',
@@ -3931,7 +3931,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '丙戊酸鹽作用之細胞過程。單一分子標的未完全確立，此節點只代表可觀察之丙戊酸鹽暴露。',
+    descriptionZh: 'Cellular processes of valproate action. Single molecular targets are not fully established; this node represents observable valproate exposure only.',
   },
   {
     id: 'levodopa_cns_delivery',
@@ -3945,7 +3945,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '左旋多巴進入中樞並可供轉化為多巴胺之過程。複方中之周邊脫羧酶抑制劑提高此供應。',
+    descriptionZh: 'Process of levodopa entering the CNS and becoming available for conversion to dopamine. Peripheral decarboxylase inhibitors in the combination increase this supply.',
   },
   {
     id: 'maob',
@@ -3958,7 +3958,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '單胺氧化酶 B。降解紋狀體多巴胺。與精神科 MAO-A 節點分開建模。',
+    descriptionZh: 'Monoamine oxidase B. Degrades striatal dopamine. Modeled separately from psychiatric MAO-A nodes.',
   },
   {
     id: 'ache_nmj',
@@ -3971,7 +3971,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '神經肌肉接頭乙醯膽鹼酯酶。與中樞 AChE 分開建模，以免重症肌無力用藥被誤接到認知路徑。',
+    descriptionZh: 'Neuromuscular junction acetylcholinesterase. Modeled separately from central AChE to prevent myasthenia gravis drugs from misconnecting to cognitive pathways.',
   },
   {
     id: 'gaba_b',
@@ -3984,7 +3984,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: 'GABA-B 受體。巴氯芬激動此受體以降低痙攣驅動。與 GABA-A 節點分開建模。',
+    descriptionZh: 'GABA-B receptor. Baclofen agonizes this receptor to reduce spastic drive. Modeled separately from the GABA-A node.',
   },
   {
     id: 'pyritinol_cns_activity',
@@ -3998,7 +3998,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '吡硫醇之中樞暴露過程。分子標的與臨床方向未完全確立，此節點只代表可觀察之藥物暴露。',
+    descriptionZh: 'Central exposure process of pyritinol. Since molecular targets and clinical directions are not fully established, this node represents only observable drug exposure.',
   },
   {
     id: 'striatal_dopamine_transmission',
@@ -4011,7 +4011,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '紋狀體多巴胺傳遞之定性方向。與精神科突觸多巴胺節點分開，以免興奮劑路徑被誤讀為改善柏金遜症狀。',
+    descriptionZh: 'Qualitative direction of striatal dopamine transmission. Separated from psychiatric synaptic dopamine nodes to prevent stimulant pathways from being misread as improving Parkinsonian symptoms.',
   },
   {
     id: 'seizure_drive',
@@ -4024,7 +4024,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '癲癇發作驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of seizure drive.',
   },
   {
     id: 'parkinsonian_motor_drive',
@@ -4037,7 +4037,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '柏金遜運動症狀驅動之定性方向。',
+    descriptionZh: 'Qualitative direction driven by Parkinsonian motor symptoms.',
   },
   {
     id: 'nmj_cholinergic_transmission',
@@ -4050,7 +4050,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '神經肌肉接頭膽鹼能傳遞之定性方向。',
+    descriptionZh: 'Qualitative direction of neuromuscular junction cholinergic transmission.',
   },
   {
     id: 'muscle_strength',
@@ -4063,7 +4063,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '骨骼肌力量之定性方向。',
+    descriptionZh: 'Qualitative direction of skeletal muscle strength.',
   },
   {
     id: 'spasticity_drive',
@@ -4076,7 +4076,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '痙攣驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of spasm drive.',
   },
   {
     id: 'seizure_control_benefit',
@@ -4091,7 +4091,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '癲癇發作驅動下降相關之發作控制效益標記。',
+    descriptionZh: 'Seizure control benefit markers associated with decreased seizure drive.',
   },
   {
     id: 'parkinsonism_control_benefit',
@@ -4106,7 +4106,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '柏金遜運動症狀驅動下降相關之症狀控制效益標記。',
+    descriptionZh: 'Symptom control benefit marker associated with decreased Parkinsonian motor symptom drive.',
   },
   {
     id: 'myasthenia_control_benefit',
@@ -4121,7 +4121,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '骨骼肌力量上升相關之重症肌無力控制效益標記。',
+    descriptionZh: 'Biomarker for myasthenia gravis control benefit associated with increased skeletal muscle strength.',
   },
   {
     id: 'spasticity_control_benefit',
@@ -4136,7 +4136,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '痙攣驅動下降相關之痙攣控制效益標記。',
+    descriptionZh: 'Biomarker of spasm control efficacy associated with decreased spasm drive.',
   },
 
   // === PAIN-ANAESTHESIA LIBRARY BATCH 2 ===
@@ -4151,7 +4151,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '中樞鎮痛通路 μ 受體。與咳嗽通路、腸道及獎賞通路 μ 受體分開建模。',
+    descriptionZh: 'Central analgesic pathway $\\mu$ receptor. Modeled separately from the cough pathway, enteric, and reward pathway $\\mu$ receptors.',
   },
   {
     id: 'paracetamol_cns_action',
@@ -4165,7 +4165,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '撲熱息痛之中樞鎮痛過程。單一分子標的未完全確立，此節點只代表可觀察之中樞鎮痛作用。',
+    descriptionZh: 'Paracetamol central analgesic process. Single molecular target not fully established, this node represents only observable central analgesic effect.',
   },
   {
     id: 'ht1bd_cranial',
@@ -4178,7 +4178,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '顱血管及三叉神經相關 5-HT1B／1D 受體。激動後降低偏頭痛驅動。與精神科 5-HT2 節點分開建模。',
+    descriptionZh: 'Cranial vascular and trigeminal-related 5-HT1B/1D receptors. Agonism reduces migraine drive. Modeled separately from psychiatric 5-HT2 nodes.',
   },
   {
     id: 'gaba_anaesthesia',
@@ -4191,7 +4191,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '全身麻醉相關 GABA-A 氯離子通道。與精神科鎮靜／安眠 GABA-A 節點分開，以免苯二氮䓬與 Z 類藥物被誤接到麻醉深度。',
+    descriptionZh: 'General anesthesia-related GABA-A chloride channel. Separated from psychiatric sedative/hypnotic GABA-A nodes to prevent benzodiazepines and Z-drugs from being misrouted to anesthesia depth.',
   },
   {
     id: 'volatile_anaesthetic_action',
@@ -4205,7 +4205,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '吸入麻醉藥之中樞作用過程。分子標的並非單一受體，此節點只代表可觀察之吸入麻醉暴露。',
+    descriptionZh: 'Central action process of inhaled anesthetics. Molecular targets are not a single receptor; this node represents only observable inhaled anesthetic exposure.',
   },
   {
     id: 'nachr_nmj',
@@ -4218,7 +4218,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '神經肌肉接頭尼古丁型乙醯膽鹼受體。與中樞 α4β2 節點分開建模。',
+    descriptionZh: 'Neuromuscular junction nicotinic acetylcholine receptor. Modeled separately from the central alpha-4 beta-2 node.',
   },
   {
     id: 'nav_peripheral',
@@ -4231,7 +4231,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '周邊神經電壓門控鈉通道。與中樞 Nav 及心肌 Nav1.5 分開建模。',
+    descriptionZh: 'Peripheral nerve voltage-gated sodium channels, modeled separately from central Nav and cardiac Nav1.5.',
   },
   {
     id: 'inhaled_nitric_oxide_activity',
@@ -4245,7 +4245,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '吸入一氧化氮之肺血管活性。選擇性肺血管舒張，不經全身一氧化氮／cGMP 節點。',
+    descriptionZh: 'Pulmonary vasoactivity of inhaled nitric oxide. Selective pulmonary vasodilation, bypassing systemic nitric oxide/cGMP nodes.',
   },
   {
     id: 'nociceptive_drive',
@@ -4258,7 +4258,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '痛覺傳入驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of nociceptive afferent drive.',
   },
   {
     id: 'migraine_drive',
@@ -4271,7 +4271,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '偏頭痛症狀驅動之定性方向。',
+    descriptionZh: 'Migraine symptom-driven qualitative direction.',
   },
   {
     id: 'anaesthetic_depth',
@@ -4284,7 +4284,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '全身麻醉深度之定性方向。',
+    descriptionZh: 'Qualitative direction of general anesthesia depth.',
   },
   {
     id: 'peripheral_nerve_conduction',
@@ -4297,7 +4297,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '周邊神經傳導之定性方向。',
+    descriptionZh: 'Qualitative direction of peripheral nerve conduction.',
   },
   {
     id: 'analgesia_benefit',
@@ -4312,7 +4312,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '痛覺傳入驅動下降相關之鎮痛效益標記。',
+    descriptionZh: 'Biomarker of analgesic efficacy associated with decreased nociceptive afferent drive.',
   },
   {
     id: 'migraine_relief_benefit',
@@ -4327,7 +4327,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '偏頭痛症狀驅動下降相關之緩解效益標記。',
+    descriptionZh: 'Migraine relief benefit marker associated with decreased migraine symptom drive.',
   },
   {
     id: 'general_anaesthesia_benefit',
@@ -4342,7 +4342,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '麻醉深度上升相關之全身麻醉效益標記。',
+    descriptionZh: 'Biomarker of general anesthesia efficacy associated with increased anesthetic depth.',
   },
   {
     id: 'local_anaesthesia_benefit',
@@ -4357,7 +4357,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '周邊神經傳導下降相關之局部麻醉效益標記。',
+    descriptionZh: 'Local anesthetic efficacy marker associated with decreased peripheral nerve conduction.',
   },
   {
     id: 'neuromuscular_block_benefit',
@@ -4372,7 +4372,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '骨骼肌力量下降相關之神經肌肉阻斷效益標記。',
+    descriptionZh: 'Biomarker for neuromuscular blockade benefit associated with decreased skeletal muscle strength.',
   },
   {
     id: 'respiratory_depression_risk',
@@ -4387,7 +4387,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '中樞呼吸驅動下降相關之呼吸抑制風險。',
+    descriptionZh: 'Respiratory depression risk associated with decreased central respiratory drive.',
   },
   {
     id: 'pulmonary_hypertension_relief_benefit',
@@ -4402,7 +4402,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '肺血管阻力下降相關之肺高壓緩解效益標記。',
+    descriptionZh: 'Pulmonary hypertension relief benefit biomarker associated with decreased pulmonary vascular resistance.',
   },
 
   // === URO-OBGYN LIBRARY BATCH 2 ===
@@ -4421,7 +4421,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'M3',
     groupOrder: 4,
     layerHint: 1,
-    descriptionZh: '膀胱逼尿肌 M3 受體；活化後提高逼尿肌張力。與腸胃、唾液腺及氣道 M3 分開建模。',
+    descriptionZh: 'Bladder detrusor M3 receptor; activation increases detrusor tone. Modeled separately from GI, salivary gland, and airway M3 receptors.',
   },
   {
     id: 'alpha1_prostate',
@@ -4434,7 +4434,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '前列腺及膀胱頸 α1 受體；活化後提高前列腺平滑肌張力。與血管 α1 節點分開，以免選擇性泌尿用藥被誤接到全身血壓路徑。',
+    descriptionZh: 'Prostatic and bladder neck alpha-1 receptors; activation increases prostatic smooth muscle tone, separated from vascular alpha-1 nodes to avoid off-target systemic blood pressure effects.',
   },
   {
     id: 'oxytocin_receptor',
@@ -4447,7 +4447,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '子宮肌層催產素受體；活化後促進子宮收縮。',
+    descriptionZh: 'Myometrial oxytocin receptor; activation promotes uterine contraction.',
   },
   {
     id: 'ep_uterine',
@@ -4460,7 +4460,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '子宮及宮頸前列腺素 EP 受體。與腎臟局部 PGE2 介質節點分開，以免非類固醇抗炎藥腎臟路徑被誤接到產科子宮作用。',
+    descriptionZh: 'Uterine and cervical prostaglandin EP receptors, separated from renal local PGE2 mediator nodes to prevent misrouting of NSAID renal pathways to obstetric uterine effects.',
   },
   {
     id: 'estrogen_receptor',
@@ -4473,7 +4473,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '全身雌激素核受體；活化後提高雌激素活性。陰道局部雌激素暴露另以局部過程節點建模。',
+    descriptionZh: 'Whole-body estrogen nuclear receptor; activation increases estrogen activity. Local vaginal estrogen exposure is modeled separately via a local process node.',
   },
   {
     id: 'progesterone_receptor',
@@ -4486,7 +4486,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '孕激素核受體；活化後提高孕激素活性並抑制排卵驅動。',
+    descriptionZh: 'Nuclear progesterone receptor; activation increases progestin activity and inhibits ovulation drive.',
   },
   {
     id: 'srd5a',
@@ -4499,7 +4499,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '將睪酮轉為雙氫睪酮之 5α-還原酶。',
+    descriptionZh: '5-alpha-reductase converting testosterone to dihydrotestosterone.',
   },
   {
     id: 'fungal_cyp51',
@@ -4512,7 +4512,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '真菌麥角固醇合成所需之羊毛固醇 14α-去甲基酶。',
+    descriptionZh: 'Lanosterol 14alpha-demethylase required for fungal ergosterol synthesis.',
   },
   {
     id: 'vaginal_oestrogen_activity',
@@ -4526,7 +4526,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '陰道局部雌激素上皮作用。引擎無局部與全身暴露情境，故不接到全身雌激素受體節點。',
+    descriptionZh: 'Local vaginal estrogen epithelial effect. The engine lacks local versus systemic exposure contexts, so it does not connect to systemic estrogen receptor nodes.',
   },
   {
     id: 'dihydrotestosterone',
@@ -4539,7 +4539,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '由 5α-還原酶生成之雄激素，支持前列腺體積。',
+    descriptionZh: 'Androgen produced by 5α-reductase, supporting prostate volume.',
   },
   {
     id: 'detrusor_tone',
@@ -4552,7 +4552,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '膀胱逼尿肌張力之定性方向。',
+    descriptionZh: 'Qualitative direction of bladder detrusor tone.',
   },
   {
     id: 'overactive_bladder_drive',
@@ -4565,7 +4565,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '膀胱過動症狀驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of OAB symptom drive.',
   },
   {
     id: 'prostate_smooth_muscle_tone',
@@ -4578,7 +4578,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '前列腺及膀胱頸平滑肌張力。',
+    descriptionZh: 'Prostatic and bladder neck smooth muscle tone.',
   },
   {
     id: 'prostate_volume',
@@ -4591,7 +4591,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '前列腺體積之定性方向。本模型無時間軸，不能分開數月後之體積變化。',
+    descriptionZh: 'Qualitative direction of prostate volume; this model lacks a timeline and cannot separate volume changes over months.',
   },
   {
     id: 'bladder_outlet_resistance',
@@ -4604,7 +4604,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '膀胱出口阻力；受前列腺平滑肌張力與前列腺體積影響。不重用尿量節點，因尿量代表利尿而非出口阻塞。',
+    descriptionZh: 'Bladder outlet resistance; influenced by prostatic smooth muscle tone and prostate volume. Urine volume node is not reused as it represents diuresis rather than outlet obstruction.',
   },
   {
     id: 'cavernosal_smooth_muscle_tone',
@@ -4617,7 +4617,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '陰莖海綿體平滑肌張力。張力下降有利勃起。',
+    descriptionZh: 'Penile corpus cavernosum smooth muscle tone. Decreased tone facilitates erection.',
   },
   {
     id: 'uterine_contraction',
@@ -4630,7 +4630,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '子宮收縮之定性方向。',
+    descriptionZh: 'Qualitative direction of uterine contractions.',
   },
   {
     id: 'cervical_ripening',
@@ -4643,7 +4643,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '宮頸成熟之定性方向。',
+    descriptionZh: 'Qualitative direction of cervical ripening.',
   },
   {
     id: 'oestrogen_activity',
@@ -4656,7 +4656,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '全身雌激素活性之定性方向。',
+    descriptionZh: 'Qualitative direction of whole-body estrogen activity.',
   },
   {
     id: 'progesterone_activity',
@@ -4669,7 +4669,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '全身孕激素活性之定性方向。',
+    descriptionZh: 'Qualitative direction of systemic progestogenic activity.',
   },
   {
     id: 'ovulation_drive',
@@ -4682,7 +4682,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '排卵驅動之定性方向。引擎無月經週期時間軸。',
+    descriptionZh: 'Qualitative direction of ovulation drive. Engine lacks menstrual cycle timeline.',
   },
   {
     id: 'vaginal_epithelial_trophism',
@@ -4695,7 +4695,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '陰道上皮營養狀態之定性方向。',
+    descriptionZh: 'Qualitative direction of vaginal epithelial nutritional status.',
   },
   {
     id: 'fungal_membrane_integrity',
@@ -4708,7 +4708,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '真菌細胞膜完整性；麥角固醇合成受阻時下降。',
+    descriptionZh: 'Fungal cell membrane integrity; decreases when ergosterol synthesis is inhibited.',
   },
   {
     id: 'overactive_bladder_control_benefit',
@@ -4723,7 +4723,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '膀胱過動症狀驅動下降相關之控制效益標記。',
+    descriptionZh: 'Control benefit marker associated with decreased OAB symptom drive.',
   },
   {
     id: 'urinary_retention_risk',
@@ -4738,7 +4738,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '逼尿肌張力下降相關之尿瀦留風險。風險上升不等同必然出現尿瀦留。',
+    descriptionZh: 'Urinary retention risk associated with decreased detrusor tone. Increased risk does not imply inevitable urinary retention.',
   },
   {
     id: 'bph_voiding_benefit',
@@ -4753,7 +4753,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '膀胱出口阻力下降相關之良性前列腺增生排尿效益標記。',
+    descriptionZh: 'BPH micturition benefit marker associated with decreased bladder outlet resistance.',
   },
   {
     id: 'erectile_function_benefit',
@@ -4768,7 +4768,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '海綿體平滑肌張力下降相關之勃起功能效益標記。',
+    descriptionZh: 'Corpus cavernosum smooth muscle tone decrease-related erectile function benefit markers.',
   },
   {
     id: 'labour_induction_benefit',
@@ -4783,7 +4783,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '子宮收縮上升相關之引產效益標記。',
+    descriptionZh: 'Marker of labor induction benefit associated with increased uterine contractions.',
   },
   {
     id: 'cervical_ripening_benefit',
@@ -4798,7 +4798,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '宮頸成熟上升相關之效益標記。',
+    descriptionZh: 'Benefit marker associated with increased cervical ripening.',
   },
   {
     id: 'uterine_hyperstimulation_risk',
@@ -4813,7 +4813,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '子宮收縮過度上升相關之過度刺激風險。',
+    descriptionZh: 'Risk of hyperstimulation associated with excessively increased uterine contractions.',
   },
   {
     id: 'postpartum_haemorrhage_control_benefit',
@@ -4828,7 +4828,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '子宮收縮上升相關之產後出血控制效益標記。',
+    descriptionZh: 'Marker of postpartum hemorrhage control benefit associated with increased uterine contractions.',
   },
   {
     id: 'tocolysis_benefit',
@@ -4843,7 +4843,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '子宮收縮下降相關之安胎效益標記。',
+    descriptionZh: 'Marker of tocolytic benefit associated with decreased uterine contractions.',
   },
   {
     id: 'oestrogen_replacement_benefit',
@@ -4858,7 +4858,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '全身雌激素活性上升相關之補充效益標記。引擎無停經情境欄位。',
+    descriptionZh: 'Supplementation benefit marker related to increased whole-body estrogen activity. The engine has no menopausal status field.',
   },
   {
     id: 'contraception_benefit',
@@ -4873,7 +4873,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '排卵驅動下降相關之避孕效益標記。',
+    descriptionZh: 'Contraception efficacy marker associated with decreased ovulation drive.',
   },
   {
     id: 'vaginal_candidiasis_control_benefit',
@@ -4888,7 +4888,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '真菌細胞膜完整性下降相關之陰道念珠菌控制效益標記。',
+    descriptionZh: 'Vaginal candidiasis control benefit markers related to decreased fungal cell membrane integrity.',
   },
   {
     id: 'vaginal_atrophy_relief_benefit',
@@ -4903,7 +4903,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '陰道上皮營養上升相關之萎縮緩解效益標記。',
+    descriptionZh: 'Vaginal epithelial nutrition-associated atrophy relief efficacy marker.',
   },
 
   // === BONE-RHEUM LIBRARY BATCH 2 ===
@@ -4918,7 +4918,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '破骨細胞甲羥戊酸途徑之焦磷酸法呢酯合成酶；含氮雙膦酸鹽抑制此酶。',
+    descriptionZh: 'Osteoclast farnesyl pyrophosphate synthase in the mevalonate pathway; inhibited by nitrogen-containing bisphosphonates.',
   },
   {
     id: 'rankl',
@@ -4932,7 +4932,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '核因子 κB 受體活化因子配體，促進破骨細胞形成與活性。',
+    descriptionZh: 'Receptor activator of nuclear factor κB ligand, promotes osteoclast formation and activity.',
   },
   {
     id: 'pth1_receptor',
@@ -4945,7 +4945,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '骨組織 PTH1 受體。間歇性激動以促進骨形成建模；不接到既有血漿 PTH 節點，以免改變先前鈣代謝藥物圖。',
+    descriptionZh: 'Bone tissue PTH1 receptor. Intermittent agonism promotes bone formation modeling; does not connect to existing plasma PTH node to avoid altering previous calcium metabolism drug graph.',
   },
   {
     id: 'xanthine_oxidase',
@@ -4958,7 +4958,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '黃嘌呤氧化酶，催化尿酸生成。',
+    descriptionZh: 'Xanthine oxidase, catalyzing uric acid production.',
   },
   {
     id: 'dihydrofolate_reductase',
@@ -4971,7 +4971,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '二氫葉酸還原酶。甲氨蝶呤直接抑制此酶；類風濕抗炎尚涉及腺苷等下游機制。',
+    descriptionZh: 'Dihydrofolate reductase. Directly inhibited by methotrexate; anti-inflammatory effects in rheumatoid arthritis also involve downstream mechanisms such as adenosine.',
   },
   {
     id: 'musculoskeletal_prostanoids',
@@ -4984,7 +4984,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '關節環氧合酶合成之促炎前列腺素樣介質。與腎臟 PGE2 分開，避免改寫 Ibuprofen 既有腎臟路徑。',
+    descriptionZh: 'Joint cyclooxygenase-synthesized pro-inflammatory prostaglandin-like mediators. Separated from renal PGE2 to avoid rewriting the existing Ibuprofen renal pathway.',
   },
   {
     id: 'soft_tissue_prostanoids',
@@ -4997,7 +4997,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '軟組織局部環氧合酶合成之促炎介質。',
+    descriptionZh: 'Pro-inflammatory mediators synthesized by local cyclooxygenase in soft tissue.',
   },
   {
     id: 'osteoclast_activity',
@@ -5010,7 +5010,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '破骨細胞活性之定性方向。',
+    descriptionZh: 'Qualitative direction of osteoclast activity.',
   },
   {
     id: 'bone_resorption',
@@ -5023,7 +5023,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '骨吸收之定性方向。',
+    descriptionZh: 'Qualitative direction of bone resorption.',
   },
   {
     id: 'bone_formation',
@@ -5036,7 +5036,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '骨形成之定性方向。引擎無間歇給藥時間軸。',
+    descriptionZh: 'Qualitative direction of bone formation. The engine lacks an intermittent dosing timeline.',
   },
   {
     id: 'joint_inflammation',
@@ -5049,7 +5049,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '關節炎症活動之定性方向。',
+    descriptionZh: 'Qualitative direction of joint inflammation activity.',
   },
   {
     id: 'gout_inflammation',
@@ -5062,7 +5062,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '痛風相關關節炎症驅動。引擎無急性發作與長期降尿酸之時間軸。',
+    descriptionZh: 'Gout-related joint inflammation drive. The engine lacks a timeline for acute attacks and long-term uric acid lowering.',
   },
   {
     id: 'serum_urate',
@@ -5075,7 +5075,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '血清尿酸定性方向。',
+    descriptionZh: 'Qualitative direction of serum uric acid.',
   },
   {
     id: 'soft_tissue_inflammation',
@@ -5088,7 +5088,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '軟組織炎症活動之定性方向。',
+    descriptionZh: 'Qualitative direction of soft tissue inflammatory activity.',
   },
   {
     id: 'marrow_function',
@@ -5101,7 +5101,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '骨髓造血功能之定性方向。',
+    descriptionZh: 'Qualitative direction of bone marrow hematopoiesis.',
   },
   {
     id: 'fracture_risk',
@@ -5116,7 +5116,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '骨吸收上升或骨形成下降相關之骨折風險。風險方向不等同必然發生骨折。',
+    descriptionZh: 'Fracture risk associated with increased bone resorption or decreased bone formation. Risk direction does not equate to inevitable fracture.',
   },
   {
     id: 'fracture_prevention_benefit',
@@ -5131,7 +5131,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '骨折風險下降相關之預防效益標記。',
+    descriptionZh: 'Biomarker for reduced fracture risk benefit.',
   },
   {
     id: 'hypocalcemia_risk',
@@ -5146,7 +5146,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血鈣方向下降相關之低血鈣風險。',
+    descriptionZh: 'Hypocalcemia risk associated with decreased blood calcium trend.',
   },
   {
     id: 'rheumatic_control_benefit',
@@ -5161,7 +5161,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '關節炎症下降相關之風濕病控制效益標記。',
+    descriptionZh: 'Rheumatic disease control benefit markers related to decreased joint inflammation.',
   },
   {
     id: 'gout_control_benefit',
@@ -5176,7 +5176,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '痛風炎症驅動下降相關之控制效益標記。',
+    descriptionZh: 'Control benefit markers associated with decreased gout inflammation drive.',
   },
   {
     id: 'soft_tissue_relief_benefit',
@@ -5191,7 +5191,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '軟組織炎症下降相關之緩解效益標記。',
+    descriptionZh: 'Resolution benefit marker associated with decreased soft tissue inflammation.',
   },
   {
     id: 'myelosuppression_risk',
@@ -5206,7 +5206,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '骨髓功能下降相關之骨髓抑制風險。',
+    descriptionZh: 'Myelosuppression risk associated with decreased bone marrow function.',
   },
   {
     id: 'h1_peripheral',
@@ -5219,7 +5219,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '外周組織胺 H1 受體。與中樞 H1 受體分開建模，以免把非鎮靜抗組織胺推成中樞鎮靜。',
+    descriptionZh: 'Peripheral histamine H1 receptor. Modeled separately from central H1 receptors to prevent non-sedating antihistamines from driving central sedation.',
   },
   {
     id: 'calcineurin',
@@ -5232,7 +5232,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: 'T 淋巴細胞鈣調神經磷酸酶。抑制後降低介白素-2 相關活化。腎血管收縮與血壓上升未由此酶活性單向推導。',
+    descriptionZh: 'T lymphocyte calcineurin. Inhibition reduces interleukin-2-related activation. Renal vasoconstriction and blood pressure elevation are not unidirectionally derived from this enzyme activity.',
   },
   {
     id: 'impdh',
@@ -5245,7 +5245,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '淋巴細胞從頭合成鳥嘌呤核苷酸所需之肌苷單磷酸脫氫酶。',
+    descriptionZh: 'Inosine monophosphate dehydrogenase required for de novo guanine nucleotide synthesis in lymphocytes.',
   },
   {
     id: 'lymphocyte_purine_synthesis',
@@ -5259,7 +5259,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '淋巴細胞嘌呤合成過程。硫唑嘌呤抑制此過程；單一分子標的未完全等同某一代謝酶。',
+    descriptionZh: 'Lymphocyte purine synthesis process. Azathioprine inhibits this process; a single molecular target is not entirely equivalent to a specific metabolic enzyme.',
   },
   {
     id: 'circulating_igg',
@@ -5273,7 +5273,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '循環免疫球蛋白 G。正常人免疫球蛋白提高此變量以作抗體補充。高劑量免疫調節路徑未建模。',
+    descriptionZh: 'Circulating immunoglobulin G. In normal individuals, immunoglobulin increases this variable as antibody supplementation. High-dose immunomodulatory pathway not modeled.',
   },
   {
     id: 'interleukin_2',
@@ -5286,7 +5286,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: 'T 淋巴細胞活化相關之介白素-2。',
+    descriptionZh: 'Interleukin-2 associated with T lymphocyte activation.',
   },
   {
     id: 'allergic_symptom_drive',
@@ -5299,7 +5299,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '外周 H1 受體介導之過敏症狀驅動，包括鼻黏膜與皮膚蕁麻疹樣反應。',
+    descriptionZh: 'Peripheral H1 receptor-mediated allergic symptom drive, including nasal mucosal and cutaneous urticarial reactions.',
   },
   {
     id: 'adaptive_immune_activity',
@@ -5312,7 +5312,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '適應性免疫活動之定性方向。',
+    descriptionZh: 'Qualitative direction of adaptive immune activity.',
   },
   {
     id: 'humoral_immune_defence',
@@ -5325,7 +5325,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '循環抗體相關之體液免疫防禦。',
+    descriptionZh: 'Circulating antibody-related humoral immune defense.',
   },
   {
     id: 'allergy_control_benefit',
@@ -5340,7 +5340,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '過敏症狀驅動下降相關之控制效益標記。',
+    descriptionZh: 'Control benefit marker associated with decreased allergy symptom drive.',
   },
   {
     id: 'immune_control_benefit',
@@ -5355,7 +5355,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '適應性免疫活動下降相關之免疫抑制治療效益標記。',
+    descriptionZh: 'Immunosuppressive therapy benefit marker associated with decreased adaptive immune activity.',
   },
   {
     id: 'infection_risk',
@@ -5370,7 +5370,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '適應性免疫活動下降或體液防禦不足相關之感染風險。風險方向不等同必然感染。',
+    descriptionZh: 'Infection risk associated with decreased adaptive immune activity or inadequate humoral defense. Risk direction does not imply inevitable infection.',
   },
   {
     id: 'antibody_replacement_benefit',
@@ -5385,7 +5385,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '循環免疫球蛋白 G 上升相關之抗體補充效益標記。',
+    descriptionZh: 'Antibody supplementation benefit marker associated with elevated circulating immunoglobulin G.',
   },
   {
     id: 'bacterial_pbp',
@@ -5398,7 +5398,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '細菌肽聚醣交聯所需之青黴素結合蛋白。圖譜只表達病原體標的，不推導體溫或白細胞等宿主徵狀。',
+    descriptionZh: 'Penicillin-binding proteins required for bacterial peptidoglycan cross-linking. The map only represents pathogen targets and does not infer host symptoms such as body temperature or white blood cells.',
   },
   {
     id: 'bacterial_30s',
@@ -5412,7 +5412,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '細菌 30S 核糖體亞基。氨基糖苷類直接結合此亞基並抑制蛋白質合成。',
+    descriptionZh: 'Bacterial 30S ribosomal subunit. Aminoglycosides directly bind this subunit and inhibit protein synthesis.',
   },
   {
     id: 'bacterial_dna_gyrase',
@@ -5425,7 +5425,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '細菌 DNA 旋轉酶，參與 DNA 複製時之超螺旋調控。拓撲異構酶 IV 未另建模。',
+    descriptionZh: 'Bacterial DNA gyrase, involved in supercoiling regulation during DNA replication. Topoisomerase IV not separately modeled.',
   },
   {
     id: 'viral_dna_polymerase',
@@ -5438,7 +5438,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '疱疹病毒 DNA 聚合酶。阿昔洛韋經病毒胸苷激酶活化後抑制此酶。活化步驟未另設節點。',
+    descriptionZh: 'Herpes virus DNA polymerase. Acyclovir is activated by viral thymidine kinase to inhibit this enzyme. Activation step has no separate node.',
   },
   {
     id: 'viral_neuraminidase',
@@ -5451,7 +5451,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '流感病毒神經氨酸酶，協助子代病毒顆粒自受感染細胞釋放。',
+    descriptionZh: 'Influenza virus neuraminidase assists in the release of progeny viral particles from infected cells.',
   },
   {
     id: 'viral_reverse_transcriptase',
@@ -5464,7 +5464,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '病毒逆轉錄酶，把病毒 RNA 合成 DNA。拉米夫定抑制此酶。',
+    descriptionZh: 'Viral reverse transcriptase synthesizes DNA from viral RNA, inhibited by lamivudine.',
   },
   {
     id: 'fungal_ergosterol',
@@ -5478,7 +5478,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '真菌細胞膜麥角固醇。多烯類結合麥角固醇後破壞膜功能。此節點與既有陰道真菌 CYP51 路徑分開。',
+    descriptionZh: 'Fungal cell membrane ergosterol. Polyenes bind ergosterol and disrupt membrane function. This node is separate from the existing vaginal fungal CYP51 pathway.',
   },
   {
     id: 'fungal_glucan_synthase',
@@ -5491,7 +5491,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '真菌 β-葡聚糖合成酶，維持細胞壁完整性。',
+    descriptionZh: 'Fungal beta-glucan synthase, maintaining cell wall integrity.',
   },
   {
     id: 'plasmodial_haem_polymerisation',
@@ -5505,7 +5505,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '瘧原蟲消化液泡內之血紅素聚合解毒過程。氯喹與奎寧抑制此過程。',
+    descriptionZh: 'Hemoglobin polymerization detoxification process within the Plasmodium digestive vacuole. Chloroquine and quinine inhibit this process.',
   },
   {
     id: 'plasmodial_artemisinin_activation',
@@ -5519,7 +5519,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '青蒿素類在瘧原蟲內活化後產生活性中間體。本圖以過程節點表達，不另設宿主酶。',
+    descriptionZh: 'Artemisinins generate active intermediates upon activation within Plasmodium. This diagram uses process nodes without dedicated host enzymes.',
   },
   {
     id: 'helminth_beta_tubulin',
@@ -5533,7 +5533,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '蠕蟲 β-微管蛋白，維持微管功能與葡萄糖攝取相關結構。',
+    descriptionZh: 'Helminthic beta-tubulin, maintaining structures related to microtubule function and glucose uptake.',
   },
   {
     id: 'helminth_glucl',
@@ -5546,7 +5546,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '蠕蟲穀氨酸門控氯通道。伊維菌素激動此通道後引起蟲體麻痺。',
+    descriptionZh: 'Helminth glutamate-gated chloride channel. Ivermectin agonizes this channel to cause parasite paralysis.',
   },
   {
     id: 'helminth_calcium_permeability',
@@ -5560,7 +5560,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '吸蟲與絛蟲體被鈣通透性。吡喹酮提高此通透性後引起蟲體麻痺。單一離子通道身份未完全確立。',
+    descriptionZh: 'Calcium permeability of trematode and cestode tegument. Praziquantel increases this permeability, causing parasite paralysis. The exact identity of the single ion channel is not fully established.',
   },
   {
     id: 'bacterial_cell_wall_integrity',
@@ -5573,7 +5573,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '細菌細胞壁完整性之定性方向。',
+    descriptionZh: 'Qualitative direction of bacterial cell wall integrity.',
   },
   {
     id: 'bacterial_protein_synthesis',
@@ -5586,7 +5586,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '細菌蛋白質合成之定性方向。',
+    descriptionZh: 'Qualitative direction of bacterial protein synthesis.',
   },
   {
     id: 'bacterial_dna_replication',
@@ -5599,7 +5599,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '細菌 DNA 複製之定性方向。',
+    descriptionZh: 'Qualitative direction of bacterial DNA replication.',
   },
   {
     id: 'bacterial_viability',
@@ -5612,7 +5612,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '細菌存活能力之定性方向。不對應體溫、白細胞計數或其他宿主感染徵狀。',
+    descriptionZh: 'Qualitative direction of bacterial viability. Does not correspond to body temperature, white blood cell count, or other host infection signs.',
   },
   {
     id: 'viral_genome_synthesis',
@@ -5625,7 +5625,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '病毒基因組合成之定性方向，涵蓋疱疹病毒 DNA 合成與逆轉錄病毒 DNA 合成。',
+    descriptionZh: 'Qualitative direction of viral genome synthesis, covering herpesvirus DNA synthesis and retrovirus DNA synthesis.',
   },
   {
     id: 'viral_particle_release',
@@ -5638,7 +5638,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '流感病毒顆粒自受感染細胞釋放之定性方向。',
+    descriptionZh: 'Qualitative direction of influenza virus particle release from infected cells.',
   },
   {
     id: 'viral_replication',
@@ -5651,7 +5651,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '病毒複製或傳播能力之定性方向。不對應發熱或其他宿主徵狀。',
+    descriptionZh: 'Qualitative direction of viral replication or transmission capacity, not corresponding to fever or other host symptoms.',
   },
   {
     id: 'fungal_cell_wall_integrity',
@@ -5664,7 +5664,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '真菌細胞壁完整性之定性方向。與既有真菌細胞膜完整性節點分開。',
+    descriptionZh: 'Qualitative direction of fungal cell wall integrity, separated from existing fungal cell membrane integrity nodes.',
   },
   {
     id: 'protozoal_viability',
@@ -5677,7 +5677,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '原蟲存活能力之定性方向。本組代表路徑以瘧原蟲機制為主。',
+    descriptionZh: 'Qualitative direction of protozoal viability. This pathway group focuses on Plasmodium mechanisms.',
   },
   {
     id: 'helminth_microtubule_function',
@@ -5690,7 +5690,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '蠕蟲微管功能之定性方向。',
+    descriptionZh: 'Qualitative direction of worm microtubule function.',
   },
   {
     id: 'helminth_viability',
@@ -5703,7 +5703,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '蠕蟲存活能力之定性方向。',
+    descriptionZh: 'Qualitative direction of worm viability.',
   },
   {
     id: 'bacterial_infection_control_benefit',
@@ -5718,7 +5718,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '細菌存活能力下降相關之細菌感染控制效益標記。效益標記不等同臨床治癒。',
+    descriptionZh: 'Marker of bacterial infection control efficacy associated with decreased bacterial viability. Efficacy marker is not equivalent to clinical cure.',
   },
   {
     id: 'viral_infection_control_benefit',
@@ -5733,7 +5733,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '病毒複製下降相關之病毒感染控制效益標記。',
+    descriptionZh: 'Biomarker of viral infection control efficacy associated with decreased viral replication.',
   },
   {
     id: 'fungal_infection_control_benefit',
@@ -5748,7 +5748,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '真菌細胞膜或細胞壁完整性下降相關之真菌感染控制效益標記。既有陰道念珠菌控制效益標記仍然保留。',
+    descriptionZh: 'Fungal infection control benefit markers related to decreased fungal cell membrane or cell wall integrity. Existing vaginal candidiasis control benefit markers are retained.',
   },
   {
     id: 'protozoal_infection_control_benefit',
@@ -5763,7 +5763,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '原蟲存活能力下降相關之原蟲感染控制效益標記。',
+    descriptionZh: 'Marker of protozoan infection control benefit associated with decreased protozoan survival.',
   },
   {
     id: 'helminth_infection_control_benefit',
@@ -5778,7 +5778,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '蠕蟲存活能力下降相關之蠕蟲感染控制效益標記。',
+    descriptionZh: 'Biomarker of helminth infection control efficacy related to decreased worm viability.',
   },
   {
     id: 'dna_alkylation',
@@ -5792,7 +5792,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '烷化劑造成之 DNA 烷化過程。環磷酰胺須經活化，引擎不能表達肝代謝與前藥轉換。',
+    descriptionZh: 'DNA alkylation process caused by alkylating agents. Cyclophosphamide requires activation; the engine cannot express hepatic metabolism and prodrug conversion.',
   },
   {
     id: 'thymidylate_synthase',
@@ -5805,7 +5805,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '胸苷酸合成酶，支持 DNA 合成所需之胸苷酸生成。既有二氫葉酸還原酶節點仍只服務甲氨蝶呤風濕路徑。',
+    descriptionZh: 'Thymidylate synthase supports thymidylate generation required for DNA synthesis, while existing dihydrofolate reductase nodes serve only the methotrexate rheumatologic pathway.',
   },
   {
     id: 'topoisomerase_ii',
@@ -5818,7 +5818,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '拓撲異構酶 II，參與 DNA 複製時之雙鏈斷裂與再連接。蒽環類心臟毒性未接到既有心肌節點。',
+    descriptionZh: 'Topoisomerase II participates in double-strand breaks and re-ligation during DNA replication. Anthracycline cardiotoxicity is not linked to existing myocardial nodes.',
   },
   {
     id: 'aromatase',
@@ -5831,7 +5831,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '芳香化酶，將雄激素轉為雌激素。此節點服務乳腺組織雌激素供應，不改寫全身雌激素活性。',
+    descriptionZh: 'Aromatase converts androgens to estrogens. This node serves the estrogen supply of breast tissue without rewriting systemic estrogen activity.',
   },
   {
     id: 'tumour_oestrogen_receptor',
@@ -5844,7 +5844,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '激素敏感腫瘤細胞之雌激素核受體。與全身雌激素受體分開，避免他莫昔芬被推成全身雌激素拮抗並改寫避孕或血栓路徑。',
+    descriptionZh: 'Estrogen nuclear receptors in hormone-sensitive tumor cells. Separated from systemic estrogen receptors to prevent tamoxifen from being pushed as a systemic estrogen antagonist and rewriting contraception or thrombosis pathways.',
   },
   {
     id: 'androgen_receptor',
@@ -5857,7 +5857,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '雄激素核受體。不把既有雙氫睪酮或前列腺體積路徑接到此受體，以免改寫非那雄胺行為。',
+    descriptionZh: 'Androgen nuclear receptor. Do not connect existing DHT or prostate volume pathways to this receptor to avoid altering finasteride behavior.',
   },
   {
     id: 'breast_tissue_oestrogen',
@@ -5870,7 +5870,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '乳腺組織局部雌激素供應。與全身雌激素活性分開，因引擎沒有停經或性別情境。',
+    descriptionZh: 'Local estrogen supply in breast tissue. Separated from systemic estrogen activity because the engine lacks menopausal or sex context.',
   },
   {
     id: 'tumour_er_signalling',
@@ -5884,7 +5884,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     layerHint: 2,
-    descriptionZh: '腫瘤雌激素受體訊號。受體拮抗或局部雌激素下降均可降低此訊號。',
+    descriptionZh: 'Tumor estrogen receptor signaling. Both receptor antagonism and local estrogen reduction can decrease this signal.',
   },
   {
     id: 'androgen_receptor_signalling',
@@ -5898,7 +5898,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     layerHint: 2,
-    descriptionZh: '雄激素受體下游訊號。',
+    descriptionZh: 'Downstream androgen receptor signaling.',
   },
   {
     id: 'tumour_dna_synthesis',
@@ -5911,7 +5911,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腫瘤細胞 DNA 合成之定性方向。不是腫瘤負荷或影像測量。',
+    descriptionZh: 'Qualitative direction of tumor cell DNA synthesis. Not tumor burden or imaging measurement.',
   },
   {
     id: 'tumour_cell_division',
@@ -5924,7 +5924,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腫瘤細胞分裂之定性方向。引擎沒有細胞週期時序。',
+    descriptionZh: 'Qualitative direction of tumor cell division. The engine lacks cell cycle timing.',
   },
   {
     id: 'tumour_cell_viability',
@@ -5937,7 +5937,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腫瘤細胞存活能力之定性方向。不代表腫瘤負荷、緩解深度或存活期。',
+    descriptionZh: 'Qualitative direction of tumor cell viability. Does not represent tumor burden, depth of response, or survival.',
   },
   {
     id: 'oestrogen_dependent_tumour_drive',
@@ -5950,7 +5950,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '雌激素依賴性腫瘤生長驅動之定性方向。引擎不能表達受體狀態或腫瘤類型。',
+    descriptionZh: 'Qualitative direction of estrogen-dependent tumor growth drive. The engine cannot express receptor status or tumor type.',
   },
   {
     id: 'androgen_dependent_tumour_drive',
@@ -5963,7 +5963,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '雄激素依賴性腫瘤生長驅動之定性方向。',
+    descriptionZh: 'Qualitative direction of androgen-dependent tumor growth drive.',
   },
   {
     id: 'cytotoxic_tumour_control_benefit',
@@ -5978,7 +5978,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '腫瘤細胞存活能力下降相關之細胞毒治療控制效益標記。效益標記不等同存活延長。',
+    descriptionZh: 'Cytotoxicity treatment control benefit marker associated with decreased tumor cell viability. Benefit marker does not equate to prolonged survival.',
   },
   {
     id: 'oestrogen_dependent_tumour_control_benefit',
@@ -5993,7 +5993,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '雌激素依賴性腫瘤驅動下降相關之控制效益標記。',
+    descriptionZh: 'Benefit biomarker associated with decreased estrogen-dependent tumor drive.',
   },
   {
     id: 'androgen_dependent_tumour_control_benefit',
@@ -6008,7 +6008,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '雄激素依賴性腫瘤驅動下降相關之控制效益標記。',
+    descriptionZh: 'Benefit biomarker associated with decreased androgen-dependent tumor drive.',
   },
 
   // === EYE-ENT LIBRARY BATCH 3 ===
@@ -6023,7 +6023,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '睫狀體 β 受體，支持房水生成。與心臟 β1 及氣道 β2 分開建模，以免眼用 β 阻斷劑被推成全身心率或血壓變化。',
+    descriptionZh: 'Ciliary body beta receptor, supports aqueous humor production. Modeled separately from cardiac beta1 and airway beta2 to prevent ophthalmic beta-blockers from being driven to systemic heart rate or blood pressure changes.',
   },
   {
     id: 'fp_receptor_uveoscleral',
@@ -6036,7 +6036,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '葡萄膜鞏膜途徑前列腺素 FP 受體；激動後提高房水流出。',
+    descriptionZh: 'Uveoscleral pathway prostaglandin FP receptor; agonism increases aqueous humor outflow.',
   },
   {
     id: 'carbonic_anhydrase_ciliary',
@@ -6053,7 +6053,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'CA',
     groupOrder: 1,
     layerHint: 1,
-    descriptionZh: '睫狀上皮碳酸酐酶，支持房水生成。與腎小管碳酸酐酶分開建模。',
+    descriptionZh: 'Ciliary epithelium carbonic anhydrase, supports aqueous humor production. Modeled separately from renal tubular carbonic anhydrase.',
   },
   {
     id: 'carbonic_anhydrase_renal',
@@ -6070,7 +6070,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'CA',
     groupOrder: 2,
     layerHint: 1,
-    descriptionZh: '腎小管碳酸酐酶，支持碳酸氫鹽重吸收。全身碳酸酐酶抑制劑可降低血漿碳酸氫鹽。',
+    descriptionZh: 'Tubular carbonic anhydrase supports bicarbonate reabsorption. Systemic carbonic anhydrase inhibitors decrease plasma bicarbonate.',
   },
   {
     id: 'm_ocular',
@@ -6083,7 +6083,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '虹膜括約肌與睫狀肌毒蕈鹼受體。與心臟 M2、氣道、腸胃及唾液腺 M3 分開建模，以免改寫既有阿托品或抗膽鹼路徑。',
+    descriptionZh: 'Iris sphincter and ciliary muscle muscarinic receptors. Modeled separately from cardiac M2, airway, GI, and salivary gland M3 to avoid overwriting existing atropine or anticholinergic pathways.',
   },
   {
     id: 'alpha1_iris',
@@ -6096,7 +6096,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '虹膜開大肌 α1 受體；激動後瞳孔擴大。與血管 α1 分開建模，以免眼用去氧腎上腺素被推成全身血壓上升。',
+    descriptionZh: 'Iris dilator muscle alpha-1 receptor; agonism leads to mydriasis. Modeled separately from vascular alpha-1 to prevent ophthalmic phenylephrine from being driven as systemic blood pressure elevation.',
   },
   {
     id: 'alpha_nasal',
@@ -6109,7 +6109,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '鼻黏膜血管 α 受體；激動後黏膜血管收縮、鼻塞下降。局部噴劑不接到血管 α1，以免發明全身血壓方向。',
+    descriptionZh: 'Nasal mucosal vascular alpha-receptor; agonism causes mucosal vasoconstriction and decreased nasal congestion. Topical sprays do not couple to vascular alpha1 to avoid generating systemic blood pressure direction.',
   },
   {
     id: 'glucocorticoid_receptor_nasal',
@@ -6122,7 +6122,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '鼻黏膜糖皮質激素受體。與全身糖皮質激素受體分開建模，以免鼻用類固醇被推成血糖上升或改寫腸道炎症路徑。',
+    descriptionZh: 'Nasal mucosal glucocorticoid receptor. Modeled separately from systemic glucocorticoid receptors to prevent nasal steroids from driving hyperglycemia or altering intestinal inflammation pathways.',
   },
   {
     id: 'vegf',
@@ -6135,7 +6135,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '眼內血管內皮生長因子 A。抗 VEGF 抗體結合此配體。不代表視力或中央視網膜厚度測量。',
+    descriptionZh: 'Ocular vascular endothelial growth factor A. Anti-VEGF antibody binds this ligand. Does not represent visual acuity or central retinal thickness measurements.',
   },
   {
     id: 'vegf_receptor',
@@ -6149,7 +6149,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     layerHint: 2,
-    descriptionZh: 'VEGF 受體下游訊號，支持脈絡膜新生血管驅動。',
+    descriptionZh: 'Downstream signaling of VEGF receptors supports choroidal neovascularization driving.',
   },
   {
     id: 'aqueous_humour_production',
@@ -6162,7 +6162,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '房水生成之定性方向。不是房水流量毫升數。',
+    descriptionZh: 'Qualitative direction of aqueous humor production, not the flow rate in mL.',
   },
   {
     id: 'uveoscleral_outflow',
@@ -6175,7 +6175,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '葡萄膜鞏膜途徑房水流出之定性方向。',
+    descriptionZh: 'Qualitative direction of uveoscleral aqueous humor outflow.',
   },
   {
     id: 'intraocular_pressure',
@@ -6188,7 +6188,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '眼內壓之定性方向。引擎沒有毫米汞柱數值，亦不表達視野或視神經損傷。',
+    descriptionZh: 'Qualitative direction of intraocular pressure. The engine lacks mmHg values and does not represent visual field or optic nerve damage.',
   },
   {
     id: 'pupillary_sphincter_tone',
@@ -6201,7 +6201,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '瞳孔括約肌張力；張力下降時瞳孔擴大。',
+    descriptionZh: 'Pupillary sphincter tone; decreased tone leads to mydriasis.',
   },
   {
     id: 'ciliary_muscle_tone',
@@ -6214,7 +6214,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '睫狀肌張力；張力下降時調節力下降。',
+    descriptionZh: 'Ciliary muscle tone; decreased tone leads to decreased accommodation.',
   },
   {
     id: 'pupil_diameter',
@@ -6227,7 +6227,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '瞳孔直徑之定性方向。不是毫米測量。',
+    descriptionZh: 'Qualitative direction of pupil diameter, not a millimeter measurement.',
   },
   {
     id: 'accommodation',
@@ -6240,7 +6240,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '晶狀體調節力之定性方向。',
+    descriptionZh: 'Qualitative direction of lens accommodation.',
   },
   {
     id: 'nasal_mucosal_congestion',
@@ -6253,7 +6253,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '鼻黏膜充血之定性方向。',
+    descriptionZh: 'Qualitative direction of nasal mucosal congestion.',
   },
   {
     id: 'nasal_mucosal_inflammation',
@@ -6266,7 +6266,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '鼻黏膜炎症活動之定性方向。與氣道炎症及 H1 介導過敏症狀驅動分開。',
+    descriptionZh: 'Qualitative direction of nasal mucosal inflammatory activity. Separate from airway inflammation and H1-mediated allergic symptom drive.',
   },
   {
     id: 'choroidal_neovascular_drive',
@@ -6279,7 +6279,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '脈絡膜新生血管驅動之定性方向。不代表視力或影像厚度。',
+    descriptionZh: 'Qualitative direction of choroidal neovascularization drive. Does not represent visual acuity or retinal thickness.',
   },
   {
     id: 'glaucoma_iop_control_benefit',
@@ -6294,7 +6294,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '眼內壓下降相關之青光眼控制效益標記。效益標記不等同視野保存。',
+    descriptionZh: 'Intraocular pressure decrease-associated glaucoma control benefit marker. Benefit marker does not equal visual field preservation.',
   },
   {
     id: 'mydriasis_benefit',
@@ -6309,7 +6309,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '瞳孔擴大相關之散瞳效益標記。閉角風險需要房角解剖情境，引擎未能表達，故未另建風險端點。',
+    descriptionZh: 'Mydriatic efficacy marker related to mydriasis. Angle-closure risk requires anterior chamber angle anatomical context, which the engine cannot express, so no separate risk endpoint was created.',
   },
   {
     id: 'cycloplegia_benefit',
@@ -6324,7 +6324,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '調節力下降相關之睫狀肌麻痺效益標記。',
+    descriptionZh: 'Ciliary muscle paralysis efficacy marker related to decreased accommodation.',
   },
   {
     id: 'nasal_congestion_relief_benefit',
@@ -6339,7 +6339,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '鼻黏膜充血下降相關之鼻塞緩解效益標記。',
+    descriptionZh: 'Nasal congestion relief efficacy marker associated with decreased nasal mucosal congestion.',
   },
   {
     id: 'allergic_rhinitis_control_benefit',
@@ -6354,7 +6354,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '鼻黏膜炎症下降相關之過敏性鼻炎控制效益標記。',
+    descriptionZh: 'Allergic rhinitis control efficacy marker associated with decreased nasal mucosal inflammation.',
   },
   {
     id: 'macular_neovascular_control_benefit',
@@ -6369,7 +6369,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '脈絡膜新生血管驅動下降相關之控制效益標記。效益標記不等同視力改善。',
+    descriptionZh: 'Control efficacy markers related to decreased choroidal neovascularization drive. Efficacy markers do not equate to visual improvement.',
   },
   {
     id: 'metabolic_acidosis_risk',
@@ -6384,7 +6384,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血漿碳酸氫鹽下降相關代謝性酸中毒風險。風險上升不等同必然出現臨床酸中毒。',
+    descriptionZh: 'Plasma bicarbonate decrease is associated with metabolic acidosis risk. Increased risk does not imply clinical acidosis.',
   },
   {
     id: 'glucocorticoid_receptor_skin',
@@ -6397,7 +6397,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '皮膚糖皮質激素受體。與全身及鼻黏膜糖皮質激素受體分開建模，以免外用類固醇被推成血糖上升或改寫腸道、關節炎症路徑。',
+    descriptionZh: 'Cutaneous glucocorticoid receptor. Modeled separately from systemic and nasal mucosal glucocorticoid receptors to prevent topical steroids from artificially driving up blood glucose or rewriting gut and joint inflammation pathways.',
   },
   {
     id: 'calcineurin_skin',
@@ -6410,7 +6410,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '皮膚局部免疫細胞鈣調神經磷酸酶。與全身 T 淋巴細胞鈣調神經磷酸酶分開建模，以免外用鈣調神經磷酸酶抑制劑被推成全身適應性免疫下降。',
+    descriptionZh: 'Skin-local immune cell calcineurin. Modeled separately from systemic T lymphocyte calcineurin to prevent topical calcineurin inhibitors from being driven as systemic adaptive immunosuppression.',
   },
   {
     id: 'vitamin_d_receptor_skin',
@@ -6423,7 +6423,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '角質形成細胞維生素 D 受體；活化後降低角質形成細胞增殖。不接到血清鈣，以免外用維生素 D 類似物被推成全身血鈣上升。',
+    descriptionZh: 'Keratinocyte vitamin D receptor; activation reduces keratinocyte proliferation. Excludes serum calcium to prevent topical vitamin D analogue-induced systemic hypercalcemia.',
   },
   {
     id: 'interleukin_17',
@@ -6436,7 +6436,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '介白素-17A 配體。抗 IL-17A 抗體結合此配體。不代表感染風險或其他宿主徵狀。',
+    descriptionZh: 'Interleukin-17A ligand. Anti-IL-17A antibodies bind this ligand. Does not represent infection risk or other host symptoms.',
   },
   {
     id: 'retinoid_receptor',
@@ -6449,7 +6449,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '毛囊皮脂腺單位視黃酸受體；激動後降低毛囊角化異常與皮脂腺活動。不把致畸、血脂或肝功能寫入圖譜。',
+    descriptionZh: 'Hair follicle sebaceous gland unit retinoic acid receptor; agonism reduces follicular keratosis abnormality and sebaceous gland activity. Teratogenicity, lipids, or liver function are not included in the map.',
   },
   {
     id: 'glucocorticoid_receptor_ocular',
@@ -6462,7 +6462,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '眼表糖皮質激素受體。與全身、鼻黏膜及皮膚糖皮質激素受體分開建模，以免眼用類固醇被推成血糖上升。',
+    descriptionZh: 'Ocular surface glucocorticoid receptor. Modeled separately from systemic, nasal mucosal, and cutaneous GR to prevent ophthalmic steroids from being driven to raise blood glucose.',
   },
   {
     id: 'h1_ocular',
@@ -6475,7 +6475,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '眼表組織胺 H1 受體。與外周及中樞 H1 分開建模，以免眼用抗組織胺被推成全身過敏症狀或鎮靜。',
+    descriptionZh: 'Ocular surface histamine H1 receptor. Modeled separately from peripheral and central H1 to prevent ophthalmic antihistamines from being driven to systemic allergy symptoms or sedation.',
   },
   {
     id: 'nitrate_bioactivation_anal',
@@ -6488,7 +6488,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '肛門內括約肌有機硝酸酯生物活化。與血管硝酸酯生物活化分開建模，以免直腸硝酸酯被推成靜脈張力或血壓下降。',
+    descriptionZh: 'Internal anal sphincter organic nitrate bioactivation, modeled separately from vascular nitrate bioactivation to prevent translating rectal nitrates into venous tone or blood pressure drops.',
   },
   {
     id: 'il17_receptor',
@@ -6501,7 +6501,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '介白素-17 受體訊號；配體下降時訊號下降。',
+    descriptionZh: 'Interleukin-17 receptor signaling; signals decrease when ligands decrease.',
   },
   {
     id: 'skin_inflammation',
@@ -6514,7 +6514,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '皮膚炎症活動之定性方向。不是斑塊評分、瘙癢分數或皮損面積。與鼻黏膜炎症、關節炎症及 H1 介導過敏症狀驅動分開。',
+    descriptionZh: 'Qualitative direction of skin inflammation activity. Not plaque score, pruritus score, or lesion area. Kept separate from nasal mucosal inflammation, joint inflammation, and H1-mediated allergy symptom drivers.',
   },
   {
     id: 'keratinocyte_proliferation',
@@ -6527,7 +6527,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '角質形成細胞增殖之定性方向。不是表皮厚度測量。',
+    descriptionZh: 'Qualitative direction of keratinocyte proliferation. Not an epidermal thickness measurement.',
   },
   {
     id: 'follicular_hyperkeratinisation',
@@ -6540,7 +6540,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '毛囊角化異常之定性方向。不是粉刺計數。',
+    descriptionZh: 'Qualitative direction of follicular keratosis abnormality. Not a comedo count.',
   },
   {
     id: 'sebaceous_gland_activity',
@@ -6553,7 +6553,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '皮脂腺活動之定性方向。不是皮脂分泌量測量。',
+    descriptionZh: 'Qualitative direction of sebaceous gland activity. Not a sebum secretion measurement.',
   },
   {
     id: 'ocular_inflammation',
@@ -6566,7 +6566,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '眼表炎症活動之定性方向。不是視力或眼壓測量。與鼻黏膜炎症分開。',
+    descriptionZh: 'Qualitative direction of ocular surface inflammation. Not visual acuity or IOP measurement. Separate from nasal mucosal inflammation.',
   },
   {
     id: 'anal_sphincter_tone',
@@ -6579,7 +6579,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肛門內括約肌張力之定性方向。不是毫米汞柱測量。',
+    descriptionZh: 'Qualitative direction of internal anal sphincter tone, not measured in mmHg.',
   },
   {
     id: 'eczema_control_benefit',
@@ -6594,7 +6594,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '皮膚炎症下降相關之濕疹控制效益標記。效益標記不等同皮損評分改善。',
+    descriptionZh: 'Eczema control benefit marker associated with decreased skin inflammation. Benefit markers are not equivalent to lesion score improvement.',
   },
   {
     id: 'psoriasis_control_benefit',
@@ -6609,7 +6609,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '皮膚炎症或角質形成細胞增殖下降相關之銀屑病控制效益標記。效益標記不等同斑塊面積評分。',
+    descriptionZh: 'Psoriasis control benefit marker associated with decreased skin inflammation or keratinocyte proliferation. Benefit markers are not equivalent to plaque area scores.',
   },
   {
     id: 'acne_control_benefit',
@@ -6624,7 +6624,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '毛囊角化異常或皮脂腺活動下降相關之痤瘡控制效益標記。效益標記不等同皮損計數。',
+    descriptionZh: 'Acne control benefit marker associated with decreased follicular keratosis abnormality or sebaceous gland activity. Benefit marker is not equivalent to lesion count.',
   },
   {
     id: 'ocular_inflammation_control_benefit',
@@ -6639,7 +6639,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '眼表炎症下降相關之控制效益標記。效益標記不等同視力改善。',
+    descriptionZh: 'Ocular surface inflammation decrease-associated control benefit marker. Benefit marker does not equal visual acuity improvement.',
   },
   {
     id: 'anal_fissure_relief_benefit',
@@ -6654,7 +6654,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '肛門內括約肌張力下降相關之肛裂緩解效益標記。',
+    descriptionZh: 'Internal anal sphincter tone decrease-associated anal fissure relief efficacy marker.',
   },
 
   // === NUTRITION-BLOOD LIBRARY BATCH 3 ===
@@ -6670,7 +6670,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '可供紅系造血使用之鐵的定性方向。不是血清鐵、鐵蛋白或運鐵蛋白飽和度數值。',
+    descriptionZh: 'Qualitative direction of iron available for erythropoiesis. Not serum iron, ferritin, or transferrin saturation values.',
   },
   {
     id: 'folate_erythroid_support',
@@ -6684,7 +6684,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '葉酸支持紅系核苷酸合成之定性方向。不是血清或紅細胞葉酸數值。不重用二氫葉酸還原酶節點。',
+    descriptionZh: 'Qualitative direction of folate supporting erythroid nucleotide synthesis. Not serum or red blood cell folate levels. Does not reuse the dihydrofolate reductase node.',
   },
   {
     id: 'cobalamin_erythroid_support',
@@ -6698,7 +6698,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '鈷胺支持紅系核苷酸合成之定性方向。不是血清維生素 B12 數值。不用於氰化物解毒路徑。',
+    descriptionZh: 'Qualitative direction of cobalamin supporting erythroid nucleotide synthesis. Not serum vitamin B12 levels. Not used for cyanide antidote pathways.',
   },
   {
     id: 'epo_receptor',
@@ -6711,7 +6711,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '紅系祖細胞紅細胞生成素受體；活化後支持紅系造血活動。',
+    descriptionZh: 'Erythroid progenitor cell erythropoietin receptor; activation supports erythropoiesis.',
   },
   {
     id: 'hif_prolyl_hydroxylase',
@@ -6724,7 +6724,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '低氧誘導因子脯氨醯羥化酶；活性下降時減少低氧誘導因子降解。',
+    descriptionZh: 'Hypoxia-inducible factor prolyl hydroxylase; decreased activity reduces hypoxia-inducible factor degradation.',
   },
   {
     id: 'iron_chelation',
@@ -6738,7 +6738,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '鐵螯合過程。與可供紅系造血使用之鐵分開建模，以免螯合劑被推成紅系造血下降。',
+    descriptionZh: 'Iron chelation process. Modeled separately from iron available for erythropoiesis to prevent chelators from driving decreased erythropoiesis.',
   },
   {
     id: 'gcsf_receptor',
@@ -6751,7 +6751,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '髓系祖細胞粒細胞集落刺激因子受體；活化後支持中性粒細胞生成。不重用骨髓功能節點。',
+    descriptionZh: 'Myeloid progenitor granulocyte colony-stimulating factor receptor; activation supports neutrophil production. Do not reuse bone marrow function node.',
   },
   {
     id: 'tpo_receptor',
@@ -6764,7 +6764,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '巨核細胞血小板生成素受體；活化後支持血小板生成。不重用血小板功能節點。',
+    descriptionZh: 'Megakaryocyte thrombopoietin receptor; activation supports thrombopoiesis. Platelet function nodes are not reused.',
   },
   {
     id: 'megakaryocyte_maturation',
@@ -6778,7 +6778,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '巨核細胞成熟過程。與血小板生成素受體路徑分開，以免升血小板藥與降血小板藥共用同一終點。',
+    descriptionZh: 'Megakaryocyte maturation process. Separated from the thrombopoietin receptor pathway to prevent thrombopoietic and antithrombopoietic drugs from sharing the same endpoint.',
   },
   {
     id: 'vitamin_d_receptor',
@@ -6791,7 +6791,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '全身維生素 D 受體。與角質形成細胞維生素 D 受體分開建模，以免外用鈣泊三醇被推成血鈣上升。',
+    descriptionZh: 'Systemic vitamin D receptor. Modeled separately from keratinocyte vitamin D receptor to prevent topical calcipotriol from driving up blood calcium.',
   },
   {
     id: 'lung_fibroblast_rtk',
@@ -6804,7 +6804,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 1,
-    descriptionZh: '肺纖維母細胞 VEGFR、FGFR 與 PDGFR 受體酪氨酸激酶訊號。與眼內 VEGF 配體及受體分開建模。',
+    descriptionZh: 'Pulmonary fibroblast VEGFR, FGFR, and PDGFR receptor tyrosine kinase signaling. Modeled separately from intraocular VEGF ligand and receptors.',
   },
   {
     id: 'hif_alpha',
@@ -6817,7 +6817,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '低氧誘導因子 α 亞基穩定程度之定性方向。',
+    descriptionZh: 'Qualitative direction of hypoxia-inducible factor alpha subunit stabilization.',
   },
   {
     id: 'endogenous_erythropoietin',
@@ -6830,7 +6830,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'mechanism',
     layerHint: 2,
-    descriptionZh: '內源性紅細胞生成素。外源性紅細胞生成素製劑直接作用於受體，不經此節點。',
+    descriptionZh: 'Endogenous erythropoietin. Exogenous erythropoietin preparations act directly on receptors, bypassing this node.',
   },
   {
     id: 'erythroid_activity',
@@ -6843,7 +6843,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '紅系造血活動之定性方向。不是血紅蛋白或紅細胞計數。不重用骨髓功能節點，以免與細胞毒或甲氨蝶呤之骨髓抑制混為同一變量。',
+    descriptionZh: 'Qualitative direction of erythropoiesis. Not hemoglobin or red blood cell count. Does not reuse the bone marrow function node to avoid confounding with cytotoxic or methotrexate-induced myelosuppression.',
   },
   {
     id: 'neutrophil_production',
@@ -6856,7 +6856,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '中性粒細胞生成之定性方向。不是中性粒細胞計數。',
+    descriptionZh: 'Qualitative direction of neutrophil production. Not neutrophil counts.',
   },
   {
     id: 'platelet_production',
@@ -6869,7 +6869,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '血小板生成之定性方向。不是血小板計數。與血小板聚集功能分開。',
+    descriptionZh: 'Qualitative direction of platelet production. Not platelet count. Separate from platelet aggregation function.',
   },
   {
     id: 'thrombocytosis_drive',
@@ -6882,7 +6882,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '血小板過多驅動之定性方向。不是血小板計數。',
+    descriptionZh: 'Qualitative direction of thrombocytosis drive. Not platelet count.',
   },
   {
     id: 'iron_tissue_burden',
@@ -6895,7 +6895,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '組織鐵負荷之定性方向。不是鐵蛋白或肝鐵濃度數值。',
+    descriptionZh: 'Qualitative direction of tissue iron load. Not ferritin or liver iron concentration values.',
   },
   {
     id: 'intestinal_calcium_absorption',
@@ -6908,7 +6908,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '腸道鈣吸收之定性方向。不是尿鈣或 25-羥維生素 D 數值。',
+    descriptionZh: 'Qualitative direction of intestinal calcium absorption. Not urinary calcium or 25-hydroxyvitamin D levels.',
   },
   {
     id: 'lung_fibroblast_activity',
@@ -6921,7 +6921,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肺纖維母細胞活動之定性方向。不是用力肺活量或影像纖維化評分。',
+    descriptionZh: 'Qualitative direction of pulmonary fibroblast activity. Not FVC or imaging fibrosis score.',
   },
   {
     id: 'pulmonary_fibrosis_drive',
@@ -6934,7 +6934,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肺纖維化驅動之定性方向。不是用力肺活量。',
+    descriptionZh: 'Qualitative direction of pulmonary fibrosis driver. Not FVC.',
   },
   {
     id: 'anaemia_control_benefit',
@@ -6949,7 +6949,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '紅系造血活動上升相關之貧血控制效益標記。效益標記不等同血紅蛋白數值改善。',
+    descriptionZh: 'Anemia control benefit marker associated with increased erythropoiesis. The benefit marker is not equivalent to hemoglobin level improvement.',
   },
   {
     id: 'iron_overload_control_benefit',
@@ -6964,7 +6964,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '組織鐵負荷下降相關之鐵過載控制效益標記。效益標記不等同鐵蛋白下降幅度。',
+    descriptionZh: 'Iron overload control efficacy marker associated with decreased tissue iron load. The efficacy marker is not equivalent to the magnitude of ferritin decrease.',
   },
   {
     id: 'neutrophil_recovery_benefit',
@@ -6979,7 +6979,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '中性粒細胞生成上升相關之恢復效益標記。效益標記不等同中性粒細胞計數。',
+    descriptionZh: 'Recovery benefit markers related to increased neutrophil production. Benefit markers are not equivalent to neutrophil counts.',
   },
   {
     id: 'thrombocytopenia_control_benefit',
@@ -6994,7 +6994,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血小板生成上升相關之血小板減少控制效益標記。效益標記不等同血小板計數。',
+    descriptionZh: 'Platelet reduction control benefit marker associated with increased platelet production. Benefit marker is not equivalent to platelet count.',
   },
   {
     id: 'thrombocytosis_control_benefit',
@@ -7009,7 +7009,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '血小板過多驅動下降相關之血小板過多控制效益標記。效益標記不等同血小板計數。',
+    descriptionZh: 'Thrombocytosis control benefit marker associated with decreased thrombocytosis drive. Benefit marker is not equivalent to platelet count.',
   },
   {
     id: 'vitamin_k_clotting_benefit',
@@ -7024,7 +7024,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '維他命 K 依賴凝血因子活性上升相關之支持效益標記。效益標記不等同國際標準化比值數值。',
+    descriptionZh: 'Benefit markers associated with increased vitamin K-dependent coagulation factor activity (benefit markers do not equal INR values).',
   },
   {
     id: 'pulmonary_fibrosis_control_benefit',
@@ -7039,7 +7039,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '肺纖維化驅動下降相關之控制效益標記。效益標記不等同用力肺活量改善。',
+    descriptionZh: 'Control benefit biomarker associated with decreased pulmonary fibrosis driver. Benefit biomarker does not equal FVC improvement.',
   },
 
   // === OXYGEN LIBRARY PATH ===
@@ -7055,7 +7055,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'physiology',
     columnRole: 'target',
     layerHint: 1,
-    descriptionZh: '肺泡氧之定性方向。氧氣提高此變量。此處不保存吸入氧濃度或肺泡氧分壓數值。',
+    descriptionZh: 'Qualitative direction of alveolar oxygen. Oxygen increases this variable. Does not preserve fractional inspired oxygen or alveolar oxygen tension values.',
   },
   {
     id: 'haemoglobin_oxygen_binding',
@@ -7068,7 +7068,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 3,
-    descriptionZh: '血紅蛋白結合氧之定性方向。不保存血氧飽和度或氧分壓數值。',
+    descriptionZh: 'Qualitative trend of hemoglobin-oxygen binding. Does not store oxygen saturation or partial pressure values.',
   },
   {
     id: 'arterial_oxygen',
@@ -7081,7 +7081,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '動脈血氧之定性方向。不保存動脈氧分壓或血氧飽和度數值。若有幅度限制輸入，方向仍可上升，並標示升幅受限。',
+    descriptionZh: 'Qualitative direction of arterial blood oxygen. Does not store partial pressure of arterial oxygen or oxygen saturation values. If amplitude is restricted, the direction can still increase, marked as restricted increase.',
   },
   {
     id: 'haemoglobin_carbon_dioxide_carriage',
@@ -7094,7 +7094,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '血紅蛋白攜帶二氧化碳之定性方向。血紅蛋白結合氧增加時，二氧化碳攜帶傾向下降。',
+    descriptionZh: 'Qualitative trend of hemoglobin CO2 transport. Increased hemoglobin-oxygen binding decreases CO2 transport tendency.',
   },
   {
     id: 'hypoxic_pulmonary_vasoconstriction',
@@ -7107,7 +7107,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 3,
-    descriptionZh: '缺氧性肺血管收縮之定性方向。肺泡氧上升可減弱此收縮。與既有肺血管阻力節點分開，以免吸入一氧化氮路徑被改寫。',
+    descriptionZh: 'Qualitative direction of hypoxic pulmonary vasoconstriction. Alveolar oxygen increase attenuates this constriction, separated from existing pulmonary vascular resistance nodes to prevent overwriting the inhaled nitric oxide pathway.',
   },
   {
     id: 'pulmonary_shunt',
@@ -7120,7 +7120,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '肺內分流與通氣血流配合失衡之定性方向。不保存分流分數。',
+    descriptionZh: 'Qualitative direction of intrapulmonary shunt and ventilation-perfusion mismatch. Shunt fraction is not preserved.',
   },
   {
     id: 'arterial_carbon_dioxide',
@@ -7133,7 +7133,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     layerHint: 4,
-    descriptionZh: '動脈血二氧化碳之定性方向。不保存動脈二氧化碳分壓數值。',
+    descriptionZh: 'Qualitative direction of arterial blood carbon dioxide. Does not preserve numerical arterial partial pressure of carbon dioxide.',
   },
   {
     id: 'hypoxaemia_relief_benefit',
@@ -7148,7 +7148,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: false,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '動脈血氧上升相關之低氧緩解效益標記。效益標記不等同血氧數值達標。',
+    descriptionZh: 'Marker of hypoxia relief benefit associated with increased arterial blood oxygen. The benefit marker is not equivalent to achieving target blood oxygen levels.',
   },
   {
     id: 'carbon_dioxide_retention_risk',
@@ -7163,7 +7163,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     isClinicalRisk: true,
     conflictRule: 'endpoint-risk',
     layerHint: 6,
-    descriptionZh: '動脈血二氧化碳上升相關之瀦留風險標記。風險方向不等同必然出現高碳酸血症。',
+    descriptionZh: 'Retention risk marker related to increased arterial blood carbon dioxide. Risk direction does not equate to inevitable hypercapnia.',
   },
   // === METABOLISM, RENAL EXCRETION, AND TRANSPORTERS (v1) ===
   {
@@ -7176,7 +7176,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '肝臟藥物代謝酶。對不同底物可做活化或清除，兩種步驟分開表示。',
+    descriptionZh: 'Hepatic drug-metabolizing enzymes. Can activate or clear diverse substrates, represented in two separate steps.',
   },
   {
     id: 'cyp3a4',
@@ -7188,7 +7188,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-pharm-bulletin-ddi',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '肝臟氧化代謝酶。此處只作為共用清除酶，不納入西柚或食物效應。',
+    descriptionZh: 'Hepatic oxidative metabolic enzyme, included here solely as a shared clearance enzyme without incorporating grapefruit or food effects.',
   },
   {
     id: 'ugt',
@@ -7200,7 +7200,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '葡萄糖醛酸化作為一類共用過程。個別 UGT 同工酶尚未拆分。',
+    descriptionZh: 'Glucuronidation as a shared process. Individual UGT isoenzymes have not been split.',
   },
   {
     id: 'p_gp',
@@ -7212,7 +7212,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '外排轉運體。抑制後可改變某些底物的體內量；部位差異第一版不拆分。',
+    descriptionZh: 'Efflux transporter. Inhibition alters in vivo exposure of certain substrates; site differences not split in version 1.',
   },
   {
     id: 'oatp1b1',
@@ -7224,7 +7224,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '肝細胞攝入轉運體，參與部分弱酸性藥物進入肝臟。',
+    descriptionZh: 'Hepatocyte uptake transporter involved in the hepatic entry of partial weakly acidic drugs.',
   },
   {
     id: 'oct2',
@@ -7236,7 +7236,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '腎臟有機陽離子轉運體，參與部分藥物的腎臟排除。',
+    descriptionZh: 'Renal organic cation transporters, involved in the renal elimination of certain drugs.',
   },
   {
     id: 'bcrp',
@@ -7248,7 +7248,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     sourceId: 'src-katzung-14-metabolism',
     reviewStatus: 'unverified',
     kind: 'mechanism',
-    descriptionZh: '外排轉運體。第一版只作為共用節點，不自動判定臨床交互。',
+    descriptionZh: 'Efflux transporter. Serves as a shared node in version 1; clinical interactions are not automatically determined.',
   },
   {
     id: 'renal_excretion',
@@ -7261,7 +7261,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: '腎臟排除共用步驟。第一版不把腎功能情境接入代謝推論，也不換算清除率。',
+    descriptionZh: 'Shared renal elimination steps. The first edition does not incorporate renal function contexts into metabolic inference or convert clearance rates.',
   },
   {
     id: 'cyp2c19_clopidogrel_activation',
@@ -7275,7 +7275,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'activation-step',
-    descriptionZh: 'CYP2C19 將 clopidogrel 前藥轉成活性代謝物的步驟。與同一酶的清除步驟分開。',
+    descriptionZh: 'CYP2C19 converts clopidogrel prodrug into active metabolite, independent of clearance via the same enzyme.',
   },
   {
     id: 'cyp2c19_oxidative_clearance',
@@ -7289,7 +7289,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: 'CYP2C19 氧化清除步驟。與前藥活化步驟分開。',
+    descriptionZh: 'CYP2C19 oxidative clearance step, separate from prodrug activation.',
   },
   {
     id: 'cyp3a4_oxidative_clearance',
@@ -7303,7 +7303,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: 'CYP3A4 氧化清除步驟。',
+    descriptionZh: 'CYP3A4 oxidative clearance step.',
   },
   {
     id: 'ugt_glucuronidation',
@@ -7317,7 +7317,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: '葡萄糖醛酸化清除步驟，產物可再經腎臟排除。',
+    descriptionZh: 'Glucuronidation clearance step, products can be further eliminated via the kidneys.',
   },
   {
     id: 'p_gp_efflux',
@@ -7331,7 +7331,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: 'P-gp 外排步驟。外排改變可影響底物暴露；方向依部位，第一版不拆腸道與其他部位。',
+    descriptionZh: 'P-gp efflux step. Efflux changes can affect substrate exposure; direction depends on site; version 1 does not separate the gut from other sites.',
   },
   {
     id: 'oatp1b1_hepatic_uptake',
@@ -7345,7 +7345,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: 'OATP1B1 肝臟攝入步驟。攝入改變可影響後續肝內處置，第一版不換算暴露倍數。',
+    descriptionZh: 'OATP1B1 hepatic uptake step. Uptake changes may affect subsequent intrahepatic disposition; exposure fold-changes are not converted in version 1.',
   },
   {
     id: 'oct2_renal_transport',
@@ -7359,7 +7359,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: 'OCT2 腎臟轉運步驟。',
+    descriptionZh: 'OCT2 renal transport step.',
   },
   {
     id: 'bcrp_efflux',
@@ -7373,7 +7373,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     kind: 'mechanism',
     columnRole: 'mediator_receptor',
     conflictRule: 'clearance-step',
-    descriptionZh: 'BCRP 外排步驟。',
+    descriptionZh: 'BCRP efflux step.',
   },
   {
     id: 'clopidogrel_prodrug_amount',
@@ -7386,7 +7386,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Clopidogrel 前藥量。前藥本身不是抗血小板作用的直接來源。',
+    descriptionZh: 'Clopidogrel prodrug amount. Prodrug itself is not the direct source of antiplatelet effect.',
   },
   {
     id: 'clopidogrel_active_metabolite',
@@ -7399,7 +7399,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Clopidogrel 活性代謝物量。活性代謝物才拮抗血小板 P2Y12。',
+    descriptionZh: 'Clopidogrel active metabolite amount. Active metabolite antagonizes platelet P2Y12.',
   },
   {
     id: 'omeprazole_exposure',
@@ -7412,7 +7412,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Omeprazole 原藥暴露量。第一版不把此暴露接到胃酸以外的下游。',
+    descriptionZh: 'Omeprazole parent drug exposure. Version 1 does not link this exposure to downstream effects other than gastric acid.',
   },
   {
     id: 'lamotrigine_exposure',
@@ -7425,7 +7425,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Lamotrigine 原藥暴露量。暴露上升不自動改寫發作或其他下游結果。',
+    descriptionZh: 'Lamotrigine parent drug exposure. Increased exposure does not automatically rewrite seizures or other downstream outcomes.',
   },
   {
     id: 'lamotrigine_glucuronide',
@@ -7438,7 +7438,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Lamotrigine 無活性葡萄糖醛酸結合物，其後可經尿排除。',
+    descriptionZh: 'Lamotrigine inactive glucuronide conjugate, subsequently eliminated via urine.',
   },
   {
     id: 'digoxin_exposure',
@@ -7451,7 +7451,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Digoxin 暴露量。第一版不把此暴露改接到原有鈉鉀泵作用。',
+    descriptionZh: 'Digoxin exposure. The first edition does not reroute this exposure to the original sodium-potassium pump action.',
   },
   {
     id: 'apixaban_exposure',
@@ -7464,7 +7464,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Apixaban 原藥暴露量。第一版不把此暴露改接到因子 Xa 作用。',
+    descriptionZh: 'Apixaban parent drug exposure. Version 1 does not link this exposure to factor Xa action.',
   },
   {
     id: 'metformin_exposure',
@@ -7477,7 +7477,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Metformin 暴露量。第一版不把此暴露改接到線粒體複合體 I 作用。',
+    descriptionZh: 'Metformin exposure. The first version does not map this exposure to mitochondrial complex I action.',
   },
   {
     id: 'atorvastatin_exposure',
@@ -7490,7 +7490,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     reviewStatus: 'unverified',
     kind: 'physiology',
     columnRole: 'physiology',
-    descriptionZh: 'Atorvastatin 相關暴露量。第一版不把此暴露改接到 HMG-CoA 還原酶作用。',
+    descriptionZh: 'Atorvastatin-related exposure. Version 1 does not link this exposure to HMG-CoA reductase action.',
   },
 ];
 

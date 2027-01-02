@@ -10,7 +10,7 @@ import {
   triggerDownloadBlob,
 } from '../engine/export';
 import { CausalGraphSvg } from './CausalGraphSvg';
-import { CompactDrugCard } from '../engine/compactGraph';
+import { CompactDrugCard, CompactNodeColor, CompactNodeNote } from '../engine/compactGraph';
 
 interface ExportModalProps {
   open: boolean;
@@ -26,6 +26,8 @@ interface ExportModalProps {
   getDisplaySvgElement: () => SVGSVGElement | null;
   onClose: () => void;
   compactCards?: Record<string, CompactDrugCard>;
+  nodeNotes?: Record<string, CompactNodeNote>;
+  nodeColors?: Record<string, CompactNodeColor>;
 }
 
 export function ExportModal({
@@ -42,6 +44,8 @@ export function ExportModal({
   getDisplaySvgElement,
   onClose,
   compactCards,
+  nodeNotes,
+  nodeColors,
 }: ExportModalProps) {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,8 +75,8 @@ export function ExportModal({
     if (!svg) {
       setStatusMessage(
         mode === 'partial' && !hasVisibleDisplayBoxes
-          ? '目前篩選畫面已隱藏所有節點，請改為匯出「Complete Graph」或先恢復顯示節點。'
-          : '目前沒有可匯出的路徑圖（請先切回 Workbench 並選擇至少一種藥物）。',
+          ? 'All nodes are currently hidden in the filter view; please export the "Complete Graph" or restore node visibility first.'
+          : 'No path map available for export at present (please switch back to the Workbench and select at least one drug).',
       );
       return;
     }
@@ -83,8 +87,8 @@ export function ExportModal({
       await exportSvgElementAsPng(svg, `${baseSlug}${suffix}.png`, 2);
       setStatusMessage(
         mode === 'partial'
-          ? '已匯出「部分視圖 PNG」（含部分視圖標示、隱藏數統計與圖例）。'
-          : '已匯出「完整路徑圖 PNG」（含全部活性節點、連線與圖例）。',
+          ? 'Exported "Partial View PNG" (including partial view label, hidden count statistics, and legend).'
+          : 'Exported "Complete Pathway PNG" (including all active nodes, connections, and legend).',
       );
     } catch (err) {
       setStatusMessage(err instanceof Error ? err.message : '匯出 PNG 失敗。');
@@ -98,8 +102,8 @@ export function ExportModal({
     if (!svg) {
       setStatusMessage(
         mode === 'partial' && !hasVisibleDisplayBoxes
-          ? '目前篩選畫面已隱藏所有節點，請改為匯出「Complete Graph」或先恢復顯示節點。'
-          : '目前沒有可匯出的路徑圖（請先切回 Workbench 並選擇至少一種藥物）。',
+          ? 'All nodes are currently hidden in the filter view; please export the "Complete Graph" or restore node visibility first.'
+          : 'No path map available for export at present (please switch back to the Workbench and select at least one drug).',
       );
       return;
     }
@@ -107,8 +111,8 @@ export function ExportModal({
     exportSvgElementAsSvg(svg, `${baseSlug}${suffix}.svg`);
     setStatusMessage(
       mode === 'partial'
-        ? '已匯出「部分視圖 SVG」（含部分視圖標示、隱藏數統計與圖例）。'
-        : '已匯出「完整路徑圖 SVG」（含全部活性節點、連線與圖例）。',
+        ? 'Exported "Partial View SVG" (including partial view label, hidden count statistics, and legend).'
+        : 'Exported "Complete Pathway SVG" (including all active nodes, connections, and legend).',
     );
   };
 
@@ -141,8 +145,8 @@ export function ExportModal({
     triggerDownloadBlob(blob, `${baseSlug}${suffix}-data.json`);
     setStatusMessage(
       isPartialExport
-        ? '已匯出「部分視圖 JSON」（含 viewMode=partial 標示、完整警告與來源）。'
-        : '已匯出「完整路徑圖 JSON」（含全部活性節點、輸入、來源、版本與審核狀態）。',
+        ? 'Exported "Partial View JSON" (including viewMode=partial flag, complete warnings, and sources).'
+        : 'Exported "Complete Pathway JSON" (including all active nodes, inputs, sources, versions, and audit status).',
     );
   };
 
@@ -170,6 +174,8 @@ export function ExportModal({
             svgRef={completeSvgRef}
             interactive={false}
             compactCards={compactCards}
+            nodeNotes={nodeNotes}
+            nodeColors={nodeColors}
           />
         </div>
       )}
@@ -193,8 +199,8 @@ export function ExportModal({
               </p>
               <p className="mt-1 text-xs font-semibold text-[#8A5311]">
                 {fullInference.calculationMode === 'primary'
-                  ? '主路徑：匯出內容不含回饋，並非包含回饋的合計結果。'
-                  : '完整結果：匯出內容計入已啟用的回饋。'}
+                  ? 'Main pathway: exported content excludes feedback and does not represent the net result including feedback.'
+                  : 'Complete result: Export content counted toward enabled feedback.'}
               </p>
             </div>
             <button
@@ -219,8 +225,8 @@ export function ExportModal({
                     </div>
                     <p className="mt-0.5 text-[11px] text-[#8A5311]">
                       {isolatedNames.length > 0
-                        ? `僅顯示分支：${isolatedNames.join(' + ')}（已隱藏 ${visibilityResult.hiddenNodeCount} 個節點）· 非完整機轉解釋`
-                        : `已隱藏 ${visibilityResult.hiddenNodeCount} 個節點 · 未顯示路徑不代表無風險`}
+                        ? `Isolated branch: ${isolatedNames.join(' + ')} (${visibilityResult.hiddenNodeCount} node(s) hidden) · not a complete mechanism explanation`
+                        : `Hidden ${visibilityResult.hiddenNodeCount} nodes · Hidden paths do not imply no risk`}
                     </p>
                   </div>
                   <span className="shrink-0 font-mono-tabular text-[11px] text-[#8A5311]">
@@ -268,7 +274,7 @@ export function ExportModal({
                     <span>Complete Graph（目前模式的所有路徑）</span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-[#6B5B4D]">
-                    包含目前模式下所有已推導的節點、連線與圖例；主路徑模式不含回饋。
+                    Contains all derived nodes, edges, and legends under the current mode; the main path mode excludes feedback.
                   </p>
                 </div>
                 <span className="shrink-0 font-mono-tabular text-[11px] text-[#6B5B4D]">
@@ -318,7 +324,7 @@ export function ExportModal({
 
             {partialSubtitle && isPartialView && (
               <p className="text-[10.5px] leading-relaxed text-[#6B5B4D]">
-                備註：Partial 匯出圖片內含 <span className="font-semibold text-[#8A5311]">PARTIAL VIEW</span> 標示與隱藏節點數量，避免誤認為完整機轉解釋。
+                Note: the partial export image includes <span className="font-semibold text-[#8A5311]">PARTIAL VIEW</span> and the shown and hidden node counts, so it is not read as a complete mechanism.
               </p>
             )}
 

@@ -49,7 +49,7 @@ export function ExamplesModal({
               </h2>
             </div>
             <p className="mt-1 text-xs text-[#6B5B4D]">
-              選擇預設臨床情境，自動帶入經典藥物組合、基礎生理情境與主要評估終點。
+              Select default clinical scenario, automatically load classic drug combinations, baseline physiological context, and primary endpoints.
             </p>
           </div>
           <button
@@ -98,9 +98,6 @@ export function ExamplesModal({
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-[#2B2118]">
                         {c.title}
-                      </span>
-                      <span className="text-xs text-[#6B5B4D]">
-                        {c.titleZh}
                       </span>
                     </div>
                     <div className="mt-1 text-xs font-medium text-[#B65E2E]">
