@@ -701,7 +701,7 @@ export default function App() {
                     id={sideWindow === 'results' ? 'workbench-results-window' : 'workbench-ddi-window'}
                     role="tabpanel"
                     aria-labelledby={sideWindow === 'results' ? 'workbench-results-tab' : 'workbench-ddi-tab'}
-                    className="flex min-h-[520px] w-full min-w-0 flex-1 flex-col xl:h-full xl:w-[520px] xl:flex-none"
+                    className="flex min-h-[520px] w-full min-w-0 flex-1 flex-col xl:h-full xl:w-[392px] xl:flex-none"
                   >
                     {sideWindow === 'results' ? (
                       <ResultsPanel
