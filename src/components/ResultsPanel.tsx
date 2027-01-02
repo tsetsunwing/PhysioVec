@@ -273,7 +273,7 @@ export function ResultsPanel({
   return (
     <aside
       aria-label="Derived qualitative results"
-      className="flex w-full xl:w-[324px] h-full flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden min-h-[420px] xl:min-h-0 shrink-0"
+      className="flex w-full min-h-[280px] flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden xl:min-h-0"
     >
       {inference.metabolism && inference.metabolism.comparisons.length > 0 && (
         <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2">
