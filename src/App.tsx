@@ -713,11 +713,6 @@ export default function App() {
                         onToggleNodeVisibility={handleToggleNodeVisibility}
                         onToggleIsolateBranch={handleToggleIsolateBranch}
                         onResetVisibility={handleResetVisibility}
-                        graphVisibleNodeIds={
-                          !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
-                            ? completeCompact.visibleNodeIds
-                            : displayCompact.visibleNodeIds
-                        }
                         hiddenCompactNodeIds={
                           !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
                             ? [

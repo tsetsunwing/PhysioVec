@@ -15,7 +15,6 @@ interface ResultsPanelProps {
   onToggleIsolateBranch: (nodeId: string) => void;
   onResetVisibility: () => void;
   hiddenCompactNodeIds?: string[];
-  graphVisibleNodeIds?: string[];
 }
 
 function stateBadgeClass(state: QualitativeState): string {
@@ -42,7 +41,6 @@ export function ResultsPanel({
   onToggleIsolateBranch,
   onResetVisibility,
   hiddenCompactNodeIds = [],
-  graphVisibleNodeIds = [],
 }: ResultsPanelProps) {
   const { isFiltered, isIsolated, validIsolatedIds, nodeStatusMap, hiddenNodeCount } =
     visibilityResult;
@@ -75,15 +73,12 @@ export function ResultsPanel({
 
   // ALWAYS list every active physiology measure and clinical endpoint from the FULL unfiltered inference
   const compactHidden = new Set(hiddenCompactNodeIds);
-  const graphVisible = new Set(graphVisibleNodeIds);
   inference.activeNodeIds.forEach((id) => {
     const def = resolveNodeDefinition(id);
     const res = inference.nodeResults[id];
     if (!def || !res || def.nodeClass === 'drug') return;
     if (compactHidden.has(id)) return;
     const status = nodeStatusMap[id] ?? 'visible';
-    // Physiology already drawn on the graph does not need a second list row.
-    if (def.kind === 'physiology' && graphVisible.has(id) && status === 'visible') return;
     const evidenceLabelZh = getDerivedEvidenceLabelZh(
       def.reviewStatus,
       res.hasUnverifiedInputDependency,
@@ -397,12 +392,13 @@ export function ResultsPanel({
           </div>
 
           <div
+            data-testid="results-physiology-list"
             className={`px-4 py-2 pv-scroll divide-y divide-[#F1EBE2] ${
               physiologyRows.length === 0 ? '' : 'min-h-0 overflow-y-auto'
             }`}
           >
             {physiologyRows.length === 0 ? (
-              <p className="py-2 text-xs text-[#6B5B4D]">No physiology beyond the graph.</p>
+              <p className="py-2 text-xs text-[#6B5B4D]">No active physiology measure.</p>
             ) : (
               physiologyRows.map(renderRow)
             )}
