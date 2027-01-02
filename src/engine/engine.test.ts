@@ -6644,6 +6644,52 @@ test('Column 0 metabolism display keeps substrate edges and hides interactions w
   );
 });
 
+test('Haemostasis pathway: anticoagulant and antiplatelet drugs reach the expanded cascade nodes', () => {
+  const context = { ...EMPTY_CONTEXT, volume: 'normal' as const, baroreflex: 'normal' as const };
+
+  const war = runQualitativeInference({ drugIds: ['warfarin'], context, calculationMode: 'primary' });
+  for (const nodeId of ['factor_vii', 'factor_viia', 'factor_ix_pool', 'factor_ixa', 'factor_x', 'factor_xa', 'prothrombin', 'thrombin', 'fibrinogen', 'fibrin', 'factor_xiii_pool', 'fibrin_crosslink', 'arterial_thrombus_formation', 'par1_receptor', 'platelet_gpiib_iiia', 'platelet_aggregation']) {
+    assert.equal(war.activeNodeIds.includes(nodeId), true, `warfarin should reach ${nodeId}`);
+  }
+  assert.equal(war.nodeResults.fibrin_clot.state, '−');
+  assert.equal(war.nodeResults.arterial_thrombus_formation.state, '−');
+
+  const api = runQualitativeInference({ drugIds: ['apixaban'], context, calculationMode: 'primary' });
+  for (const nodeId of ['prothrombin', 'thrombin', 'fibrinogen', 'fibrin', 'factor_xiii_pool', 'arterial_thrombus_formation', 'par1_receptor', 'platelet_aggregation']) {
+    assert.equal(api.activeNodeIds.includes(nodeId), true, `apixaban should reach ${nodeId}`);
+  }
+  assert.equal(api.nodeResults.thrombin.state, '−');
+
+  const dab = runQualitativeInference({ drugIds: ['dabigatran'], context, calculationMode: 'primary' });
+  for (const nodeId of ['fibrinogen', 'fibrin', 'factor_xiii_pool', 'fibrin_crosslink', 'arterial_thrombus_formation', 'par1_receptor', 'platelet_gpiib_iiia', 'platelet_aggregation']) {
+    assert.equal(dab.activeNodeIds.includes(nodeId), true, `dabigatran should reach ${nodeId}`);
+  }
+  assert.equal(dab.nodeResults.fibrin_clot.state, '−');
+
+  const hep = runQualitativeInference({ drugIds: ['heparin'], context, calculationMode: 'primary' });
+  for (const nodeId of ['factor_xa', 'prothrombin', 'thrombin', 'fibrinogen', 'fibrin', 'arterial_thrombus_formation']) {
+    assert.equal(hep.activeNodeIds.includes(nodeId), true, `heparin should reach ${nodeId}`);
+  }
+  assert.equal(hep.nodeResults.thrombin.state, '−');
+
+  const asa = runQualitativeInference({ drugIds: ['aspirin'], context, calculationMode: 'primary' });
+  for (const nodeId of ['txa2', 'txa2_receptor', 'platelet_activation', 'platelet_granule_secretion', 'platelet_adp', 'platelet_gpiib_iiia', 'fibrinogen_binding', 'platelet_aggregation', 'arterial_thrombus_formation']) {
+    assert.equal(asa.activeNodeIds.includes(nodeId), true, `aspirin should reach ${nodeId}`);
+  }
+  assert.equal(asa.nodeResults.platelet_function.state, '−');
+
+  const clo = runQualitativeInference({ drugIds: ['clopidogrel'], context, calculationMode: 'primary' });
+  for (const nodeId of ['p2y12', 'platelet_activation', 'platelet_gpiib_iiia', 'fibrinogen_binding', 'platelet_aggregation', 'arterial_thrombus_formation']) {
+    assert.equal(clo.activeNodeIds.includes(nodeId), true, `clopidogrel should reach ${nodeId}`);
+  }
+  assert.equal(clo.nodeResults.platelet_function.state, '−');
+
+  assert.equal(NODE_MAP.factor_ix_pool !== undefined, true);
+  assert.equal(NODE_MAP.protein_c_activity !== undefined, true);
+  assert.equal(war.activeNodeIds.includes('protein_c_activity'), true);
+  assert.equal(dab.activeNodeIds.includes('protein_c_activity'), true);
+});
+
 
 
 

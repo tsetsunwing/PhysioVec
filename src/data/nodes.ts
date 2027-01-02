@@ -66,8 +66,8 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
   },
   {
     id: 'cox_platelet',
-    name: 'Cyclooxygenase (Platelet)',
-    abbreviation: 'COX',
+    name: 'Platelet cyclooxygenase-1',
+    abbreviation: 'COX-1',
     nodeClass: 'enzyme',
     site: 'Platelet',
     systems: ['metabolic'],
@@ -79,7 +79,7 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
     groupAbbreviation: 'COX',
     groupOrder: 3,
     layerHint: 1,
-    descriptionZh: 'Platelet cyclooxygenase, promotes thromboxane A2 (TXA2) generation and platelet aggregation.',
+    descriptionZh: 'Platelet cyclooxygenase-1, promotes thromboxane A2 (TXA2) generation and platelet aggregation.',
   },
   {
     id: 'cox_airway',
