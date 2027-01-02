@@ -7,6 +7,7 @@ import {
   TARGET_CLASS_LEGEND,
   formatResultSymbol,
   getDerivedEvidenceLabelZh,
+  getEndpointCardFillHex,
 } from '../data/constants';
 import {
   BOX_PADDING,
@@ -619,6 +620,7 @@ export function CausalGraphSvg({
 
             // NON-DRUG NODE: full 12% category tint fill (NO top strip!), 1.5px border, TOP-RIGHT status (+, 0, −, ?)
             const isEndpoint = node.kind === 'endpoint';
+            const cardFillHex = getEndpointCardFillHex(node, classMeta.fillHex);
             const nameLines = wrapNodeText(node.name, 20);
             const classLabel = classMeta?.label ?? node.nodeClass;
             const classLine = isEndpoint ? node.site : `${classLabel} · ${node.site}`;
@@ -684,7 +686,7 @@ export function CausalGraphSvg({
                   height={box.height}
                   rx="10"
                   ry="10"
-                  fill={classMeta.fillHex}
+                  fill={cardFillHex}
                   stroke={isSelected ? APP_PALETTE.textPrimary : isIsolatedNode ? '#B65E2E' : classMeta.borderHex}
                   strokeWidth={isSelected || isIsolatedNode ? 2.2 : 1.5}
                 />
