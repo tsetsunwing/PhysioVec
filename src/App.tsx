@@ -293,6 +293,9 @@ export default function App() {
       primaryEndpointId: activeCaseMeta?.primaryEndpointId,
       extraBadgeNodeIds,
       extraLineCounts: completeCompact.extraLineCounts,
+      displayLayerByNodeId: completeCompact.displayLayerByNodeId,
+      deckPairs: completeCompact.deckPairs,
+      leftwardEdgeIds: completeCompact.leftwardEdgeIds,
     });
   }, [completeCompact, drugText, activeTab.label, activeCaseMeta?.primaryEndpointId, extraBadgeNodeIds]);
 
@@ -312,6 +315,9 @@ export default function App() {
       primaryEndpointId: activeCaseMeta?.primaryEndpointId,
       extraBadgeNodeIds,
       extraLineCounts: displayCompact.extraLineCounts,
+      displayLayerByNodeId: displayCompact.displayLayerByNodeId,
+      deckPairs: displayCompact.deckPairs,
+      leftwardEdgeIds: displayCompact.leftwardEdgeIds,
     });
   }, [
     visibilityResult,
@@ -674,6 +680,16 @@ export default function App() {
                     ? completeCompact.compactCards
                     : displayCompact.compactCards
                 }
+                nodeNotes={
+                  !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                    ? completeCompact.nodeNotes
+                    : displayCompact.nodeNotes
+                }
+                nodeColors={
+                  !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                    ? completeCompact.nodeColors
+                    : displayCompact.nodeColors
+                }
                 onOpenDdiDetail={(findingId) => {
                   setSelection(null);
                   setDdiDetailFindingId(findingId);
@@ -771,6 +787,8 @@ export default function App() {
         getDisplaySvgElement={() => svgRef.current}
         onClose={() => setExportOpen(false)}
         compactCards={completeCompact.compactCards}
+        nodeNotes={completeCompact.nodeNotes}
+        nodeColors={completeCompact.nodeColors}
       />
     </div>
   );

@@ -24,7 +24,7 @@ import {
   QualitativeState,
 } from '../types/pharma';
 import { SelectionTarget } from './InspectorPopover';
-import { CompactDrugCard } from '../engine/compactGraph';
+import { CompactDrugCard, CompactNodeColor, CompactNodeNote } from '../engine/compactGraph';
 
 export interface CausalGraphSvgProps {
   title: string;
@@ -45,6 +45,8 @@ export interface CausalGraphSvgProps {
   onHideNode?: (nodeId: string) => void;
   onToggleIsolateBranch?: (nodeId: string) => void;
   compactCards?: Record<string, CompactDrugCard>;
+  nodeNotes?: Record<string, CompactNodeNote>;
+  nodeColors?: Record<string, CompactNodeColor>;
   onOpenDdiDetail?: (findingId: string) => void;
 }
 
@@ -172,6 +174,8 @@ export function CausalGraphSvg({
   onHideNode,
   onToggleIsolateBranch,
   compactCards = {},
+  nodeNotes = {},
+  nodeColors = {},
   onOpenDdiDetail,
 }: CausalGraphSvgProps) {
   const badgeW = isPartialView ? 148 : 0;
@@ -434,7 +438,7 @@ export function CausalGraphSvg({
                 matchingNodeIds !== null &&
                 !matchingNodeIds.has(edge.from) &&
                 !matchingNodeIds.has(edge.to);
-              const labelText = edge.verb;
+              const labelText = edge.displayLabel ?? edge.verb;
               const pillW = Math.max(40, labelText.length * 6.2 + 10);
               const pillH = 14;
 
@@ -493,7 +497,13 @@ export function CausalGraphSvg({
             const state: QualitativeState = result?.state ?? '0';
             const limitedChange = Boolean(result?.limitedChange);
             const isDrug = node.nodeClass === 'drug';
-            const classMeta = TARGET_CLASS_COLORS[node.nodeClass];
+            const classMeta = nodeColors[node.id]
+              ? {
+                  ...TARGET_CLASS_COLORS[node.nodeClass],
+                  fillHex: nodeColors[node.id].fillHex,
+                  borderHex: nodeColors[node.id].borderHex,
+                }
+              : TARGET_CLASS_COLORS[node.nodeClass];
             const isSelected = interactive && selection?.type === 'node' && selection.id === node.id;
             const isHideable = node.kind === 'physiology' || node.kind === 'endpoint';
             const isIsolatedNode = isHideable && isolatedBranchIds.has(node.id);
@@ -758,6 +768,32 @@ export function CausalGraphSvg({
                     {evidenceLabel}
                   </text>
                 )}
+
+                {(() => {
+                  const notes = nodeNotes[node.id]?.extraLines ?? [];
+                  if (notes.length === 0) return null;
+                  const noteStartY =
+                    (evidenceLabel && displaySettings.highlightUnverified ? unverifiedY : classY + classLines.length * SECONDARY_LINE_HEIGHT) +
+                    14;
+                  let lineOffset = 0;
+                  return notes.flatMap((line, idx) => {
+                    const wrapped = wrapNodeText(line, 22);
+                    const nodes = wrapped.map((ln, wrapIdx) => (
+                      <text
+                        key={`${node.id}-note-${idx}-${wrapIdx}`}
+                        x={box.x + BOX_PADDING}
+                        y={noteStartY + (lineOffset + wrapIdx) * (SECONDARY_LINE_HEIGHT + 1)}
+                        fontSize="10.5"
+                        fontWeight="500"
+                        fill={APP_PALETTE.textSecondary}
+                      >
+                        {ln}
+                      </text>
+                    ));
+                    lineOffset += wrapped.length;
+                    return nodes;
+                  });
+                })()}
 
                 {/* Hover / keyboard-focus bottom-right actions (Hide EyeOff + Isolate Branch) */}
                 {interactive && isHideable && (onHideNode || onToggleIsolateBranch) && (
@@ -1111,7 +1147,7 @@ export function CausalGraphSvg({
           DDI:
         </text>
         <text x="48" y="108" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。主圖不畫代謝過程大節點。
+          文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。第 0 欄只畫酶或作用部位名稱，過程寫在該節點內。
         </text>
 
         {/* Target class tint + border swatches row */}

@@ -196,6 +196,40 @@ export const TARGET_CLASS_COLORS: Record<
   },
 };
 
+export const METABOLISM_TYPE_COLORS: Record<
+  'cyp' | 'non-cyp' | 'transporter' | 'renal',
+  { label: string; hex: string; borderHex: string; fillHex: string; textHex: string }
+> = {
+  cyp: {
+    label: 'CYP metabolism',
+    hex: '#0F766E',
+    borderHex: '#0F766E',
+    fillHex: blendHexOverBase('#0F766E', 0.14),
+    textHex: '#2B2118',
+  },
+  'non-cyp': {
+    label: 'Non-CYP metabolism',
+    hex: '#7C3AED',
+    borderHex: '#7C3AED',
+    fillHex: blendHexOverBase('#7C3AED', 0.14),
+    textHex: '#2B2118',
+  },
+  transporter: {
+    label: 'Transporter',
+    hex: '#0369A1',
+    borderHex: '#0369A1',
+    fillHex: blendHexOverBase('#0369A1', 0.14),
+    textHex: '#2B2118',
+  },
+  renal: {
+    label: 'Renal excretion',
+    hex: '#B45309',
+    borderHex: '#B45309',
+    fillHex: blendHexOverBase('#B45309', 0.14),
+    textHex: '#2B2118',
+  },
+};
+
 export const TARGET_CLASS_LEGEND: Array<{ label: string; hex: string; fillHex: string }> = [
   { label: 'Cytokines & Ligands', hex: '#56B4E9', fillHex: blendHexOverBase('#56B4E9', 0.12) },
   { label: 'GPCRs', hex: '#7E57C2', fillHex: blendHexOverBase('#7E57C2', 0.12) },

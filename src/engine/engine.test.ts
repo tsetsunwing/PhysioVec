@@ -6159,11 +6159,19 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   });
   assert.equal(compact.visibleNodeIds.includes('cyp2c19_clopidogrel_activation'), false);
   assert.equal(compact.visibleNodeIds.includes('clopidogrel_prodrug_amount'), false);
-  assert.equal(compact.visibleNodeIds.includes('clopidogrel_active_metabolite'), false);
-  assert.equal(compact.visibleNodeIds.includes('cyp2c19'), false);
+  assert.equal(compact.visibleNodeIds.includes('clopidogrel_active_metabolite'), true);
+  assert.equal(compact.visibleNodeIds.includes('cyp2c19'), true);
   assert.equal(compact.visibleNodeIds.includes('p2y12'), true);
-  assert.equal(compact.visibleEdges.some((edge) => edge.id === 'e-clop-active-p2y12'), false);
-  assert.equal(compact.visibleEdges.some((edge) => edge.from === 'drug:clopidogrel' && edge.to === 'p2y12'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.id === 'e-clop-active-p2y12'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.from === 'drug:clopidogrel' && edge.to === 'cyp2c19'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.from === 'cyp2c19' && edge.to === 'clopidogrel_active_metabolite'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.from === 'clopidogrel_active_metabolite' && edge.to === 'p2y12'), true);
+  assert.equal(compact.visibleEdges.some((edge) => edge.from === 'clopidogrel_active_metabolite' && edge.to === 'cyp2c19'), false);
+  assert.equal(compact.displayLayerByNodeId.cyp2c19, 0);
+  assert.equal(compact.displayLayerByNodeId['drug:clopidogrel'], 1);
+  assert.equal(compact.displayLayerByNodeId.clopidogrel_active_metabolite, 1);
+  assert.equal(compact.displayLayerByNodeId.p2y12, 2);
+  assert.match(compact.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Clopidogrel 經此活化/);
   const card = compact.compactCards['drug:clopidogrel'];
   assert.ok(card);
   assert.match(card.extraLines.join(' '), /前藥/);
@@ -6188,11 +6196,15 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   assert.equal(compactBoth.visibleNodeIds.includes('omeprazole_exposure'), false);
   assert.equal(compactBoth.visibleNodeIds.includes('hk_atpase'), true);
   assert.equal(compactBoth.visibleNodeIds.includes('cyp2c19'), true);
-  assert.equal(compactBoth.visibleEdges.some((edge) => edge.id === 'e-clop-active-p2y12'), false);
+  assert.equal(compactBoth.visibleEdges.some((edge) => edge.id === 'e-clop-active-p2y12'), true);
   assert.equal(
     compactBoth.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'hk_atpase'),
     true,
   );
+  assert.equal(compactBoth.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'cyp2c19' && edge.displayLabel === '抑制'), true);
+  assert.equal(compactBoth.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'cyp2c19' && edge.displayLabel === '底物・清除'), true);
+  assert.match(compactBoth.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 抑制此過程/);
+  assert.match(compactBoth.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 經此氧化清除/);
   const finding = both.metabolism?.findings.find((item) => item.recordId === 'ddi-omeprazole-clopidogrel-cyp2c19');
   assert.ok(finding);
   const detail = buildDdiDetailView(finding!, { inference: both });
@@ -6212,7 +6224,10 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   });
   assert.equal(ltg.activeNodeIds.includes('ugt_glucuronidation'), true);
   assert.equal(compactLtg.visibleNodeIds.includes('ugt_glucuronidation'), false);
-  assert.equal(compactLtg.visibleNodeIds.includes('lamotrigine_exposure'), true);
+  assert.equal(compactLtg.visibleNodeIds.includes('ugt'), true);
+  assert.equal(compactLtg.visibleNodeIds.includes('lamotrigine_exposure'), false);
+  assert.match(compactLtg.compactCards['drug:lamotrigine']?.extraLines.join(' ') ?? '', /原藥暴露/);
+  assert.equal(compactLtg.visibleEdges.some((edge) => edge.from === 'drug:lamotrigine' && edge.to === 'ugt'), true);
   const pair = runQualitativeInference({
     drugIds: ['lamotrigine', 'valproate_sodium'],
     context: EMPTY_CONTEXT,
@@ -6447,6 +6462,100 @@ test('Compact card lists multiple active metabolites separately', () => {
   assert.equal(card?.metaboliteLines[1]?.targetNodeIds.includes('target_b'), true);
   assert.equal(compact.visibleEdges.some((edge) => edge.to === 'target_a'), true);
   assert.equal(compact.visibleEdges.some((edge) => edge.to === 'target_b'), true);
+  assert.equal(compact.visibleNodeIds.includes('met_a'), true);
+  assert.equal(compact.visibleNodeIds.includes('met_b'), true);
+  assert.equal(compact.displayLayerByNodeId.met_a, 1);
+  assert.equal(compact.displayLayerByNodeId.met_b, 1);
+});
+
+test('Column 0 metabolism display keeps substrate edges and hides interactions when the toggle is off', () => {
+  const ome = runQualitativeInference({ drugIds: ['omeprazole'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  const compactOme = projectCompactMainGraph({
+    inference: ome,
+    visibleNodeIds: ome.activeNodeIds,
+    visibleEdgeIds: ome.activeEdgeIds,
+    drugIds: ['omeprazole'],
+  });
+  assert.equal(compactOme.visibleNodeIds.includes('cyp2c19'), true);
+  assert.match(compactOme.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 抑制此過程/);
+  assert.match(compactOme.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /Omeprazole 經此氧化清除/);
+
+  const off = runQualitativeInference({
+    drugIds: ['clopidogrel', 'omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+    includeMetabolismInteractions: false,
+  });
+  const compactOff = projectCompactMainGraph({
+    inference: off,
+    visibleNodeIds: off.activeNodeIds,
+    visibleEdgeIds: off.activeEdgeIds,
+    drugIds: ['clopidogrel', 'omeprazole'],
+  });
+  assert.equal(compactOff.visibleNodeIds.includes('cyp2c19'), true);
+  assert.equal(compactOff.visibleEdges.some((edge) => edge.from === 'drug:clopidogrel' && edge.to === 'cyp2c19'), true);
+  assert.equal(compactOff.visibleEdges.some((edge) => edge.from === 'drug:omeprazole' && edge.to === 'cyp2c19' && edge.displayLabel === '底物・清除'), true);
+  assert.equal(compactOff.visibleEdges.some((edge) => edge.displayLabel === '抑制'), false);
+  assert.equal(compactOff.compactCards['drug:clopidogrel']?.ddiFindingId, undefined);
+  assert.doesNotMatch(compactOff.nodeNotes.cyp2c19?.extraLines.join(' ') ?? '', /抑制/);
+
+  const api = runQualitativeInference({ drugIds: ['apixaban'], context: EMPTY_CONTEXT, calculationMode: 'primary' });
+  const compactApi = projectCompactMainGraph({
+    inference: api,
+    visibleNodeIds: api.activeNodeIds,
+    visibleEdgeIds: api.activeEdgeIds,
+    drugIds: ['apixaban'],
+  });
+  assert.equal(compactApi.visibleNodeIds.includes('cyp3a4'), true);
+  assert.equal(compactApi.visibleNodeIds.includes('p_gp'), true);
+  assert.equal(compactApi.visibleNodeIds.includes('bcrp'), true);
+  assert.equal(compactApi.visibleNodeIds.includes('renal_excretion'), true);
+  assert.equal(compactApi.nodeNotes.cyp3a4?.processKind, 'cyp');
+  assert.equal(compactApi.nodeNotes.p_gp?.processKind, 'transporter');
+  assert.equal(compactApi.nodeNotes.renal_excretion?.processKind, 'renal');
+  assert.notEqual(compactApi.nodeColors.cyp3a4?.borderHex, compactApi.nodeColors.p_gp?.borderHex);
+  assert.equal(compactApi.visibleEdges.some((edge) => edge.from === 'drug:apixaban' && edge.to === 'factor_xa'), true);
+
+  const pair = runQualitativeInference({
+    drugIds: ['lamotrigine', 'valproate_sodium'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  const compactPair = projectCompactMainGraph({
+    inference: pair,
+    visibleNodeIds: pair.activeNodeIds,
+    visibleEdgeIds: pair.activeEdgeIds,
+    drugIds: ['lamotrigine', 'valproate_sodium'],
+  });
+  assert.equal(compactPair.visibleEdges.some((edge) => edge.from === 'drug:valproate_sodium' && edge.to === 'ugt'), false);
+  assert.equal(compactPair.visibleEdges.some((edge) => edge.displayLabel === '誘導'), false);
+
+  const omeLayoutInference = runQualitativeInference({
+    drugIds: ['omeprazole'],
+    context: EMPTY_CONTEXT,
+    calculationMode: 'primary',
+  });
+  const omeCompact = projectCompactMainGraph({
+    inference: omeLayoutInference,
+    visibleNodeIds: omeLayoutInference.activeNodeIds,
+    visibleEdgeIds: omeLayoutInference.activeEdgeIds,
+    drugIds: ['omeprazole'],
+  });
+  const omeNodes = omeCompact.visibleNodeIds
+    .map((id) => resolveNodeDefinition(id))
+    .filter((node): node is NonNullable<typeof node> => Boolean(node));
+  const omeLayout = buildOrthogonalLayout({
+    nodes: omeNodes,
+    edges: omeCompact.visibleEdges,
+    extraLineCounts: omeCompact.extraLineCounts,
+    displayLayerByNodeId: omeCompact.displayLayerByNodeId,
+    deckPairs: omeCompact.deckPairs,
+    leftwardEdgeIds: omeCompact.leftwardEdgeIds,
+  });
+  const omeDrugBox = omeLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'drug:omeprazole'));
+  const omeEnzymeBox = omeLayout.boxes.find((box) => box.members.some((member) => member.nodeId === 'cyp2c19'));
+  assert.ok(omeDrugBox && omeEnzymeBox);
+  assert.ok(Math.abs((omeEnzymeBox!.y + omeEnzymeBox!.height / 2) - (omeDrugBox!.y + omeDrugBox!.height / 2)) < 80);
 });
 
 

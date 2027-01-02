@@ -120,7 +120,7 @@ export function GraphAnnotationGuide({
           <section>
             <h3 className="font-semibold">DDI</h3>
             <p className="mt-1.5 leading-relaxed text-[#6B5B4D]">
-              文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。主圖不畫代謝過程大節點。
+              文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。第 0 欄只畫酶或作用部位名稱，過程寫在該節點內。
             </p>
           </section>
 

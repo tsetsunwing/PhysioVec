@@ -10,7 +10,7 @@ import {
   triggerDownloadBlob,
 } from '../engine/export';
 import { CausalGraphSvg } from './CausalGraphSvg';
-import { CompactDrugCard } from '../engine/compactGraph';
+import { CompactDrugCard, CompactNodeColor, CompactNodeNote } from '../engine/compactGraph';
 
 interface ExportModalProps {
   open: boolean;
@@ -26,6 +26,8 @@ interface ExportModalProps {
   getDisplaySvgElement: () => SVGSVGElement | null;
   onClose: () => void;
   compactCards?: Record<string, CompactDrugCard>;
+  nodeNotes?: Record<string, CompactNodeNote>;
+  nodeColors?: Record<string, CompactNodeColor>;
 }
 
 export function ExportModal({
@@ -42,6 +44,8 @@ export function ExportModal({
   getDisplaySvgElement,
   onClose,
   compactCards,
+  nodeNotes,
+  nodeColors,
 }: ExportModalProps) {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,6 +174,8 @@ export function ExportModal({
             svgRef={completeSvgRef}
             interactive={false}
             compactCards={compactCards}
+            nodeNotes={nodeNotes}
+            nodeColors={nodeColors}
           />
         </div>
       )}

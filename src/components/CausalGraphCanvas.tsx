@@ -8,7 +8,7 @@ import {
 import { SelectionTarget } from './InspectorPopover';
 import { CausalGraphSvg } from './CausalGraphSvg';
 import { resolveNodeDefinition } from '../engine/inference';
-import { CompactDrugCard } from '../engine/compactGraph';
+import { CompactDrugCard, CompactNodeColor, CompactNodeNote } from '../engine/compactGraph';
 import { GraphAnnotationGuide } from './GraphAnnotationGuide';
 
 interface CausalGraphCanvasProps {
@@ -30,6 +30,8 @@ interface CausalGraphCanvasProps {
   onOpenDrugPicker: () => void;
   hasDrugs: boolean;
   compactCards?: Record<string, CompactDrugCard>;
+  nodeNotes?: Record<string, CompactNodeNote>;
+  nodeColors?: Record<string, CompactNodeColor>;
   onOpenDdiDetail?: (findingId: string) => void;
 }
 
@@ -52,6 +54,8 @@ export function CausalGraphCanvas({
   onOpenDrugPicker,
   hasDrugs,
   compactCards,
+  nodeNotes,
+  nodeColors,
   onOpenDdiDetail,
 }: CausalGraphCanvasProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -86,13 +90,16 @@ export function CausalGraphCanvas({
     [isolatedBranchIds],
   );
 
-  // Reset pan/scroll back to Column 1 when switching or clearing branch isolation
+  // Keep Column 0 and the drug column in view when the graph is taller than the canvas.
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
+    const focusBoxes = layout.boxes.filter((box) => box.layer <= 1);
+    const source = focusBoxes.length > 0 ? focusBoxes : layout.boxes;
+    const minY = source.reduce((min, box) => Math.min(min, box.y), Infinity);
     el.scrollLeft = 0;
-    el.scrollTop = 0;
-  }, [isolatedKey]);
+    el.scrollTop = Number.isFinite(minY) ? Math.max(0, minY * zoom - 8) : 0;
+  }, [isolatedKey, layout, zoom]);
 
   const handleFit = () => {
     const el = scrollContainerRef.current;
@@ -295,6 +302,8 @@ export function CausalGraphCanvas({
             onHideNode={onHideNode}
             onToggleIsolateBranch={onToggleIsolateBranch}
             compactCards={compactCards}
+            nodeNotes={nodeNotes}
+            nodeColors={nodeColors}
             onOpenDdiDetail={onOpenDdiDetail}
           />
         )}

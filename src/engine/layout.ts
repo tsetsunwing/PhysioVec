@@ -85,6 +85,12 @@ export interface LayoutOptions {
   extraBadgeNodeIds?: Set<string>;
   /** Extra compact summary lines drawn inside a drug card on the main graph. */
   extraLineCounts?: Record<string, number>;
+  /** Optional display-only column index. Used when Column 0 metabolism nodes sit left of drugs. */
+  displayLayerByNodeId?: Record<string, number>;
+  /** Prodrug upper deck stacked above its active-metabolite lower deck in Column 1. */
+  deckPairs?: Array<{ upperId: string; lowerId: string }>;
+  /** Display edges that leave Column 1 toward Column 0. */
+  leftwardEdgeIds?: string[];
 }
 
 /**
@@ -158,6 +164,7 @@ export function computeSingleNodeHeight(
   }
 
   const unverifiedExtra = node.reviewStatus !== 'verified' || forceEvidenceBadge ? 14 : 0;
+  const extraLinesHeight = extraLineCount > 0 ? 4 + extraLineCount * (SECONDARY_LINE_HEIGHT + 1) : 0;
 
   // Clinical endpoints: site only, NO abbreviation row!
   if (isEndpoint) {
@@ -167,7 +174,8 @@ export function computeSingleNodeHeight(
       nameLines.length * NAME_LINE_HEIGHT +
       2 +
       classLines.length * SECONDARY_LINE_HEIGHT +
-      unverifiedExtra
+      unverifiedExtra +
+      extraLinesHeight
     );
   }
 
@@ -182,7 +190,8 @@ export function computeSingleNodeHeight(
     SECONDARY_LINE_HEIGHT + // abbreviation ('—' if none)
     1 +
     classLines.length * SECONDARY_LINE_HEIGHT +
-    unverifiedExtra
+    unverifiedExtra +
+    extraLinesHeight
   );
 }
 
@@ -577,7 +586,17 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
 
   const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   const nodeRanks = new Map<string, number>();
-  nodes.forEach((n) => nodeRanks.set(n.id, assignFiveColumnIndex(n)));
+  nodes.forEach((n) => {
+    const displayLayer = options.displayLayerByNodeId?.[n.id];
+    nodeRanks.set(n.id, displayLayer ?? assignFiveColumnIndex(n));
+  });
+  const usesColumnZero = nodes.some(
+    (n) => options.displayLayerByNodeId?.[n.id] === 0 && n.nodeClass !== 'drug',
+  );
+  const columnCount = usesColumnZero ? 6 : 5;
+  const lastLayer = columnCount - 1;
+  const leftwardIds = new Set(options.leftwardEdgeIds ?? []);
+  const deckPairs = options.deckPairs ?? [];
 
   // 1. Build compact single boxes & partitioned multi-tissue group boxes
   const boxMap = new Map<string, LayoutNodeBox>();
@@ -674,11 +693,11 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     sorted.forEach((m) => nodeToBoxId.set(m.id, boxId));
   });
 
-  // 2. Partition into exact 5 columns (0..4)
+  // 2. Partition into display columns. Five columns by default; Column 0 adds a sixth.
   const boxesByLayer = new Map<number, LayoutNodeBox[]>();
-  for (let l = 0; l < 5; l++) boxesByLayer.set(l, []);
+  for (let l = 0; l < columnCount; l++) boxesByLayer.set(l, []);
   boxMap.forEach((box) => {
-    const col = Math.min(4, Math.max(0, box.layer));
+    const col = Math.min(lastLayer, Math.max(0, box.layer));
     box.layer = col;
     boxesByLayer.get(col)!.push(box);
   });
@@ -738,13 +757,17 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   }
 
   const crossColForward: CausalEdge[] = [];
+  const crossColLeftward: CausalEdge[] = [];
   const sameColForward: CausalEdge[] = [];
   const reverseForward: CausalEdge[] = [];
 
   forwardEdges.forEach((e) => {
     const fBox = boxMap.get(nodeToBoxId.get(e.from)!)!;
     const tBox = boxMap.get(nodeToBoxId.get(e.to)!)!;
-    if (fBox.layer < tBox.layer) crossColForward.push(e);
+    const isLeftward =
+      leftwardIds.has(e.id) || (fBox.layer === tBox.layer + 1 && tBox.layer === 0 && fBox.layer === 1);
+    if (isLeftward && fBox.layer > tBox.layer) crossColLeftward.push(e);
+    else if (fBox.layer < tBox.layer) crossColForward.push(e);
     else if (fBox.layer === tBox.layer) sameColForward.push(e);
     else reverseForward.push(e);
   });
@@ -770,7 +793,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   };
 
   const draftLayoutColumnYs = () => {
-    for (let l = 0; l < 5; l++) draftSingleColumnY(l);
+    for (let l = 0; l < columnCount; l++) draftSingleColumnY(l);
   };
 
   const approxMemberCenterY = (nodeId: string): number => {
@@ -787,8 +810,14 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     dir: 'left' | 'right' | 'both',
     rightWeight = 0.65,
   ): number => {
-    const leftNeighbors = crossColForward.filter((e) => nodeToBoxId.get(e.to) === b.id);
-    const rightNeighbors = crossColForward.filter((e) => nodeToBoxId.get(e.from) === b.id);
+    const leftNeighbors = [
+      ...crossColForward.filter((e) => nodeToBoxId.get(e.to) === b.id),
+      ...crossColLeftward.filter((e) => nodeToBoxId.get(e.from) === b.id),
+    ];
+    const rightNeighbors = [
+      ...crossColForward.filter((e) => nodeToBoxId.get(e.from) === b.id),
+      ...crossColLeftward.filter((e) => nodeToBoxId.get(e.to) === b.id),
+    ];
 
     // Use member-level Y offsets so multi-tissue targets pull branches to their actual tissue section
     const meanCross = (list: CausalEdge[], useFrom: boolean): number | null => {
@@ -862,7 +891,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     return map;
   };
 
-  for (let l = 0; l < 5; l++) {
+  for (let l = 0; l < columnCount; l++) {
     (boxesByLayer.get(l) ?? []).sort((a, b) => {
       const ap = primaryBoxIds.has(a.id) ? 0 : 1;
       const bp = primaryBoxIds.has(b.id) ? 0 : 1;
@@ -875,8 +904,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   for (let sweep = 0; sweep < 6; sweep++) {
     const isLeftToRight = sweep % 2 === 0;
     const dir: 'left' | 'right' = isLeftToRight ? 'left' : 'right';
-    const startL = isLeftToRight ? 0 : 4;
-    const endL = isLeftToRight ? 5 : -1;
+    const startL = isLeftToRight ? 0 : lastLayer;
+    const endL = isLeftToRight ? columnCount : -1;
     const stepL = isLeftToRight ? 1 : -1;
 
     for (let l = startL; l !== endL; l += stepL) {
@@ -894,7 +923,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   }
 
   // Final left-to-right pass so downstream columns (especially Col 5 Endpoints) align cleanly to final parents
-  for (let l = 0; l < 5; l++) {
+  for (let l = 0; l < columnCount; l++) {
     const list = boxesByLayer.get(l) ?? [];
     const pref = new Map<string, number>();
     const bandPref = new Map<string, number>();
@@ -907,8 +936,27 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     draftSingleColumnY(l);
   }
 
+  if (deckPairs.length > 0) {
+    boxesByLayer.forEach((list, layer) => {
+      const next = [...list];
+      deckPairs.forEach((pair) => {
+        const upperBoxId = nodeToBoxId.get(pair.upperId);
+        const lowerBoxId = nodeToBoxId.get(pair.lowerId);
+        if (!upperBoxId || !lowerBoxId) return;
+        const upperIdx = next.findIndex((box) => box.id === upperBoxId);
+        const lowerIdx = next.findIndex((box) => box.id === lowerBoxId);
+        if (upperIdx < 0 || lowerIdx < 0) return;
+        const [lowerBox] = next.splice(lowerIdx, 1);
+        const insertAt = next.findIndex((box) => box.id === upperBoxId) + 1;
+        next.splice(insertAt, 0, lowerBox);
+      });
+      boxesByLayer.set(layer, next);
+      draftSingleColumnY(layer);
+    });
+  }
+
   const boxRowIdx = new Map<string, number>();
-  for (let l = 0; l < 5; l++) {
+  for (let l = 0; l < columnCount; l++) {
     (boxesByLayer.get(l) ?? []).forEach((b, idx) => boxRowIdx.set(b.id, idx));
   }
 
@@ -987,6 +1035,13 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     edgeSides.set(e.id, { fromSide: 'right', toSide: 'left' });
     incSide(e.from, 'right');
     incSide(e.to, 'left');
+  });
+
+  // 3a-left. Metabolism edges from Column 1 leftward to Column 0: left -> right
+  crossColLeftward.forEach((e) => {
+    edgeSides.set(e.id, { fromSide: 'left', toSide: 'right' });
+    incSide(e.from, 'left');
+    incSide(e.to, 'right');
   });
 
   // 3b. Adjacent stacked same-column edges: bottom -> top
@@ -1164,14 +1219,14 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       : 0;
   let cursorX = CANVAS_PAD_X + leftMarginReserve;
 
-  for (let l = 0; l < 5; l++) {
+  for (let l = 0; l < columnCount; l++) {
     colXs[l] = cursorX;
     const rGutterCount =
       (rightGutterEdgesByLayer.get(l)?.length ?? 0) + (rightFbCountByLayer.get(l) ?? 0);
     const rW = rGutterCount > 0 ? GUTTER_CLEAR_OFFSET_X + rGutterCount * LANE_SPACING_X + 12 : 0;
     rightGutterWidth[l] = rW;
 
-    if (l < 4) {
+    if (l < lastLayer) {
       const nextLGutterCount =
         (leftGutterEdgesByLayer.get(l + 1)?.length ?? 0) + (leftFbCountByLayer.get(l + 1) ?? 0);
       const nextLW =
@@ -1180,7 +1235,10 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
           : 0;
       leftGutterWidth[l + 1] = nextLW;
 
-      const crossCount = crossCountByGap.get(l) ?? 0;
+      const crossCount = (crossCountByGap.get(l) ?? 0) + crossColLeftward.filter((e) => {
+        const tLayer = boxMap.get(nodeToBoxId.get(e.to)!)!.layer;
+        return tLayer === l;
+      }).length;
       const crossW = Math.max(168, crossCount * LANE_SPACING_X + 78);
       gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
       gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
@@ -1205,6 +1263,13 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   directStackEdges.forEach((e) => {
     directStackPairs.add(`${nodeToBoxId.get(e.from)}->${nodeToBoxId.get(e.to)}`);
   });
+  deckPairs.forEach((pair) => {
+    const upperBoxId = nodeToBoxId.get(pair.upperId);
+    const lowerBoxId = nodeToBoxId.get(pair.lowerId);
+    if (upperBoxId && lowerBoxId && upperBoxId !== lowerBoxId) {
+      directStackPairs.add(`${upperBoxId}->${lowerBoxId}`);
+    }
+  });
 
   const minGapBetweenBoxes = (upper: LayoutNodeBox, lower: LayoutNodeBox): number => {
     const kOut = bottomSkipCountByBox.get(upper.id) ?? 0;
@@ -1226,7 +1291,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   }
 
   const colBlocks: ChainBlock[][] = [];
-  for (let l = 0; l < 5; l++) {
+  for (let l = 0; l < columnCount; l++) {
     const list = boxesByLayer.get(l) ?? [];
     const blocks: ChainBlock[] = [];
     let current: LayoutNodeBox[] = [];
@@ -1290,7 +1355,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   };
 
   let tallestColSpan = 0;
-  for (let l = 0; l < 5; l++) {
+  for (let l = 0; l < columnCount; l++) {
     const blks = colBlocks[l];
     if (blks.length > 0) {
       const last = blks[blks.length - 1];
@@ -1353,7 +1418,9 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   };
 
   for (let iter = 0; iter < 12; iter++) {
-    const sweepOrder = iter % 2 === 0 ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+    const sweepOrder = iter % 2 === 0
+      ? Array.from({ length: columnCount }, (_, i) => lastLayer - i)
+      : Array.from({ length: columnCount }, (_, i) => i);
     for (const l of sweepOrder) {
       const blocks = colBlocks[l];
       if (blocks.length === 0) continue;
@@ -1363,25 +1430,29 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
         let topSum = 0;
         blk.boxes.forEach((b, bi) => {
           const selfBaseInBlk = blk.offsets[bi];
-          crossColForward.forEach((e) => {
-            const fb = nodeToBoxId.get(e.from)!;
-            const tb = nodeToBoxId.get(e.to)!;
-            const isPrimaryEdge = primaryNodeIds.has(e.from) && primaryNodeIds.has(e.to);
-            const wBoost = isPrimaryEdge ? 1.5 : 1;
-            if (fb === b.id && !memberSet.has(tb)) {
-              const selfM = b.members.find((m) => m.nodeId === e.from)!;
-              const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
-              const desiredTop = approxMemberCenterY(e.to) - selfOff;
-              topSum += desiredTop * wBoost;
-              weightSum += wBoost;
-            } else if (tb === b.id && !memberSet.has(fb)) {
-              const selfM = b.members.find((m) => m.nodeId === e.to)!;
-              const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
-              const desiredTop = approxMemberCenterY(e.from) - selfOff;
-              topSum += desiredTop * 1.15 * wBoost;
-              weightSum += 1.15 * wBoost;
-            }
-          });
+          const alignCrossColumn = (edges: CausalEdge[], sourceWeight: number, targetWeight: number) => {
+            edges.forEach((e) => {
+              const fb = nodeToBoxId.get(e.from)!;
+              const tb = nodeToBoxId.get(e.to)!;
+              const isPrimaryEdge = primaryNodeIds.has(e.from) && primaryNodeIds.has(e.to);
+              const wBoost = isPrimaryEdge ? 1.5 : 1;
+              if (fb === b.id && !memberSet.has(tb)) {
+                const selfM = b.members.find((m) => m.nodeId === e.from)!;
+                const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
+                const desiredTop = approxMemberCenterY(e.to) - selfOff;
+                topSum += desiredTop * sourceWeight * wBoost;
+                weightSum += sourceWeight * wBoost;
+              } else if (tb === b.id && !memberSet.has(fb)) {
+                const selfM = b.members.find((m) => m.nodeId === e.to)!;
+                const selfOff = selfBaseInBlk + selfM.yOffset + selfM.height / 2;
+                const desiredTop = approxMemberCenterY(e.from) - selfOff;
+                topSum += desiredTop * targetWeight * wBoost;
+                weightSum += targetWeight * wBoost;
+              }
+            });
+          };
+          alignCrossColumn(crossColForward, 1, 1.15);
+          alignCrossColumn(crossColLeftward, 1.15, 1.35);
           allLocalCorridorEdges.forEach((e) => {
             const fb = nodeToBoxId.get(e.from)!;
             const tb = nodeToBoxId.get(e.to)!;
@@ -1545,7 +1616,9 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   const flattenChainBoxesForExactSlack = () => {
     // Allow independent boxes within columns to slide cleanly within non-overlapping bounds
     for (let pass = 0; pass < 8; pass++) {
-      const colOrder = pass % 2 === 0 ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
+      const colOrder = pass % 2 === 0
+        ? Array.from({ length: columnCount }, (_, i) => lastLayer - i)
+        : Array.from({ length: columnCount }, (_, i) => i);
       for (const l of colOrder) {
         const list = boxesByLayer.get(l) ?? [];
         for (let i = 0; i < list.length; i++) {
@@ -1807,7 +1880,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   }
 
   const skeletons: CrossSkeleton[] = [];
-  const gapRisers: GapRiser[][] = [[], [], [], []];
+  const gapRisers: GapRiser[][] = Array.from({ length: Math.max(1, columnCount - 1) }, () => []);
 
   // Process shorter/topmost multi-col edges cleanly before bottom edges
   const crossOrderedForCorridor = [...crossColForward].sort((a, b) => {
@@ -1991,7 +2064,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   });
 
   // Phase 2: Directional Yoshimura-Kuh lane ordering inside each gap
-  for (let g = 0; g < 4; g++) {
+  for (let g = 0; g < columnCount - 1; g++) {
     const risers = gapRisers[g];
     if (risers.length === 0) continue;
     const startX = gapCrossStartX[g];
@@ -2084,6 +2157,51 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       ];
     }
 
+    points = simplifyCollinearPoints(points);
+    edgePaths.push({
+      edgeId: edge.id,
+      edge,
+      fromNodeId: edge.from,
+      toNodeId: edge.to,
+      fromBoxId: fBox.id,
+      toBoxId: tBox.id,
+      fromPort,
+      toPort,
+      points,
+      pathD: pointsToSvgPath(points),
+      labelPoint: { x: (fromPort.x + toPort.x) / 2, y: (fromPort.y + toPort.y) / 2 },
+      bridges: [],
+      isFeedback: false,
+    });
+  });
+
+  // 7a-left. Column 1 to Column 0 metabolism edges use left source ports and right target ports
+  const leftwardLaneUsed = new Map<number, number>();
+  crossColLeftward.forEach((edge) => {
+    const fInfo = nodeToBox[edge.from];
+    const tInfo = nodeToBox[edge.to];
+    const fBox = boxMap.get(fInfo.boxId)!;
+    const tBox = boxMap.get(tInfo.boxId)!;
+    const fromPort = fromPorts.get(edge.id)!;
+    const toPort = toPorts.get(edge.id)!;
+    const gapIdx = Math.min(tBox.layer, Math.max(0, columnCount - 2));
+    const laneIdx = leftwardLaneUsed.get(gapIdx) ?? 0;
+    leftwardLaneUsed.set(gapIdx, laneIdx + 1);
+    const startX = gapCrossStartX[gapIdx] ?? tBox.x + tBox.width + 20;
+    const endX = gapCrossEndX[gapIdx] ?? fromPort.x - 20;
+    const usable = Math.max(16, endX - startX);
+    const midGapX = startX + ((laneIdx + 1) / (Math.max(1, crossColLeftward.length) + 1)) * usable;
+    let points: LayoutPoint[];
+    if (Math.abs(fromPort.y - toPort.y) < 0.9) {
+      points = [fromPort, toPort];
+    } else {
+      points = [
+        fromPort,
+        { x: midGapX, y: fromPort.y },
+        { x: midGapX, y: toPort.y },
+        toPort,
+      ];
+    }
     points = simplifyCollinearPoints(points);
     edgePaths.push({
       edgeId: edge.id,
@@ -2259,7 +2377,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   routeBypassGroup(bottomFeedbackEdges, 'bottom');
 
   // 8. Compute canvas bounding box + horizontal normalization shift before bridge/label passes
-  let maxRight = colXs[4] + BOX_WIDTH + CANVAS_PAD_X;
+  let maxRight = colXs[lastLayer] + BOX_WIDTH + CANVAS_PAD_X;
   let maxBottom = maxContentBottom + bottomBusReserve;
   let minLeft = CANVAS_PAD_X;
 
@@ -2497,7 +2615,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
   const labelIssues: string[] = [];
 
   labelPlacementOrder.forEach((ep) => {
-    const labelStr = ep.edge.verb;
+    const labelStr = ep.edge.displayLabel ?? ep.edge.verb;
     const estW = Math.max(40, labelStr.length * 6.2 + 10);
     const estH = 14;
     const totalLen = Math.max(1, getPolylineLength(ep.points));
@@ -2653,7 +2771,18 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
     placedLabels.push({ x: best.x, y: best.y, w: estW, h: estH });
   });
 
-  const layerHeaders = FIVE_COLUMN_HEADERS.map((h) => ({
+  const headerSource =
+    columnCount > 5
+      ? [
+          { layer: 0, label: '0 · Metabolism' },
+          { layer: 1, label: '1 · Drugs' },
+          { layer: 2, label: '2 · Targets' },
+          { layer: 3, label: '3 · Mediators & Receptors' },
+          { layer: 4, label: '4 · Physiology' },
+          { layer: 5, label: '5 · Clinical Endpoints' },
+        ]
+      : FIVE_COLUMN_HEADERS;
+  const layerHeaders = headerSource.map((h) => ({
     layer: h.layer,
     label: h.label,
     x: colXs[h.layer] + shiftX,
