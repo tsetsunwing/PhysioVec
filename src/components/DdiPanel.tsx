@@ -1,4 +1,5 @@
 import { SOURCE_MAP } from '../data/sources';
+import { displayMedicalTextEn, findingStatusLabelEn } from '../engine/ddiDisplay';
 import { InferenceOutput } from '../types/pharma';
 
 interface DdiPanelProps {
@@ -10,28 +11,25 @@ interface DdiPanelProps {
 
 function displayUnjudgedReason(reason: string): string {
   if (reason.startsWith('交互層已關閉')) {
-    return '代謝交互目前不計入。作用藥自身藥效仍保留，代謝交互不進入比較。';
+    return displayMedicalTextEn('代謝交互目前不計入。作用藥自身藥效仍保留，代謝交互不進入比較。');
   }
-  return reason
-    .replace('模型只給定性比較。', '')
-    .replace('模型只給定性比較', '')
-    .trim();
+  return displayMedicalTextEn(reason);
 }
 
 function displayDisclaimer(text: string): string {
-  return text
-    .replace('主圖 +／− 仍是相對基線；較強／較弱是相對同一選藥但去掉作用藥的比較。', '')
+  return displayMedicalTextEn(text)
+    .replace(
+      ' Main-graph +/− remains relative to baseline. Stronger or weaker is a comparison with the same selected drugs after removing the perpetrator drug.',
+      '',
+    )
     .trim();
 }
 
 function displayLimits(text: string): string {
-  return text.replace('第一版不計算濃度、劑量、效應大小或基因型。', '').trim();
-}
-
-function statusLabel(status: string): string {
-  if (status === 'recorded') return '已記錄交互';
-  if (status === 'unconfirmed') return '未確認';
-  return '未記錄';
+  return displayMedicalTextEn(text)
+    .replace('This version does not calculate concentration, dose, effect size, or genotype. ', '')
+    .replace('This version does not calculate concentration, dose, effect size, or genotype.', '')
+    .trim();
 }
 
 export function DdiPanel({
@@ -62,32 +60,35 @@ export function DdiPanel({
           aria-pressed={includeMetabolismInteractions}
           title={
             includeMetabolismInteractions
-              ? '目前會計入一藥對另一藥的代謝抑制或誘導。點擊後改為不計入。'
-              : '目前不計入一藥對另一藥的代謝抑制或誘導。點擊後改為計入。'
+              ? 'Metabolism inhibition or induction of one drug by another is counted. Click to leave it uncounted.'
+              : 'Metabolism inhibition or induction of one drug by another is not counted. Click to count it.'
           }
         >
-          {includeMetabolismInteractions ? '代謝交互：計入' : '代謝交互：不計入'}
+          {includeMetabolismInteractions ? 'Interactions: counted' : 'Interactions: not counted'}
         </button>
       </div>
       <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B5B4D]">
         {includeMetabolismInteractions
-          ? '計入一藥對另一藥的代謝抑制或誘導。各藥自身藥效一律照常計算。'
-          : '目前不計入代謝交互。各藥自身藥效仍計算。'}
+          ? 'Counts metabolic inhibition or induction of one drug by another. Each drug’s own pharmacologic action is still calculated.'
+          : 'Metabolism interactions are not counted. Each drug’s own pharmacologic action is still calculated.'}
       </p>
       {allUnverified && metabolism.findings.length > 0 && (
-        <p className="mt-1 text-[11px] text-[#6B5B4D]">以下交互紀錄未核對。</p>
+        <p className="mt-1 text-[11px] text-[#6B5B4D]">These interaction records are unverified.</p>
       )}
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto pv-scroll">
         {metabolism.findings.length === 0 ? (
           <p className="text-[11px] leading-relaxed text-[#6B5B4D]">
-            選取兩隻或以上藥物後，這裡列出已記錄、未確認或未記錄的組合。
+            Select two or more drugs to list recorded, unconfirmed, or unrecorded combinations here.
           </p>
         ) : (
           <ul className="space-y-2.5">
             {metabolism.findings.map((finding) => {
-              const status = statusLabel(finding.status);
+              const status = findingStatusLabelEn(finding.status);
+              const statusSentence = finding.statusSentenceZh
+                ? displayMedicalTextEn(finding.statusSentenceZh)
+                : '';
               const showStatusSentence =
-                Boolean(finding.statusSentenceZh) && finding.statusSentenceZh !== `${status}。`;
+                Boolean(statusSentence) && statusSentence !== `${status}.` && statusSentence !== status;
               const limits = finding.limitsZh ? displayLimits(finding.limitsZh) : '';
               const reason = finding.unjudgedReasonZh
                 ? displayUnjudgedReason(finding.unjudgedReasonZh)
@@ -107,7 +108,7 @@ export function DdiPanel({
                     </button>
                   </div>
                   {showStatusSentence && (
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#2B2118]">{finding.statusSentenceZh}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#2B2118]">{statusSentence}</p>
                   )}
                   {reason && <p className="mt-1 text-[11px] leading-relaxed text-[#8A5311]">{reason}</p>}
                   {limits && <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">{limits}</p>}

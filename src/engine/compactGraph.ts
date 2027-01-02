@@ -13,7 +13,7 @@ import {
   MetabolismPath,
   MetabolismProcessKind,
 } from '../types/pharma';
-import { comparisonLabelZh } from './metabolism';
+import { comparisonLabelEn, displayMedicalTextEn, findingStatusLabelEn } from './ddiDisplay';
 import { assignFiveColumnIndex, wrapNodeText } from './layout';
 
 export interface CompactMetaboliteLine {
@@ -129,10 +129,10 @@ function processKindForNode(nodeId: string, paths: MetabolismPath[]): Metabolism
 }
 
 function substrateRoleLabel(path: MetabolismPath): string {
-  if (path.reactionKind === 'activation') return '底物・活化';
-  if (path.reactionKind === 'transport') return '底物・轉運';
-  if (path.reactionKind === 'excretion') return '底物・排除';
-  return '底物・清除';
+  if (path.reactionKind === 'activation') return 'substrate · activation';
+  if (path.reactionKind === 'transport') return 'substrate · transport';
+  if (path.reactionKind === 'excretion') return 'substrate · excretion';
+  return 'substrate · clearance';
 }
 
 function substrateVerb(path: MetabolismPath): EdgeVerb {
@@ -281,8 +281,7 @@ export function projectCompactMainGraph(args: {
     let ddiLabelZh: string | undefined;
     if (finding && includeInteractions && finding.enteredMainGraph) {
       ddiFindingId = finding.id;
-      const marker = finding.comparisonLabelZh;
-      ddiLabelZh = `DDI ${marker}`;
+      ddiLabelZh = `DDI ${comparisonLabelEn(finding.comparison)}`;
     }
 
     compactCards[drugNodeId] = {
@@ -324,7 +323,7 @@ export function projectCompactMainGraph(args: {
       const fromId = drugNodeId;
       const toId = path.enzymeOrProcessId;
       if (!columnZeroCandidates.has(toId)) return;
-      const label = path.role === 'inhibitor' ? '抑制' : path.role === 'inducer' ? '誘導' : substrateRoleLabel(path);
+      const label = path.role === 'inhibitor' ? 'inhibit' : path.role === 'inducer' ? 'induce' : substrateRoleLabel(path);
       const verb: EdgeVerb = path.role === 'inhibitor' ? 'inhibit' : path.role === 'inducer' ? 'modulate' : substrateVerb(path);
       const direction: CausalEdge['direction'] =
         path.role === 'inhibitor' ? 'inhibit' : path.role === 'inducer' ? 'promote' : 'promote';
@@ -340,7 +339,12 @@ export function projectCompactMainGraph(args: {
           drugId,
           drugAbbreviation: drugs[drugId]?.abbreviation,
           tissue: nodesById[toId]?.site ?? 'Systemic',
-          mechanismDetailZh: `${drugs[drugId]?.name ?? drugId} 自身${label} ${nodeName(toId, nodesById, drugs)}。此線只作主圖顯示，不新增推論邊。`,
+          mechanismDetailZh:
+            path.role === 'inhibitor'
+              ? `${drugs[drugId]?.name ?? drugId} inhibits ${nodeName(toId, nodesById, drugs)}. This line is display only and does not add an inference edge.`
+              : path.role === 'inducer'
+                ? `${drugs[drugId]?.name ?? drugId} induces ${nodeName(toId, nodesById, drugs)}. This line is display only and does not add an inference edge.`
+                : `${drugs[drugId]?.name ?? drugId} is a substrate for ${label.replace('substrate · ', '')} at ${nodeName(toId, nodesById, drugs)}. This line is display only and does not add an inference edge.`,
         }),
         true,
       );
@@ -356,10 +360,10 @@ export function projectCompactMainGraph(args: {
                 to: metabolite.nodeId!,
                 direction: 'promote',
                 verb: 'convert',
-                displayLabel: '活化產物',
+                displayLabel: 'activation product',
                 sourceId: path.sourceId,
                 tissue: nodesById[toId]?.site ?? 'Liver',
-                mechanismDetailZh: `${nodeName(toId, nodesById, drugs)} 活化 ${drugs[drugId]?.name ?? drugId} 前藥，產物回到第 1 欄下層。活性代謝物不作用於該酶。`,
+                mechanismDetailZh: `${nodeName(toId, nodesById, drugs)} activates the ${drugs[drugId]?.name ?? drugId} prodrug. The product returns to the lower section of column 1. The active metabolite does not act on this enzyme.`,
               }),
             );
           });
@@ -373,10 +377,10 @@ export function projectCompactMainGraph(args: {
             to: path.renalRouteId,
             direction: 'promote',
             verb: 'clear',
-            displayLabel: '其後排除',
+            displayLabel: 'then excreted',
             sourceId: path.sourceId,
             tissue: nodesById[path.renalRouteId]?.site ?? 'Kidney',
-            mechanismDetailZh: `${nodeName(path.enzymeOrProcessId, nodesById, drugs)} 產物其後可經 ${nodeName(path.renalRouteId, nodesById, drugs)} 排除。`,
+            mechanismDetailZh: `Products of ${nodeName(path.enzymeOrProcessId, nodesById, drugs)} may then be excreted through ${nodeName(path.renalRouteId, nodesById, drugs)}.`,
           }),
         );
       }
@@ -397,7 +401,7 @@ export function projectCompactMainGraph(args: {
           metaboliteLines: [],
           extraLines: [],
         };
-        card.extraLines.push(state ? `原藥暴露 ${state}` : '原藥暴露');
+        card.extraLines.push(state ? `Parent exposure ${state}` : 'Parent exposure');
         compactCards[drugNodeId] = card;
       }
     }
@@ -521,54 +525,60 @@ export function buildDdiDetailView(
 
   const mechanismStepsZh: string[] = [];
   if (perpetratorPath?.role === 'inhibitor') {
-    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} 抑制 ${enzymeName}`);
+    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} inhibits ${enzymeName}`);
   } else if (perpetratorPath?.role === 'inducer') {
-    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} 誘導 ${enzymeName}`);
+    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} induces ${enzymeName}`);
   } else {
-    mechanismStepsZh.push(finding.mechanismZh);
+    mechanismStepsZh.push(
+      finding.enzymeOrProcessId
+        ? `${perpetrator?.name ?? finding.perpetratorDrugId} may change exposure or the active product of ${affected?.name ?? finding.affectedDrugId} through a shared process.`
+        : 'The selected drugs have no stored combination record and no inhibitor or inducer path of their own.',
+    );
   }
 
   if (substratePath?.reactionKind === 'activation') {
     if (finding.comparison === 'weaker' || finding.effectOnExposure === 'decrease') {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} 活化減少`);
-      mechanismStepsZh.push('→ 活性代謝物生成減少');
+      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} activation decreased`);
+      mechanismStepsZh.push('→ Active metabolite formation decreased');
     } else if (finding.comparison === 'stronger' || finding.effectOnExposure === 'increase') {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} 活化增加`);
-      mechanismStepsZh.push('→ 活性代謝物生成增加');
+      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} activation increased`);
+      mechanismStepsZh.push('→ Active metabolite formation increased');
     } else {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} 活化改變未能判定`);
+      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} activation change could not be judged`);
     }
   } else if (substratePath) {
-    mechanismStepsZh.push(`→ 受影響實體：${finding.affectedEntity === 'parent' ? '原藥' : finding.affectedEntity ?? '未標明'}`);
+    mechanismStepsZh.push(`→ Affected entity: ${finding.affectedEntity === 'parent' ? 'parent drug' : finding.affectedEntity ?? 'unspecified'}`);
   }
 
   const processNotesZh: string[] = [];
   if (substratePath?.stepNodeId) {
-    processNotesZh.push(`過程節點（只在此詳細說明出現）：${nodeName(substratePath.stepNodeId, nodesById, drugs)}`);
+    processNotesZh.push(`Process node (shown only in this detail): ${nodeName(substratePath.stepNodeId, nodesById, drugs)}`);
   }
   paths
     .filter((path) => path.drugId === finding.perpetratorDrugId && path.stepNodeId)
     .forEach((path) => {
-      processNotesZh.push(`作用藥自身過程：${nodeName(path.stepNodeId!, nodesById, drugs)}`);
+      processNotesZh.push(`Perpetrator drug’s own process: ${nodeName(path.stepNodeId!, nodesById, drugs)}`);
     });
   if (substratePath?.metabolites.some((item) => item.activity === 'active')) {
     substratePath.metabolites
       .filter((item) => item.activity === 'active')
       .forEach((item) => {
-        processNotesZh.push(`活性代謝物：${item.name}${item.nodeId ? `（${nodeName(item.nodeId, nodesById, drugs)}）` : ''}`);
+        processNotesZh.push(`Active metabolite: ${item.name}${item.nodeId ? ` (${nodeName(item.nodeId, nodesById, drugs)})` : ''}`);
       });
   }
 
   return {
     findingId: finding.id,
-    titleZh: `${finding.status === 'recorded' ? '已記錄交互' : finding.status === 'unconfirmed' ? '未確認' : '未記錄'} · ${finding.comparisonLabelZh}`,
+    titleZh: `${findingStatusLabelEn(finding.status)} · ${comparisonLabelEn(finding.comparison)}`,
     mechanismStepsZh,
     processNotesZh,
-    comparisonBaselineZh: `DDI「${comparisonLabelZh(finding.comparison)}」是相對不含 ${perpetrator?.name ?? finding.perpetratorDrugId}、也就是相對 ${affected?.name ?? finding.affectedDrugId} 單用或去掉作用藥後的比較。主圖 +／− 仍是相對所選情境基線。抑制變弱不是轉為促進，也不是逆轉。`,
+    comparisonBaselineZh: `DDI “${comparisonLabelEn(finding.comparison)}” is a comparison without ${perpetrator?.name ?? finding.perpetratorDrugId}, that is, against ${affected?.name ?? finding.affectedDrugId} alone or after removing the perpetrator drug. Main-graph +/− remains relative to the selected baseline. A weaker inhibition is not a change to promotion, and it is not reversal.`,
     sourceTitles: finding.sourceIds.map((id) => SOURCE_MAP[id]?.title ?? id),
-    uncertaintyZh: finding.uncertaintyZh ?? finding.unjudgedReasonZh,
-    limitsZh: finding.limitsZh,
-    conditionsZh: finding.conditionsZh,
+    uncertaintyZh: finding.uncertaintyZh || finding.unjudgedReasonZh
+      ? displayMedicalTextEn(finding.uncertaintyZh ?? finding.unjudgedReasonZh ?? '')
+      : undefined,
+    limitsZh: finding.limitsZh ? displayMedicalTextEn(finding.limitsZh) : undefined,
+    conditionsZh: finding.conditionsZh ? displayMedicalTextEn(finding.conditionsZh) : undefined,
     enteredMainGraph: finding.enteredMainGraph,
   };
 }

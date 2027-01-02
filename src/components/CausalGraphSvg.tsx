@@ -699,7 +699,7 @@ export function CausalGraphSvg({
                         : undefined
                     }
                   >
-                    {inference.metabolism.nodeMarkers[node.id].labelZh}
+                    {`DDI ${inference.metabolism.nodeMarkers[node.id].marker}`}
                   </text>
                 )}
 

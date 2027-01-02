@@ -120,7 +120,7 @@ export function GraphAnnotationGuide({
           <section>
             <h3 className="font-semibold">DDI</h3>
             <p className="mt-1.5 leading-relaxed text-[#6B5B4D]">
-              文字標記 DDI 較強／較弱／相近／未知，是相對不含作用藥的比較，不是主圖 +／−，也不是逆轉。點擊 DDI 標記可看詳細機制。
+              Text markers DDI stronger / weaker / similar / unknown are a comparison without the perpetrator drug. They are not the main-graph +/−, and they are not reversal. 點擊 DDI 標記可看詳細機制。
             </p>
           </section>
 
