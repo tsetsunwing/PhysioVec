@@ -658,7 +658,7 @@ export default function App() {
               onResetWorkspace={handleResetWorkspace}
             />
 
-            <main className="flex flex-1 min-h-0 flex-col gap-3 xl:flex-row xl:items-stretch overflow-hidden">
+            <main className="flex flex-1 min-h-0 flex-col gap-3 overflow-hidden">
               <CausalGraphCanvas
                 title={graphTitle}
                 subtitle={graphSubtitle}
@@ -694,7 +694,7 @@ export default function App() {
                 }
               />
 
-              <div className="flex w-full min-h-0 shrink-0 flex-col gap-3 xl:w-[520px]">
+              <div className="flex w-full min-h-0 shrink-0 flex-col gap-3 md:max-h-[32%] md:flex-row">
                 <ResultsPanel
                   inference={fullInference}
                   primaryEndpointId={activeCaseMeta?.primaryEndpointId}
@@ -704,6 +704,11 @@ export default function App() {
                   onToggleNodeVisibility={handleToggleNodeVisibility}
                   onToggleIsolateBranch={handleToggleIsolateBranch}
                   onResetVisibility={handleResetVisibility}
+                  graphVisibleNodeIds={
+                    !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
+                      ? completeCompact.visibleNodeIds
+                      : displayCompact.visibleNodeIds
+                  }
                   hiddenCompactNodeIds={
                     !visibilityResult.isFiltered && displaySettings.showFeedbackEdges
                       ? [

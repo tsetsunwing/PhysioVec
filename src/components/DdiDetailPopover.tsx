@@ -18,7 +18,7 @@ export function DdiDetailPopover({ detail, onClose }: DdiDetailPopoverProps) {
       <div className="flex items-start justify-between gap-3 border-b border-[#EBE3D8] px-4 py-3.5">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-[#2B2118] leading-snug">{detail.titleZh}</h3>
-          <p className="mt-0.5 text-xs text-[#6B5B4D]">Mechanism detail. Process nodes are not returned to the main graph.</p>
+          <p className="mt-0.5 text-xs text-[#6B5B4D]">Source, limits, and uncertainty.</p>
         </div>
         <button
           type="button"
@@ -30,24 +30,6 @@ export function DdiDetailPopover({ detail, onClose }: DdiDetailPopoverProps) {
         </button>
       </div>
       <div className="space-y-3 px-4 py-3 text-xs text-[#2B2118]">
-        <div>
-          <div className="text-[11px] font-medium text-[#6B5B4D]">Mechanism</div>
-          <ul className="mt-1 space-y-1 leading-relaxed">
-            {detail.mechanismStepsZh.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ul>
-        </div>
-        {detail.processNotesZh.length > 0 && (
-          <div>
-            <div className="text-[11px] font-medium text-[#6B5B4D]">Process and metabolite</div>
-            <ul className="mt-1 space-y-1 leading-relaxed text-[#6B5B4D]">
-              {detail.processNotesZh.map((note) => (
-                <li key={note}>{note}</li>
-              ))}
-            </ul>
-          </div>
-        )}
         {detail.conditionsZh && <p className="leading-relaxed text-[#6B5B4D]">{detail.conditionsZh}</p>}
         {detail.limitsZh && <p className="leading-relaxed text-[#6B5B4D]">{detail.limitsZh}</p>}
         {detail.uncertaintyZh && <p className="leading-relaxed text-[#8A5311]">{detail.uncertaintyZh}</p>}

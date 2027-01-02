@@ -30,7 +30,7 @@ export function GraphAnnotationGuide({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="路徑圖註解說明"
+      aria-label="Pathway graph help"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2118]/35 p-4"
       onClick={onClose}
     >
@@ -40,7 +40,7 @@ export function GraphAnnotationGuide({
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#EBE3D8] bg-[#FAF6F0] px-5 py-3.5">
           <div>
-            <h2 className="text-sm font-semibold text-[#2B2118]">路徑圖註解說明</h2>
+            <h2 className="text-sm font-semibold text-[#2B2118]">Pathway graph help</h2>
             <p className="mt-0.5 text-xs text-[#6B5B4D]">
               Description of main graph connections, state symbols, and target coloring. Exported graph retains the bottom legend.
             </p>
@@ -48,7 +48,7 @@ export function GraphAnnotationGuide({
           <button
             type="button"
             onClick={onClose}
-            aria-label="關閉路徑圖註解說明"
+            aria-label="Close pathway graph help"
             className="rounded-full p-1.5 text-[#6B5B4D] hover:bg-[#FFFDF9] hover:text-[#2B2118]"
           >
             <X className="h-4 w-4" />

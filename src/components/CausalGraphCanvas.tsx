@@ -57,8 +57,12 @@ export function CausalGraphCanvas({
   nodeColors,
 }: CausalGraphCanvasProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  // Readable initial zoom (85%) — never auto-shrunk to unreadable size on load!
-  const [zoom, setZoom] = useState(0.85);
+  const layoutWidthRef = useRef(layout.width);
+  layoutWidthRef.current = layout.width;
+  const hasDrugsRef = useRef(hasDrugs);
+  hasDrugsRef.current = hasDrugs;
+  // Fit the opened graph so columns 3 to 5 stay in the first view.
+  const [zoom, setZoom] = useState(1);
   const [guideOpen, setGuideOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dragOrigin = useRef<{ x: number; y: number; scrollLeft: number; scrollTop: number } | null>(
@@ -88,6 +92,42 @@ export function CausalGraphCanvas({
     [isolatedBranchIds],
   );
 
+  const fitGraphToCanvas = () => {
+    const el = scrollContainerRef.current;
+    const width = layoutWidthRef.current;
+    if (!el || !hasDrugsRef.current || width === 0 || el.clientWidth < 100) return;
+    const availableW = Math.max(240, el.clientWidth - 16);
+    const fit = Math.min(1.0, Math.max(0.28, Math.round((availableW / width) * 100) / 100));
+    setZoom(fit);
+    el.scrollLeft = 0;
+    el.scrollTop = 0;
+  };
+
+  // Open on a fitted graph so the indication path through columns 3 to 5 is visible.
+  useEffect(() => {
+    if (!hasDrugs) return;
+    let frame = 0;
+    let cancelled = false;
+    const fitWhenReady = () => {
+      if (cancelled) return;
+      const el = scrollContainerRef.current;
+      if (!el || el.clientWidth < 100) {
+        frame = requestAnimationFrame(fitWhenReady);
+        return;
+      }
+      fitGraphToCanvas();
+    };
+    fitWhenReady();
+    window.addEventListener('resize', fitGraphToCanvas);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fitGraphToCanvas);
+    };
+    // layout identity changes when the selected drugs or visible path change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasDrugs, layout.width, layout.height, isolatedKey]);
+
   // Keep Column 0 and the drug column in view when the graph is taller than the canvas.
   useEffect(() => {
     const el = scrollContainerRef.current;
@@ -105,13 +145,7 @@ export function CausalGraphCanvas({
   }, [isolatedKey, layout, zoom]);
 
   const handleFit = () => {
-    const el = scrollContainerRef.current;
-    if (!el || layout.width === 0) return;
-    const availableW = Math.max(300, el.clientWidth - 24);
-    const fit = Math.min(1.0, Math.max(0.32, Math.round((availableW / layout.width) * 100) / 100));
-    setZoom(fit);
-    el.scrollLeft = 0;
-    el.scrollTop = 0;
+    fitGraphToCanvas();
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -166,7 +200,7 @@ export function CausalGraphCanvas({
         <div className="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs">
           <span className="font-semibold text-[#2B2118]">Pathway Graph</span>
           <span className="text-[#6B5B4D]">
-            點擊節點查看來源與 ? 的原因 · 移至第 4／5 欄卡片上可單點隱藏或僅顯示此分支
+            Click a node to view its source and the reason for ?. On column 4 or 5 cards, hide a node or show only that branch.
           </span>
         </div>
         <div className="flex items-center gap-1.5 text-xs">
@@ -208,10 +242,10 @@ export function CausalGraphCanvas({
           <button
             type="button"
             onClick={() => setGuideOpen(true)}
-            aria-label="開啟路徑圖註解說明"
+            aria-label="Pathway graph help"
             aria-haspopup="dialog"
             aria-expanded={guideOpen}
-            title="路徑圖註解說明"
+            title="Pathway graph help"
             className="ml-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#EBE3D8] bg-[#F9F5F0] text-xs font-semibold text-[#6B5B4D] hover:bg-[#FDEEE4] hover:text-[#2B2118] transition-colors"
           >
             ?
@@ -257,11 +291,11 @@ export function CausalGraphCanvas({
         className={`relative flex-1 overflow-auto bg-[#FFFDF9] p-3 pv-scroll ${
           dragging ? 'cursor-grabbing select-none' : 'cursor-grab'
         }`}
-        style={{ maxHeight: 740, minHeight: 540 }}
+        style={{ minHeight: 420 }}
       >
         {layout.validationIssues.length > 0 && (
           <div className="mb-3 rounded-[14px] border border-[#E59A3C]/50 bg-[#FDF3E3] px-3.5 py-2 text-xs text-[#8A5311]">
-            排版檢查提醒：{layout.validationIssues.join('；')}
+            Layout check: {layout.validationIssues.join('; ')}
           </div>
         )}
 

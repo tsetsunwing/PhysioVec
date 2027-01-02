@@ -491,67 +491,13 @@ export function buildDdiDetailView(
   },
 ): DdiDetailView {
   const drugs = args.drugsCatalog ?? DRUG_MAP;
-  const nodesById = args.nodesById ?? NODE_MAP;
-  const paths = args.paths ?? METABOLISM_PATHS;
   const perpetrator = drugs[finding.perpetratorDrugId];
   const affected = drugs[finding.affectedDrugId];
-  const enzymeName = nodeName(finding.enzymeOrProcessId, nodesById, drugs);
-  const perpetratorPath = paths.find(
-    (path) =>
-      path.drugId === finding.perpetratorDrugId &&
-      path.enzymeOrProcessId === finding.enzymeOrProcessId &&
-      (path.role === 'inhibitor' || path.role === 'inducer'),
-  );
-  const substratePath = paths.find(
-    (path) =>
-      path.drugId === finding.affectedDrugId &&
-      path.enzymeOrProcessId === finding.enzymeOrProcessId &&
-      path.role === 'substrate',
-  );
 
+  // The graph already shows the inhibition or induction line and the affected drug card.
+  // Keep only source, limits, conditions, and uncertainty that the graph does not show.
   const mechanismStepsZh: string[] = [];
-  if (perpetratorPath?.role === 'inhibitor') {
-    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} inhibits ${enzymeName}`);
-  } else if (perpetratorPath?.role === 'inducer') {
-    mechanismStepsZh.push(`${perpetrator?.name ?? finding.perpetratorDrugId} induces ${enzymeName}`);
-  } else {
-    mechanismStepsZh.push(
-      finding.enzymeOrProcessId
-        ? `${perpetrator?.name ?? finding.perpetratorDrugId} may change exposure or the active product of ${affected?.name ?? finding.affectedDrugId} through a shared process.`
-        : 'The selected drugs have no stored combination record and no inhibitor or inducer path of their own.',
-    );
-  }
-
-  if (substratePath?.reactionKind === 'activation') {
-    if (finding.comparison === 'weaker' || finding.effectOnExposure === 'decrease') {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} activation decreased`);
-      mechanismStepsZh.push('→ Active metabolite formation decreased');
-    } else if (finding.comparison === 'stronger' || finding.effectOnExposure === 'increase') {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} activation increased`);
-      mechanismStepsZh.push('→ Active metabolite formation increased');
-    } else {
-      mechanismStepsZh.push(`→ ${affected?.name ?? finding.affectedDrugId} activation change could not be judged`);
-    }
-  } else if (substratePath) {
-    mechanismStepsZh.push(`→ Affected entity: ${finding.affectedEntity === 'parent' ? 'parent drug' : finding.affectedEntity ?? 'unspecified'}`);
-  }
-
   const processNotesZh: string[] = [];
-  if (substratePath?.stepNodeId) {
-    processNotesZh.push(`Process node (shown only in this detail): ${nodeName(substratePath.stepNodeId, nodesById, drugs)}`);
-  }
-  paths
-    .filter((path) => path.drugId === finding.perpetratorDrugId && path.stepNodeId)
-    .forEach((path) => {
-      processNotesZh.push(`Perpetrator drug’s own process: ${nodeName(path.stepNodeId!, nodesById, drugs)}`);
-    });
-  if (substratePath?.metabolites.some((item) => item.activity === 'active')) {
-    substratePath.metabolites
-      .filter((item) => item.activity === 'active')
-      .forEach((item) => {
-        processNotesZh.push(`Active metabolite: ${item.name}${item.nodeId ? ` (${nodeName(item.nodeId, nodesById, drugs)})` : ''}`);
-      });
-  }
 
   return {
     findingId: finding.id,

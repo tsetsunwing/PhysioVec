@@ -267,7 +267,21 @@ export function CausalGraphSvg({
         {title}
       </text>
       <text x="52" y="50" fontSize="12" fill={isPartialView ? '#8A5311' : APP_PALETTE.textSecondary}>
-        {subtitle}
+        {subtitle
+          .split(' · ')
+          .reduce<string[][]>((lines, part) => {
+            const current = lines[lines.length - 1] ?? [];
+            const next = current.length === 0 ? part : `${current.join(' · ')} · ${part}`;
+            if (current.length > 0 && next.length > 78) lines.push([part]);
+            else if (current.length === 0) lines.push([part]);
+            else lines[lines.length - 1] = [...current, part];
+            return lines;
+          }, [])
+          .map((line, idx) => (
+            <tspan key={idx} x="52" dy={idx === 0 ? 0 : 16}>
+              {line.join(' · ')}
+            </tspan>
+          ))}
       </text>
 
       {/* Explicit Partial View badge in SVG header (persists in exported PNG/SVG) */}
@@ -299,9 +313,9 @@ export function CausalGraphSvg({
       {/* Subtle baseline divider below SVG header */}
       <line
         x1="52"
-        y1="60"
+        y1="90"
         x2={layout.width - 52}
-        y2="60"
+        y2="90"
         stroke={isPartialView ? '#E59A3C' : '#EBE3D8'}
         strokeWidth="1"
       />
@@ -1229,10 +1243,10 @@ export function CausalGraphSvg({
           strokeDasharray="6 4"
         />
         <text x="446" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
-          Feedback (lateral dashed feedback; color still denotes promotion/inhibition, not risk alert)
+          Feedback
         </text>
-        <circle cx="808" cy="17" r="3.2" fill={APP_PALETTE.cautionText} />
-        <text x="818" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
+        <circle cx="530" cy="17" r="3.2" fill={APP_PALETTE.cautionText} />
+        <text x="540" y="21" fontSize="11" fill={APP_PALETTE.textSecondary}>
           Limit magnitude
         </text>
 

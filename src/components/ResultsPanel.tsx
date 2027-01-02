@@ -15,6 +15,7 @@ interface ResultsPanelProps {
   onToggleIsolateBranch: (nodeId: string) => void;
   onResetVisibility: () => void;
   hiddenCompactNodeIds?: string[];
+  graphVisibleNodeIds?: string[];
 }
 
 function stateBadgeClass(state: QualitativeState): string {
@@ -41,6 +42,7 @@ export function ResultsPanel({
   onToggleIsolateBranch,
   onResetVisibility,
   hiddenCompactNodeIds = [],
+  graphVisibleNodeIds = [],
 }: ResultsPanelProps) {
   const { isFiltered, isIsolated, validIsolatedIds, nodeStatusMap, hiddenNodeCount } =
     visibilityResult;
@@ -73,12 +75,15 @@ export function ResultsPanel({
 
   // ALWAYS list every active physiology measure and clinical endpoint from the FULL unfiltered inference
   const compactHidden = new Set(hiddenCompactNodeIds);
+  const graphVisible = new Set(graphVisibleNodeIds);
   inference.activeNodeIds.forEach((id) => {
     const def = resolveNodeDefinition(id);
     const res = inference.nodeResults[id];
     if (!def || !res || def.nodeClass === 'drug') return;
     if (compactHidden.has(id)) return;
     const status = nodeStatusMap[id] ?? 'visible';
+    // Physiology already drawn on the graph does not need a second list row.
+    if (def.kind === 'physiology' && graphVisible.has(id) && status === 'visible') return;
     const evidenceLabelZh = getDerivedEvidenceLabelZh(
       def.reviewStatus,
       res.hasUnverifiedInputDependency,
@@ -284,7 +289,7 @@ export function ResultsPanel({
   return (
     <aside
       aria-label="Derived qualitative results"
-      className="flex w-full min-h-[280px] flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden xl:min-h-[72%]"
+      className="flex w-full min-h-[180px] flex-1 flex-col rounded-[24px] border border-[#EBE3D8] bg-[#FFFDF9] shadow-2xs overflow-hidden"
     >
       {/* Header */}
       <div className="shrink-0 border-b border-[#EBE3D8] px-4 py-2.5 bg-[#FAF6F0]/60">
@@ -301,7 +306,7 @@ export function ResultsPanel({
           )}
         </div>
         <p className="mt-1 text-[11px] leading-relaxed text-[#6B5B4D]">
-          點擊狀態標籤查看依據 · 點準星可僅顯示此分支
+          Click a state badge to view the evidence. Use the crosshair to show only that branch.
         </p>
         {sharedEvidenceLabel && (
           <p className="mt-1 text-[11px] font-semibold text-[#8A5311]" data-testid="calculation-mode-note">
@@ -390,7 +395,7 @@ export function ResultsPanel({
 
           <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 pv-scroll divide-y divide-[#F1EBE2]">
             {physiologyRows.length === 0 ? (
-              <p className="py-2 text-xs text-[#6B5B4D]">No active physiological quantity node.</p>
+              <p className="py-2 text-xs text-[#6B5B4D]">No physiology beyond the graph.</p>
             ) : (
               physiologyRows.map(renderRow)
             )}

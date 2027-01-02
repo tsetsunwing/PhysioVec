@@ -18,11 +18,11 @@ export const STATUS_SLOT_WIDTH = 28; // Reserves >= 24px top-right corner slot
 const GROUP_MEMBER_MIN_HEIGHT = 40;
 const BOX_GAP_Y = 32; // Clean vertical clearance for centered verbs on direct stacked arrows
 const CANVAS_PAD_X = 52;
-const TITLE_HEIGHT = 64;
+const TITLE_HEIGHT = 98;
 const COLUMN_HEADER_HEIGHT = 28;
 const FEEDBACK_LANE_GAP = 22;
-const LANE_SPACING_X = 14;
-const GUTTER_CLEAR_OFFSET_X = 82;
+const LANE_SPACING_X = 10;
+const GUTTER_CLEAR_OFFSET_X = 48;
 const MIN_PORT_SPACING = 14;
 const BRIDGE_RADIUS = 5;
 
@@ -1252,7 +1252,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       const counts = nodeSideCounts.get(m.nodeId);
       const maxLR = counts ? Math.max(counts.left, counts.right) : 0;
       const leftwardPorts = crossColLeftward.some((edge) => edge.from === m.nodeId || edge.to === m.nodeId);
-      const spacing = leftwardPorts && maxLR >= 2 ? 18 : MIN_PORT_SPACING;
+      const spacing = leftwardPorts && maxLR >= 2 ? 22 : MIN_PORT_SPACING;
       const expandedH = Math.max(box.height, requiredSpanForPortCount(maxLR, 8, spacing));
       box.height = expandedH;
       m.height = expandedH;
@@ -1270,7 +1270,7 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
         const counts = nodeSideCounts.get(m.nodeId);
         const maxLR = counts ? Math.max(counts.left, counts.right) : 0;
         const leftwardPorts = crossColLeftward.some((edge) => edge.from === m.nodeId || edge.to === m.nodeId);
-        const spacing = leftwardPorts && maxLR >= 2 ? 18 : MIN_PORT_SPACING;
+        const spacing = leftwardPorts && maxLR >= 2 ? 22 : MIN_PORT_SPACING;
         m.height = Math.max(m.height, requiredSpanForPortCount(maxLR, 8, spacing));
         m.yOffset = yOff;
         yOff += m.height;
@@ -1351,8 +1351,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       const leftwardLaneSpan = Math.max(0, leftwardInGap.length - 1) * LANE_SPACING_X;
       const crossW =
         leftwardInGap.length > 0
-          ? Math.max(168, leftwardLabelW + leftwardLaneSpan + 96, crossCount * LANE_SPACING_X + 78)
-          : Math.max(168, crossCount * LANE_SPACING_X + 78);
+          ? Math.max(leftwardLabelW + leftwardLaneSpan + 56, crossCount * LANE_SPACING_X + 44, 148)
+          : Math.max(136, crossCount * LANE_SPACING_X + 52);
       gapCrossStartX[l] = colXs[l] + BOX_WIDTH + rW + 20;
       gapCrossEndX[l] = colXs[l] + BOX_WIDTH + rW + crossW - 20;
       cursorX += BOX_WIDTH + rW + crossW + nextLW;
@@ -2815,9 +2815,8 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
         continue;
       }
       const isHoriz = Math.abs(a.y - b.y) < 0.5;
-      // Leftward metabolism labels are wider than the vertical lane, so keep them on a horizontal run.
+      // Prefer a horizontal run whenever the label is wider than a short vertical lane.
       if (
-        leftwardIds.has(ep.edgeId) &&
         !isHoriz &&
         ep.points.some(
           (p, idx) =>
@@ -2954,7 +2953,45 @@ export function buildOrthogonalLayout(options: LayoutOptions): LayoutGraph {
       }
     }
     if (bestScore >= 1200) {
+      const fromBox = allBoxRects.find((box) => box.id === ep.fromBoxId);
+      const toBox = allBoxRects.find((box) => box.id === ep.toBoxId);
+      const gapLeft = fromBox && toBox ? Math.min(fromBox.x + fromBox.width, toBox.x + toBox.width) : ep.fromPort.x;
+      const gapRight = fromBox && toBox ? Math.max(fromBox.x, toBox.x) : ep.toPort.x;
+      const anchorY = ep.points.find((point, idx) => idx < ep.points.length - 1 && Math.abs(point.y - ep.points[idx + 1].y) < 0.5)?.y
+        ?? ep.labelPoint?.y
+        ?? best.y;
+      if (gapRight - gapLeft >= estW + 8) {
+        for (let x = gapLeft + estW / 2 + 4; x <= gapRight - estW / 2 - 4; x += 4) {
+          for (let dy = -36; dy <= 36; dy += 4) {
+            const cand = { x, y: anchorY + dy, distFromMid: 0, isCornerAdj: false };
+            const score = scoreCandidate(cand);
+            if (score < bestScore) {
+              best = cand;
+              bestScore = score;
+            }
+          }
+        }
+      }
+    }
+    if (bestScore >= 1200) {
       labelIssues.push(`Compact or restricted label position: ${ep.edgeId} (${ep.edge.verb})`);
+    }
+
+    if (leftwardIds.has(ep.edgeId)) {
+      const drugSide = ep.points.slice(0, -1).map((point, idx) => ({
+        point,
+        next: ep.points[idx + 1],
+      })).find((seg) => Math.abs(seg.point.y - seg.next.y) < 0.5 && Math.abs(seg.point.x - seg.next.x) >= estW);
+      if (drugSide) {
+        const left = Math.min(drugSide.point.x, drugSide.next.x);
+        const right = Math.max(drugSide.point.x, drugSide.next.x);
+        best = {
+          x: Math.min(right - estW / 2 - 6, Math.max(left + estW / 2 + 6, (left + right) / 2)),
+          y: drugSide.point.y - 11,
+          distFromMid: 0,
+          isCornerAdj: false,
+        };
+      }
     }
 
     ep.labelPoint = { x: best.x, y: best.y };

@@ -6214,9 +6214,9 @@ test('Compact main graph hides metabolism process nodes without changing inferen
   const finding = both.metabolism?.findings.find((item) => item.recordId === 'ddi-omeprazole-clopidogrel-cyp2c19');
   assert.ok(finding);
   const detail = buildDdiDetailView(finding!, { inference: both });
-  assert.match(detail.mechanismStepsZh.join(' '), /inhibits CYP2C19/);
-  assert.match(detail.mechanismStepsZh.join(' '), /activation decreased/);
-  assert.match(detail.mechanismStepsZh.join(' '), /Active metabolite formation decreased/);
+  assert.equal(detail.mechanismStepsZh.length, 0);
+  assert.equal(detail.processNotesZh.length, 0);
+  assert.ok(detail.limitsZh || detail.uncertaintyZh || detail.sourceTitles.length > 0);
   assert.doesNotMatch(detail.titleZh, /DDI|weaker|stronger|similar|unknown/);
   assert.equal(compactBoth.compactCards['drug:clopidogrel']?.extraLines.some((line) => line.startsWith('DDI ')), false);
   assert.equal(Object.values(compactBoth.compactCards).some((card) => card.extraLines.some((line) => /DDI (stronger|weaker|similar|unknown)/.test(line))), false);

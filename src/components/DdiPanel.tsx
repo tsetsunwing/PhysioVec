@@ -44,7 +44,7 @@ export function DdiPanel({
   return (
     <section
       aria-label="Metabolism and DDI"
-      className="flex max-h-[32vh] min-h-0 shrink flex-col overflow-hidden rounded-[18px] border border-[#EBE3D8] bg-[#FFFDF9] px-4 py-2.5 xl:max-h-[30%]"
+      className="flex max-h-[32vh] min-h-0 w-full shrink flex-col overflow-hidden rounded-[18px] border border-[#EBE3D8] bg-[#FFFDF9] px-4 py-2.5 md:max-h-none md:w-[42%]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -64,11 +64,15 @@ export function DdiPanel({
           {includeMetabolismInteractions ? 'Interactions: counted' : 'Interactions: not counted'}
         </button>
       </div>
-      {allUnverified && metabolism.findings.length > 0 && (
+      {includeMetabolismInteractions && allUnverified && metabolism.findings.length > 0 && (
         <p className="mt-1 text-[11px] text-[#6B5B4D]">These interaction records are unverified.</p>
       )}
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto pv-scroll">
-        {metabolism.findings.length === 0 ? (
+        {!includeMetabolismInteractions ? (
+          <p className="text-[11px] leading-relaxed text-[#6B5B4D]">
+            Interactions are not counted. Substrate routes stay on the graph. Inhibition, induction, and comparison markers are hidden.
+          </p>
+        ) : metabolism.findings.length === 0 ? (
           <p className="text-[11px] leading-relaxed text-[#6B5B4D]">
             Select two or more drugs to list recorded, unconfirmed, or unrecorded combinations here.
           </p>
