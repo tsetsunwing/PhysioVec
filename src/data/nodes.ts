@@ -7494,7 +7494,52 @@ const BASE_CAUSAL_NODES: CausalNode[] = [
   },
 ];
 
-export const CAUSAL_NODES: CausalNode[] = [...BASE_CAUSAL_NODES, ...ACCEPTED_PATHWAY_NODES];
+/** Reference haemostasis steps shown together once a selected drug reaches this pathway. */
+const HAEMOSTASIS_PATHWAY_NODE_IDS = new Set([
+  'exposed_collagen',
+  'vwf_release',
+  'platelet_gpib',
+  'platelet_gpvi',
+  'platelet_a2b1',
+  'platelet_adhesion',
+  'cox_platelet',
+  'txa2',
+  'txa2_receptor',
+  'platelet_adp',
+  'p2y12',
+  'par1_receptor',
+  'platelet_granule_secretion',
+  'platelet_activation',
+  'platelet_gpiib_iiia',
+  'fibrinogen_binding',
+  'platelet_aggregation',
+  'platelet_function',
+  'tissue_factor',
+  'factor_vii',
+  'factor_viia',
+  'factor_va',
+  'factor_xii',
+  'factor_xi',
+  'factor_ix_pool',
+  'factor_ixa',
+  'factor_viii_activity',
+  'factor_x',
+  'factor_xa',
+  'factor_v',
+  'factor_va',
+  'prothrombin',
+  'thrombin',
+  'fibrinogen',
+  'fibrin',
+  'factor_xiii_pool',
+  'fibrin_crosslink',
+  'fibrin_clot',
+  'arterial_thrombus_formation',
+]);
+
+export const CAUSAL_NODES: CausalNode[] = [...BASE_CAUSAL_NODES, ...ACCEPTED_PATHWAY_NODES].map((node) =>
+  HAEMOSTASIS_PATHWAY_NODE_IDS.has(node.id) ? { ...node, pathwayGroup: 'haemostasis' } : node,
+);
 
 export const NODE_MAP: Record<string, CausalNode> = Object.fromEntries(
   CAUSAL_NODES.map((n) => [n.id, n]),

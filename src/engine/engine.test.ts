@@ -534,7 +534,7 @@ test('Manual hide Column 4 (gfr): auto-hides downstream aki_risk (upstream-hidde
   assert.equal(res.hiddenNodeCount, 2);
 });
 
-test('Multi-parent endpoint retention: hiding platelet_function hides bleeding_risk but keeps gi_bleeding_risk', () => {
+test('Multi-parent endpoint retention: hiding platelet_function keeps bleeding_risk through fibrin clot and keeps gi_bleeding_risk', () => {
   const c = CASE_MAP['case-triple-whammy'];
   const full = runQualitativeInference({
     drugIds: c.drugIds,
@@ -548,8 +548,8 @@ test('Multi-parent endpoint retention: hiding platelet_function hides bleeding_r
   });
 
   assert.equal(hidePlt.nodeStatusMap.platelet_function, 'manual-hidden');
-  assert.equal(hidePlt.nodeStatusMap.bleeding_risk, 'upstream-hidden');
-  assert.equal(hidePlt.visibleNodeIds.includes('bleeding_risk'), false);
+  assert.equal(hidePlt.nodeStatusMap.bleeding_risk, 'visible');
+  assert.equal(hidePlt.visibleNodeIds.includes('bleeding_risk'), true, 'bleeding risk stays visible through fibrin clot stability');
   assert.equal(
     hidePlt.visibleNodeIds.includes('gi_bleeding_risk'),
     true,
@@ -820,7 +820,8 @@ test('Routing Req 1-6: complete Furosemide (normal & depleted) and Triple Whammy
 
     // Req 6: Feedback edges remain dashed/marked
     const fbCount = layout.edges.filter((ep) => ep.isFeedback).length;
-    assert.equal(fbCount, 4, `${s.name}: expected 4 active feedback edges`);
+    const expectedFeedback = s.name.startsWith('Triple Whammy') ? 6 : 4;
+    assert.equal(fbCount, expectedFeedback, `${s.name}: expected ${expectedFeedback} active feedback edges`);
   }
 });
 
@@ -6688,6 +6689,51 @@ test('Haemostasis pathway: anticoagulant and antiplatelet drugs reach the expand
   assert.equal(NODE_MAP.protein_c_activity !== undefined, true);
   assert.equal(war.activeNodeIds.includes('protein_c_activity'), true);
   assert.equal(dab.activeNodeIds.includes('protein_c_activity'), true);
+
+  const referencePathway = [
+    'exposed_collagen',
+    'vwf_release',
+    'platelet_gpib',
+    'platelet_gpvi',
+    'platelet_gpiib_iiia',
+    'txa2_receptor',
+    'platelet_adp',
+    'p2y12',
+    'par1_receptor',
+    'platelet_granule_secretion',
+    'fibrinogen',
+    'platelet_activation',
+    'platelet_aggregation',
+    'tissue_factor',
+    'factor_viia',
+    'factor_xii',
+    'factor_xi',
+    'factor_ix_pool',
+    'factor_viii_activity',
+    'factor_x',
+    'factor_xa',
+    'factor_v',
+    'prothrombin',
+    'thrombin',
+    'fibrin',
+    'factor_xiii_pool',
+    'fibrin_crosslink',
+    'arterial_thrombus_formation',
+  ];
+  for (const [drugId, result] of [
+    ['warfarin', war],
+    ['apixaban', api],
+    ['dabigatran', dab],
+    ['heparin', hep],
+    ['aspirin', asa],
+    ['clopidogrel', clo],
+  ] as const) {
+    for (const nodeId of referencePathway) {
+      assert.equal(result.activeNodeIds.includes(nodeId), true, `${drugId} should show ${nodeId}`);
+    }
+    assert.equal(result.activeEdgeIds.includes('e-hs-adp-p2y12'), true, `${drugId} should show ADP to P2Y12`);
+    assert.equal(result.activeEdgeIds.includes('e-hs-v-va'), true, `${drugId} should show factor V on the common path`);
+  }
 });
 
 
