@@ -1,5 +1,6 @@
 import { CausalEdge } from '../types/pharma';
 import { ACCEPTED_PATHWAY_EDGES } from './acceptedPathway';
+import { CHART_PATHWAY_EDGES } from './chartPathways';
 
 /**
  * Pure physiological causal edges, strictly separated from drug target action vectors.
@@ -6704,4 +6705,4 @@ const BASE_PHYSIOLOGY_EDGES: CausalEdge[] = [
   },
 ];
 
-export const PHYSIOLOGY_EDGES: CausalEdge[] = [...BASE_PHYSIOLOGY_EDGES, ...ACCEPTED_PATHWAY_EDGES];
+export const PHYSIOLOGY_EDGES: CausalEdge[] = [...BASE_PHYSIOLOGY_EDGES, ...ACCEPTED_PATHWAY_EDGES, ...CHART_PATHWAY_EDGES];
